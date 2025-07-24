@@ -1,0 +1,19 @@
+.apartment-card {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 300px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px #eee;
+  margin-bottom: 1rem;
+  transition: box-shadow 0.2s;
+  background: #fff;
+}
+.apartment-card:hover {
+  box-shadow: 0 4px 16px #bbb;
+}
+.apartment-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 6px;
+}

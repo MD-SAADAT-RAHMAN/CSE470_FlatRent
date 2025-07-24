@@ -1,0 +1,22 @@
+.apartment-list-page {
+  padding: 2rem;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.filter-bar input {
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.apartment-list {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}

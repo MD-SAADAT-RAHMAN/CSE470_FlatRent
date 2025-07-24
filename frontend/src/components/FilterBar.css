@@ -1,0 +1,20 @@
+.filter-bar {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: #f6f6f6;
+  border-radius: 8px;
+}
+.filter-bar input {
+  padding: 0.5rem;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  width: 120px;
+}
+.filter-bar select {
+  padding: 0.5rem;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  width: 120px;
+}
