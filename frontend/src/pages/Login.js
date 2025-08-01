@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import api from '../services/api';  // Axios instance
 import { useNavigate } from 'react-router-dom';
+import './Login.css';  // Import your CSS for styling
 
 function Login() {
     const [email, setEmail] = useState('');
@@ -26,6 +27,8 @@ function Login() {
     };
 
     return (
+        <div className="login-container">
+            <h2>Login</h2>
         <form onSubmit={handleSubmit}>
             <input
                 type="email"
@@ -43,6 +46,8 @@ function Login() {
             />
             <button type="submit">Login</button>
         </form>
+        <p>Don't have an account? <a href="/register">Register here</a></p>
+        </div>
     );
 }
 

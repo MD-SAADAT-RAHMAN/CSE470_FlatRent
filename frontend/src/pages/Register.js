@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import api from '../services/api';  // Axios instance
 import { useNavigate } from 'react-router-dom';
+import './Register.css';  // Import your CSS for styling
 
 function Register() {
     const [email, setEmail] = useState('');
@@ -29,6 +30,8 @@ function Register() {
     };
 
     return (
+        <div className="register-container">
+            <h2>Register</h2>
         <form onSubmit={handleSubmit}>
             <input
                 type="email"
@@ -53,6 +56,8 @@ function Register() {
             />
             <button type="submit">Register</button>
         </form>
+        <p>Already have an account? <a href="/login">Login here</a></p>
+        </div>
     );
 }
 

@@ -1,13 +1,14 @@
 // frontend/src/pages/Favorites.js
 import React from 'react';
+import './Favorites.css';
 
 function Favorites() {
-    return (
-        <div>
-            <h2>Favorites</h2>
-            {/* Your favorite apartment content */}
-        </div>
-    );
+  return (
+    <div className="favorites-container">
+      <h2>Favorites</h2>
+      <p>Your favorite apartments will appear here.</p>
+      {/* Add your favorite apartment cards here */}
+    </div>
+  );
 }
-
-export default Favorites;  // Default export
+export default Favorites;

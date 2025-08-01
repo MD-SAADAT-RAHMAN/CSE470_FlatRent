@@ -18,11 +18,11 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/apartments" element={<ApartmentList />} />
-        <Route path="/apartments/:id" element={<ApartmentDetails />} /> // Route for apartment details
+        <Route path="/apartments/:id" element={<ApartmentDetails />} /> 
 
         {/* Use PrivateRoute as a wrapper to protect the route */}
-        <Route path="/add-apartment" element={ <PrivateRoute> <AddApartment /> </PrivateRoute>}/> // Protect the AddApartment route
-        <Route path="/add-apartment" element={<PrivateRoute element={<AddApartment />} />} /> // Protect the AddApartment route
+        <Route path="/add-apartment" element={ <PrivateRoute> <AddApartment /> </PrivateRoute>}/> 
+        <Route path="/add-apartment" element={<PrivateRoute element={<AddApartment />} />} />
 
         <Route path="/favorites" element={<Favorites />} />
         <Route path="/login" element={<Login />} />

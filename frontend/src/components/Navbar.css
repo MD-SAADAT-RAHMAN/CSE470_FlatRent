@@ -1,0 +1,24 @@
+/* src/components/Navbar.css */
+.navbar {
+  background: #22577A;
+  color: #fff;
+  display: flex;
+  gap: 2rem;
+  padding: 1rem 2rem;
+  justify-content: center;
+  align-items: center;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 2px 10px #e5e5e5;
+}
+.navbar a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  transition: background 0.18s;
+}
+.navbar a:hover {
+  background: #38A3A5;
+}

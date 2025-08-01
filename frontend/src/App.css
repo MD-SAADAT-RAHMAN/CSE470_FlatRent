@@ -36,3 +36,16 @@
     transform: rotate(360deg);
   }
 }
+
+@media (max-width: 700px) {
+  .navbar {
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1rem;
+  }
+  .apartment-cards {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+

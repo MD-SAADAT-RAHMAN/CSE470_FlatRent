@@ -1,0 +1,20 @@
+.home-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2rem;
+}
+.home-container h1 {
+  color: #22577A;
+  font-size: 2.5rem;
+}
+.home-container p {
+  color: #555;
+  margin-bottom: 1.5rem;
+}
+.home-image {
+  width: 90vw;
+  max-width: 650px;
+  border-radius: 18px;
+  box-shadow: 0 4px 24px #ddd;
+}
