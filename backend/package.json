@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "description": "FlatFinder backend",
   "main": "server.js",
+  "proxy": "http://localhost:5001",
+
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"
@@ -20,4 +22,5 @@
   },
   "author": "",
   "license": "ISC"
+  
 }

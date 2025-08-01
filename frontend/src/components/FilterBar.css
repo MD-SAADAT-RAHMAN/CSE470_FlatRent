@@ -5,16 +5,35 @@
   margin-bottom: 1rem;
   background: #f6f6f6;
   border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.filter-bar:hover {
+  background: #e9ecef;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 .filter-bar input {
   padding: 0.5rem;
   border: 1px solid #bbb;
   border-radius: 4px;
   width: 120px;
+  font-size: 0.9rem;  
+  transition: border-color 0.16s;
 }
 .filter-bar select {
   padding: 0.5rem;
   border: 1px solid #bbb;
   border-radius: 4px;
   width: 120px;
+  font-size: 0.9rem;
+  background: #fff;
+  transition: border-color 0.16s;
+}
+
+.filter-bar input:focus,
+.filter-bar select:focus {
+  border-color: #38A3A5;
 }

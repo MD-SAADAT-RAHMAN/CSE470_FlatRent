@@ -8,7 +8,7 @@ function HomePage() {
       <h1>Welcome to FlatFinder</h1>
       <p>Your trusted platform to find, compare, and rent the best apartments in Bangladesh!</p>
       <img 
-        src="https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=800&q=80"
+        src="https://img.freepik.com/premium-photo/aerial-view-gol-talaab-also-known-as-nawab-bari-pukur-dhaka-bangladesh_930693-9.jpg"
         alt="Apartments"
         className="home-image"
       />

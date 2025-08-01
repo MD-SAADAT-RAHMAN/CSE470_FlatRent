@@ -1,8 +1,9 @@
 // frontend/src/pages/AddApartment.js
 import React, { useState } from 'react';
 import './AddApartment.css'; // Assuming you have some styles for this page
-// import api from ''; // or wherever your api.js is
-import axios from 'axios';
+// // import api from ''; // or wherever your api.js is
+// import axios from 'axios';
+import api from '../services/api';
 
 function AddApartment() {
   const [form, setForm] = useState({
@@ -14,7 +15,7 @@ function AddApartment() {
   const handleSubmit = async e => {
     e.preventDefault();
     try {
-      await axios.post('/apartments', form);
+      await api.post('/apartments', form);
       alert('Apartment added!');
       setForm({ title: '', location: '', rent: '', beds: '', baths: '', size: '', image: '' });
     } catch (err) {
