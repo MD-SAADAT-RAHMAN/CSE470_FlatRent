@@ -3,10 +3,10 @@ import React from "react";
 import "./FilterBar.css";
 import './ApartmentCard.css'; // in ApartmentCard.js
 import '../pages/ApartmentList.css'; // in ApartmentList.js
-import './ApartmentCard.css'; // in ApartmentCard.js
-import './FilterBar.css';     // in FilterBar.js
 
 
+// FilterBar component for filtering apartments based on various criteria
+// It includes inputs for location, beds, baths, rent, and size
 function FilterBar({filter,setFilter}) {
     // Default state for all filters
     const defaultFilter = {
@@ -29,6 +29,8 @@ function FilterBar({filter,setFilter}) {
         setFilter(defaultFilter);
     };
 
+    // Render the filter bar with inputs for each filter criteria
+    // Each input is controlled by the filter state
     return (
         <div className="filter-bar">
             <input
@@ -44,7 +46,7 @@ function FilterBar({filter,setFilter}) {
                 value={filter.minBeds}
                 onChange={handleChange}
                 placeholder="Min Beds"
-                min={0}
+                min={0} // Minimum number of beds
             />
             <input
                 type="number"

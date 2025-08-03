@@ -1,9 +1,19 @@
+/* /pages/Favorites.css */
 .favorites-container {
-  max-width: 700px;
-  margin: 2rem auto;
-  background: #f9fafc;
-  padding: 2rem 1.5rem;
-  border-radius: 16px;
-  box-shadow: 0 2px 10px #e6e6e6;
+  max-width: 900px;
+  margin: 2.5rem auto;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 3px 16px rgba(20,30,60,0.10);
+  padding: 2.5rem 1.5rem;
   text-align: center;
+}
+.favorites-container h2 {
+  color: #2a3f5d;
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+}
+.favorites-container p {
+  color: #888;
+  font-size: 1.2rem;
 }

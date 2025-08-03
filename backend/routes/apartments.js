@@ -16,17 +16,19 @@ router.get('/apartments', async (req, res) => {
 // GET one apartment by ID
 router.get('/apartments/:id', async (req, res) => {
   try {
-    const apartment = await Apartment.findById(req.params.id);
+    const apartment = await Apartment.findById(req.params.id);  // Fetch apartment by ID
+    // Check if apartment exists
     if (!apartment) {
       return res.status(404).json({ message: 'Apartment not found' });
     }
-    res.json(apartment);
+    res.json(apartment); // Return the found apartment
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching apartment', error });
+    res.status(500).json({ message: 'Error fetching apartment', error }); // Handle errors
   }
 });
 
-// **POST** Add a new apartment
+// **POST** Add a new apartment from the add apartment form
+// This route allows users to add a new apartment listing
 router.post('/apartments', async (req, res) => {
   const { title, location, rent, beds, baths, size, image } = req.body;
   // You can add authentication/authorization here if needed!
@@ -36,6 +38,7 @@ router.post('/apartments', async (req, res) => {
     return res.status(400).json({ message: 'Missing required fields' });
   }
 
+  // Create a new apartment instance and save it to the database
   try {
     const newApartment = new Apartment({ title, location, rent, beds, baths, size, image });
     await newApartment.save();

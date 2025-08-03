@@ -37,3 +37,10 @@
 .form-container button:hover {
   background: #4d5a38;
 }
+.Title {
+  text-align: center;
+  font-size: 1.5rem;
+  color: #4d5a38;
+  margin-bottom: 1rem;
+  font-weight: bold;
+}

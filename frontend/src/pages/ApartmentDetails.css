@@ -34,3 +34,10 @@
 .details-container .details-info span strong {
   color: #B5C99A;
 }
+.Title {
+  text-align: center;
+  font-size: 2rem;
+  color: #4d5a38;
+  margin-bottom: 1rem;
+  font-weight: bold;
+}

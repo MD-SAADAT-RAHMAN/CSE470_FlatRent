@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import './Navbar.css';
 
+// Navbar component for navigation and user authentication
 function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ function Navbar() {
     };
   }, []);
 
-
+  // Handle logout by clearing localStorage and updating state
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('userEmail'); // if you save email
@@ -30,6 +31,7 @@ function Navbar() {
     navigate('/login');
   };
 
+  // Render the navbar with links and user info
   return (
     <nav className="navbar">
       <div className="navbar-brand">FlatFinder</div> {/* Website Name */}

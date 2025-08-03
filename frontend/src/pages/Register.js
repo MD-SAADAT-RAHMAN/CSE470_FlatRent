@@ -10,6 +10,7 @@ function Register() {
     const [confirmPassword, setConfirmPassword] = useState('');
     const navigate = useNavigate();
 
+    // Function to handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
         // Check if passwords match
@@ -19,7 +20,7 @@ function Register() {
         }
 
         try {
-            // Send the POST request to the backend's /register route
+            // Send the POST request to the backends /register route
             await api.post('/register', { email, password });
             alert('Registration successful!');
             navigate('/login');  // Redirect to login page after registration
@@ -29,6 +30,7 @@ function Register() {
         }
     };
 
+    // Render the registration form
     return (
         <div className="register-container">
             <h2>Register</h2>
