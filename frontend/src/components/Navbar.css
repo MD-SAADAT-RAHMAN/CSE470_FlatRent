@@ -1,6 +1,6 @@
 /* src/components/Navbar.css */
 .navbar {
-  background: #22577A;
+  background: #4D5D53;
   color: #fff;
   display: flex;
   gap: 2rem;
@@ -20,5 +20,36 @@
   transition: background 0.18s;
 }
 .navbar a:hover {
-  background: #38A3A5;
+  background: #97A97C;
+}
+.navbar button {
+  background: #87986A;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  margin-left: 1rem;
+  transition: background 0.18s;
+}
+.navbar button:hover {
+  background: #87986A;
+}
+.logout-btn {
+  margin-left: 1rem;
+  /* background: #f55; */
+  color: #E3F988;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  transition: background 0.18s;
+  background: #4D5A38;
+}
+.logout-btn:hover {
+  background: #E3F988;
+  color: #013220;
 }

@@ -18,7 +18,6 @@ function ApartmentDetails() {
         <h1>Apartment Details</h1>
       <img src={apartment.image} alt={apartment.title} className="details-image" />
         <div className="details-info">
-        <h2>Apartment Details</h2>
         <p><b>Title:</b> {apartment.title}</p>
         <p><b>Location:</b> {apartment.location}</p>
         <p><b>Rent:</b> {apartment.rent}</p>

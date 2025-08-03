@@ -4,7 +4,7 @@
   padding: 2rem 1.5rem;
   background: #f7fbfd;
   border-radius: 14px;
-  box-shadow: 0 2px 12px #e6e6e6;
+  box-shadow: 0 2px 12px #CFE1B9;
   text-align: center;
 }
 .details-image {
@@ -15,7 +15,7 @@
   margin-bottom: 1rem;
 }
 .details-container h2 {
-  color: #22577A;
+  color: #718355;
 }
 .details-container p {
   font-size: 1.1rem;
@@ -32,5 +32,5 @@
   color: #555;
 }
 .details-container .details-info span strong {
-  color: #38A3A5;
+  color: #B5C99A;
 }

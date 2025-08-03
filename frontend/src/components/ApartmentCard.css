@@ -9,12 +9,12 @@
   width: 300px;
   padding: 1rem;
   box-shadow: 0 2px 8px #eee;
-  background: #fff;
+  background: #ffffff;
   transition: box-shadow 0.2s;
   cursor: pointer;
 }
 .apartment-card:hover {
-  box-shadow: 0 4px 16px #d7e9f7;
+  box-shadow: 0 6px 16px #CFE1B9;
 }
 .apartment-card img {
   width: 100%;

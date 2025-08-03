@@ -14,17 +14,17 @@
 .register-container input {
   padding: 0.7rem 1rem;
   font-size: 1rem;
-  border: 1px solid #b5c3ca;
+  border: 1px solid #B5C99A;
   border-radius: 7px;
   outline: none;
   background: #fff;
   transition: border-color 0.16s;
 }
 .register-container input:focus {
-  border-color: #38A3A5;
+  border-color: #333d23;
 }
 .register-container button {
-  background: #38A3A5;
+  background: #97A97C;
   color: #fff;
   border: none;
   border-radius: 7px;
@@ -35,5 +35,5 @@
   transition: background 0.18s;
 }
 .register-container button:hover {
-  background: #22577A;
+  background: #4d5a38;
 }

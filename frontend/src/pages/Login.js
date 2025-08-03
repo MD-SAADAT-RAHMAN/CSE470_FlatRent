@@ -17,6 +17,8 @@ function Login() {
 
             // Store the JWT token in localStorage
             localStorage.setItem('token', response.data.token);
+            localStorage.setItem('userEmail', email);
+            window.dispatchEvent(new Event("authChange"));
 
             alert('Login successful!');
             navigate('/apartments');  // Redirect to apartments page after login
