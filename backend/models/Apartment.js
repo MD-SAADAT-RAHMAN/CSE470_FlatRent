@@ -29,7 +29,7 @@ const apartmentSchema = new mongoose.Schema({
   },
   image: {
     type: String,
-    required: true,
+    required: false, // Image is optional
   },
 }, {
   timestamps: true,  // Automatically adds createdAt and updatedAt fields
