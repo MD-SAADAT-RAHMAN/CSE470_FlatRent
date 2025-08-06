@@ -27,6 +27,11 @@ app.get('/', (req, res) => {
   res.send('FlatFinder API running!');
 });
 
+// Import and use the reviews routes
+const reviewsRouter = require('./routes/reviews');
+app.use('/api/reviews', reviewsRouter);
+
+
 // MongoDB connection with backend 
 mongoose.connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
   .then(() => console.log('MongoDB connected'))

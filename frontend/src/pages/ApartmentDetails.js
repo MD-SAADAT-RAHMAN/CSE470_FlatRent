@@ -12,8 +12,20 @@ function ApartmentDetails() {
   const [apartment, setApartment] = useState(null); // state to hold the apartment details, initialized to null and set it in appartment variable
   const navigate = useNavigate();
 
+  const [reviews, setReviews] = useState([]);
+  const [selectedRating, setSelectedRating] = useState(5);
+  const [reviewText, setReviewText] = useState("");
+
+  // — fetch apartment details once on mount/id change —
   useEffect(() => {
     api.get(`/apartments/${id}`).then(res => setApartment(res.data)); // fetch apartment details by ID and set it to state in setApartment
+  }, [id]);
+
+  // — fetch reviews once on mount/id change —
+  useEffect(() => {
+    api.get(`/reviews/${id}`)
+      .then(res => setReviews(res.data))
+      .catch(() => alert("Error loading reviews"));
   }, [id]);
 
   const handleDelete = async () => {
@@ -27,6 +39,28 @@ function ApartmentDetails() {
       alert("Error deleting apartment");
     }
   };
+  // — NEW: submit a review —
+  const handleReviewSubmit = async e => {
+  e.preventDefault();
+  const token = localStorage.getItem("token");
+  try {
+    await api.post(
+      "/reviews",
+      { apartment: id, rating: selectedRating, comment: reviewText },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    // re-fetch all reviews, so the new one comes back populated
+    const res = await api.get(`/reviews/${id}`);
+    setReviews(res.data);
+    // reset form
+    setSelectedRating(5);
+    setReviewText("");
+  } catch (err) {
+    console.error(err);
+    alert(err.response?.data?.message || "Error submitting review");
+  }
+};
+
 
   if (!apartment) return <div>Loading...</div>; // show loading state while fetching data
 
@@ -46,6 +80,48 @@ function ApartmentDetails() {
         <button className="delete-btn" onClick={handleDelete}>
           Delete Apartment
         </button>
+        {/* --- NEW: Reviews Section --- */}
+        <div className="reviews-section">
+          <h2>Reviews</h2>
+
+          {/* list existing reviews */}
+          {reviews.length === 0
+            ? <p>No reviews yet.</p>
+            : reviews.map(r => (
+              <div key={r._id} className="review-card">
+                <strong>{r.user.email}</strong> — {r.rating} ⭐
+                <p>{r.comment}</p>
+                <small>{new Date(r.createdAt).toLocaleString()}</small>
+              </div>
+            ))
+          }
+
+          {/* review submission form */}
+          {localStorage.getItem('token') && (
+            <form onSubmit={handleReviewSubmit} className="review-form">
+              <label>
+                Rating:
+                <select
+                  value={selectedRating}
+                  onChange={e => setSelectedRating(+e.target.value)}
+                >
+                  {[1, 2, 3, 4, 5].map(n => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Comment:
+                <textarea
+                  value={reviewText}
+                  onChange={e => setReviewText(e.target.value)}
+                  maxLength={500}
+                />
+              </label>
+              <button type="submit">Submit Review</button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

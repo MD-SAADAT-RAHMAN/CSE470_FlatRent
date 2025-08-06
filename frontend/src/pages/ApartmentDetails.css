@@ -71,3 +71,111 @@
   text-decoration: none;
   color: #fff;
 }
+
+/* ===== Reviews Section ===== */
+.reviews-section {
+  margin-top: 2rem;
+  width: 100%;
+  max-width: 600px;
+  font-family: Arial, sans-serif;
+}
+
+/* Section title underline */
+.reviews-section h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid #eee;
+}
+
+/* ---- Individual Review Card ---- */
+.review-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.review-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* User/email line */
+.review-card strong {
+  display: block;
+  font-size: 1rem;
+  margin-bottom: 0.3rem;
+}
+
+/* Star rating in gold */
+.review-card .rating {
+  display: inline-block;
+  color: #f1c40f;
+  margin-bottom: 0.5rem;
+}
+
+/* Comment text */
+.review-card p {
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+}
+
+/* Timestamp */
+.review-card small {
+  color: #999;
+  font-size: 0.85rem;
+}
+
+/* ---- Review Submission Form ---- */
+.review-form {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* Labels */
+.review-form label {
+  font-size: 0.9rem;
+}
+
+/* Inputs & Textarea */
+.review-form select,
+.review-form textarea {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 0.6rem;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+/* Submit Button */
+.review-form button {
+  background: #718355;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  margin-top: 2rem;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  outline: none;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+  width: 50%;
+  margin: 0 auto;
+  color: #fff;  
+}
+.review-form button:hover {
+  background: #333d22;
+}
