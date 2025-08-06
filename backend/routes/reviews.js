@@ -37,4 +37,23 @@ router.get('/:apartmentId', async (req, res) => {
     }
 });
 
+// DELETE a review by its ID (only the author may delete)
+router.delete('/:reviewId', authMiddleware, async (req, res) => {
+    try {
+        const { reviewId } = req.params;
+        const review = await Review.findById(reviewId);
+        if (!review) {
+            return res.status(404).json({ message: 'Review not found' });
+        }
+        // Only the user who created the review can delete it
+        if (review.user.toString() !== req.user.userId) {
+            return res.status(403).json({ message: 'Forbidden: cannot delete others’ reviews' });
+        }
+        await review.deleteOne();
+        res.json({ message: 'Review deleted successfully' });
+    } catch (err) {
+        res.status(500).json({ message: 'Error deleting review', error: err });
+    }
+});
+
 module.exports = router;

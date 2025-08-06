@@ -35,8 +35,13 @@ router.post('/login', async (req, res) => {
             return res.status(400).json({ message: 'Invalid password' });
         }
 
-        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' }); // Create a JWT token
-        res.json({ token }); 
+        const token = jwt.sign(
+            { userId: user._id },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' }
+        );
+        // Send back both token and userId
+        return res.json({ token, userId: user._id });
     } catch (error) {
         res.status(500).json({ message: 'Error logging in', error });
     }
