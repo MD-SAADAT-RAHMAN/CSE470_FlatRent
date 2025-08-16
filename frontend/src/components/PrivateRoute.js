@@ -1,14 +1,10 @@
-// frontend/src/components/PrivateRoute.js
-import React from 'react';
+// src/components/PrivateRoute.js
 import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
+export default function PrivateRoute({ children }) {
+  const { isAuthed } = useAuth();  // checks if user is authenticated
 
-const PrivateRoute = ({ children }) => {
-  const token = localStorage.getItem('token');
-  if (!token) {
-    return <Navigate to="/login" />;
-  }
-  return children;
-};
-
-export default PrivateRoute;
+  // If not authenticated, navigate to login page
+  return isAuthed ? children : <Navigate to="/login" replace />;
+}

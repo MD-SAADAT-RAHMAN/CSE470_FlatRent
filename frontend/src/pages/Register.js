@@ -1,32 +1,32 @@
-// frontend/src/pages/Register.js
 import React, { useState } from 'react';
-import api from '../services/api';  // Axios instance
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import api from '../services/api';
 import './Register.css';  // Import your CSS for styling
 
-function Register() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const navigate = useNavigate();
+export default function Register() {
+    const nav = useNavigate();
+    const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', role: 'buyer' });
+    const [err, setErr] = useState('');
 
-    // Function to handle form submission
+    // Handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setErr('');
+
         // Check if passwords match
-        if (password !== confirmPassword) {
-            alert('Passwords do not match!');
+        if (form.password !== form.confirmPassword) {
+            setErr('Passwords do not match!');
             return;
         }
 
         try {
-            // Send the POST request to the backends /register route
-            await api.post('/register', { email, password });
-            alert('Registration successful!');
-            navigate('/login');  // Redirect to login page after registration
+            // Send POST request to register user
+            await api.post('/auth/register', form);
+
+            // Navigate to login page after successful registration
+            nav('/login');
         } catch (error) {
-            console.error('Error registering:', error);
-            alert('Error registering user!');
+            setErr(error.response?.data?.message || 'Error registering user!');
         }
     };
 
@@ -34,33 +34,47 @@ function Register() {
     return (
         <div className="register-container">
             <h2>Register</h2>
-        <form onSubmit={handleSubmit}>
-            <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-            />
-            <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-            />
-            <input
-                type="password"
-                placeholder="Confirm Password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-            />
-            <button type="submit">Register</button>
-        </form>
-        <p>Already have an account? <a href="/login">Login here</a></p>
+            {err && <p className="error">{err}</p>}  {/* Show error message */}
+            <form onSubmit={handleSubmit}>
+                <input
+                    placeholder="Name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    required
+                />
+                <input
+                    type="email"
+                    placeholder="Email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    required
+                />
+                <input
+                    type="password"
+                    placeholder="Password"
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    required
+                />
+                <input
+                    type="password"
+                    placeholder="Confirm Password"
+                    value={form.confirmPassword}
+                    onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                    required
+                />
+                <select
+                    value={form.role}
+                    onChange={(e) => setForm({ ...form, role: e.target.value })}
+                >
+                    <option value="buyer">Buyer</option>
+                    <option value="seller">Seller</option>
+                </select>
+                <button type="submit">Create account</button>
+            </form>
+            <p>
+                Have an account? <Link to="/login">Login</Link>
+            </p>
         </div>
     );
 }
-
-export default Register;

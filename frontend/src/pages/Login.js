@@ -1,40 +1,41 @@
 // frontend/src/pages/Login.js
 import React, { useState } from 'react';
-import api from '../services/api';
 import { useNavigate } from 'react-router-dom';
-import './Login.css';
+import api from '../services/api';
+import { useAuth } from '../context/AuthContext'; // Import AuthContext to manage user state
+import './Login.css'; // Import your CSS for styling
 
-// This component handles user login, navigate allowing users to log in with their email and password
-function Login() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+export default function Login() {
+    const { login } = useAuth();  // Use login from AuthContext
     const navigate = useNavigate();
+    const [form, setForm] = useState({ email: '', password: '' });
+    const [err, setErr] = useState('');
 
-    // Function to handle after form submission
+    // Function to handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setErr('');
+
         try {
-            const response = await api.post('/login', { email, password });
-            // ← unpack token and userId here
-            const { token, userId } = response.data;
+            // Send the POST request to backend '/auth/login' route
+            const response = await api.post('/auth/login', form);
+            const { token, user } = response.data;  // Destructure token and user data
 
-            localStorage.setItem('token', token);
-            localStorage.setItem('userId', userId);
-            localStorage.setItem('userEmail', email);
+            // Store the token and user data in the AuthContext (instead of localStorage)
+            login({ token, user });
 
-            window.dispatchEvent(new Event("authChange"));
+            // Optional: You can dispatch an event for other components to listen for auth change
+            window.dispatchEvent(new Event('authChange'));
 
             alert('Login successful!');
-            navigate('/apartments');
+            navigate('/apartments');  // Redirect to apartments page after successful login
         } catch (error) {
             console.error('Error logging in:', error);
-            alert('Invalid credentials!');
+            setErr(error.response?.data?.message || 'Invalid credentials!');
         }
     };
 
-
     // Render the login form
-    // It includes fields for email and password, and a submit button
     return (
         <div className="login-container">
             <h2>Login</h2>
@@ -42,22 +43,21 @@ function Login() {
                 <input
                     type="email"
                     placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
                     required
                 />
                 <input
                     type="password"
                     placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
                     required
                 />
                 <button type="submit">Login</button>
             </form>
+            {err && <p className="error">{err}</p>}  {/* Show error message */}
             <p>Don't have an account? <a href="/register">Register here</a></p>
         </div>
     );
 }
-
-export default Login;

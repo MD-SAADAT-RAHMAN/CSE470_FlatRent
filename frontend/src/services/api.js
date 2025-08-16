@@ -1,11 +1,36 @@
 // frontend/src/services/api.js
-// this is used to make API calls to the backend server and aoid full URL typing in every request
-import axios from 'axios'; // axios a popular javaScript library for making HTTP requests like GET, POST, PUT, DELETE etc. lets easily talk to the backend server
+import axios from 'axios';
 
-// Create an instance of Axios with default settings
+// Prefer env var in production; fall back to local dev URL
+const baseURL = import.meta.env?.VITE_API_URL || 'http://localhost:5001/api';
+
 const api = axios.create({
-  baseURL: 'http://localhost:5001/api',  // Make sure the base URL points to your backend
-  timeout: 1000, // Set a timeout for requests if it excees 1000 ms then it will fail
+  baseURL,
+  timeout: 10000,             // 10s is safer for slower networks
+  // withCredentials: true,   // enable only if you switch to httpOnly cookies
 });
+
+// Intercepting request to add the token to the headers if it exists
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Optional: normalize errors (you can keep this or remove)
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    // Example: auto-logout on 401
+    // if (err?.response?.status === 401) {
+    //   localStorage.removeItem('token');
+    //   localStorage.removeItem('user');
+    //   if (window.location.pathname !== '/login') window.location = '/login';
+    // }
+    return Promise.reject(err);
+  }
+);
 
 export default api;

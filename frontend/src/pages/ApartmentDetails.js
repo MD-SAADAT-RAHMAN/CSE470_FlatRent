@@ -1,46 +1,52 @@
-// frontend/src/pages/ApartmentDetails.js
-import React, { useEffect, useState } from "react";  // useeffet to fetch data and useState to store apartment details
-import { useNavigate, useParams } from "react-router-dom"; // useParams to get the apartment ID from the URL
-import api from "../services/api"; // custom Axios instance for backend requests
+// src/pages/ApartmentDetails.js
+
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import api from "../services/api";
+import { useAuth } from "../context/AuthContext"; // Importing AuthContext
 import "./ApartmentDetails.css";
 
-
-// define the ApartmentDetails component
-// this component fetches and displays the details of a specific apartment
 function ApartmentDetails() {
-  const { id } = useParams(); // useParams hook to get the apartment ID from the URL and save it in id variable
+  const { id } = useParams(); // Get apartment ID from URL
   const navigate = useNavigate();
 
-  // State
+  // Auth context to access logged-in user's data
+  const { isAuthed, user, token } = useAuth();
+
+  // States for apartment, reviews, review form, and loading states
   const [apartment, setApartment] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [selectedRating, setSelectedRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
+  const [loading, setLoading] = useState(true); // Track loading state
+  const [error, setError] = useState(null);
 
-  // Auth flags
-  const token = localStorage.getItem("token");
-  const userId = localStorage.getItem("userId");
-  const isLoggedIn = !!token;      // true if token exists
-  // Fetch apartment
+
+  // Fetch apartment details and reviews
   useEffect(() => {
-    api.get(`/apartments/${id}`)
-      .then(res => setApartment(res.data))
-      .catch(() => alert("Error loading apartment"));
+    const fetchApartmentDetails = async () => {
+      try {
+        const response = await api.get(`/apartments/${id}`);
+        setApartment(response.data.apartment); // Apartment details
+        setReviews(response.data.reviews); // Reviews related to apartment
+      } catch (err) {
+        console.error("Error fetching apartment:", err);
+        setError("Error loading apartment");
+      } finally {
+        setLoading(false); // Set loading to false after data fetching
+      }
+    };
+
+    fetchApartmentDetails();
   }, [id]);
 
-  // Fetch reviews
-  useEffect(() => {
-    api.get(`/reviews/${id}`)
-      .then(res => setReviews(res.data))
-      .catch(() => alert("Error loading reviews"));
-  }, [id]);
-
-  // Delete apartment (only shown if logged in)
+  // Handle deleting the apartment (only for logged-in users)
   const handleDeleteApartment = async () => {
     if (!window.confirm("Delete this apartment?")) return;
+
     try {
       await api.delete(`/apartments/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       alert("Apartment deleted!");
       navigate("/apartments");
@@ -49,31 +55,46 @@ function ApartmentDetails() {
     }
   };
 
-  // Submit review (only if logged in)
-  const handleReviewSubmit = async e => {
+  // Handle submitting a review (only for logged-in users)
+  const handleReviewSubmit = async (e) => {
     e.preventDefault();
+    setError("");  // Clear previous errors
+
+    // Log the review data
+    console.log("Submitting review:", {
+      apartment: id,
+      rating: selectedRating,
+      comment: reviewText,
+    });
+
     try {
-      await api.post(
+      const response = await api.post(
         "/reviews",
         { apartment: id, rating: selectedRating, comment: reviewText },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      // re-fetch reviews
+
+      console.log("Review submission response:", response);
       const res = await api.get(`/reviews/${id}`);
       setReviews(res.data);
       setSelectedRating(5);
       setReviewText("");
     } catch (err) {
-      console.error(err);
-      alert(err.response?.data?.message || "Error submitting review");
+      console.error("Error submitting review:", err);
+      setError(err.response?.data?.message || "Error submitting review");
     }
+
   };
 
 
-  if (!apartment) return <div>Loading...</div>; // show loading state while fetching data
 
+  if (loading) return <div>Loading...</div>; // Show loading state while fetching data
 
-  // displays the apartment image and its details like title, location, rent, beds, baths
+  // If there is an error, display the error message
+  if (error) {
+    return <div>{error}</div>;
+  }
+
   return (
     <div className="details-container">
       <h1 className="Title">Apartment Details</h1>
@@ -86,8 +107,8 @@ function ApartmentDetails() {
         <p><b>Baths:</b> {apartment.baths}</p>
         <p><b>Size:</b> {apartment.size}</p>
 
-        {/* Delete Apartment button only for logged‐in users */}
-        {isLoggedIn && (
+        {/* Show delete button only for logged-in users */}
+        {isAuthed && (
           <button className="delete-btn" onClick={handleDeleteApartment}>
             Delete Apartment
           </button>
@@ -98,25 +119,29 @@ function ApartmentDetails() {
       <div className="reviews-section">
         <h2>Reviews</h2>
 
-        {reviews.length === 0
-          ? <p>No reviews yet.</p>
-          : reviews.map(r => (
-              <div key={r._id} className="review-card">
-                <strong>{r.user.email}</strong> — {r.rating} ⭐
-                <p>{r.comment}</p>
-                <small>{new Date(r.createdAt).toLocaleString()}</small>
+        {reviews.length === 0 ? (
+          <p>No reviews yet.</p>
+        ) : (
+          reviews.map((r) => {
+            const formattedDate = r.createdAt ? new Date(r.createdAt).toLocaleString() : 'No date available';
 
-                {/* Delete Review button only for the review’s author */}
-                {isLoggedIn && r.user._id === userId && (
+            return (
+              <div key={r._id} className="review-card">
+                <strong>{r.user?.email || "Anonymous"}</strong> — {r.rating} ⭐
+                <p>{r.comment}</p>
+                <small>{formattedDate}</small>
+
+                {/* Show delete button for the review's author */}
+                {isAuthed && r.user?._id === user?._id && (
                   <button
                     className="delete-review-btn"
                     onClick={async () => {
                       if (!window.confirm("Delete your review?")) return;
                       try {
                         await api.delete(`/reviews/${r._id}`, {
-                          headers: { Authorization: `Bearer ${token}` }
+                          headers: { Authorization: `Bearer ${token}` },
                         });
-                        setReviews(rs => rs.filter(x => x._id !== r._id));
+                        setReviews((rs) => rs.filter((x) => x._id !== r._id));
                       } catch (e) {
                         alert(e.response?.data?.message || "Error deleting review");
                       }
@@ -126,20 +151,20 @@ function ApartmentDetails() {
                   </button>
                 )}
               </div>
-            ))
-        }
+            );
+          })
+        )}
 
-        {/* Review form only for logged‐in users */}
-        {isLoggedIn && (
+        {/* Review form only for logged-in users */}
+        {isAuthed && (
           <form onSubmit={handleReviewSubmit} className="review-form">
             <label>
               Rating:
-              <select
-                value={selectedRating}
-                onChange={e => setSelectedRating(+e.target.value)}
-              >
-                {[1,2,3,4,5].map(n => (
-                  <option key={n} value={n}>{n}</option>
+              <select value={selectedRating} onChange={(e) => setSelectedRating(+e.target.value)}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
                 ))}
               </select>
             </label>
@@ -148,7 +173,7 @@ function ApartmentDetails() {
               Comment:
               <textarea
                 value={reviewText}
-                onChange={e => setReviewText(e.target.value)}
+                onChange={(e) => setReviewText(e.target.value)}
                 maxLength={500}
               />
             </label>
@@ -160,6 +185,5 @@ function ApartmentDetails() {
     </div>
   );
 }
-
 
 export default ApartmentDetails;
