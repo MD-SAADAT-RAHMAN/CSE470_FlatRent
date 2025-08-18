@@ -1,74 +1,72 @@
 /* frontend/components/appartmentcard.css */
-.apartment-card-link {
-  text-decoration: none;
-  color: inherit;
-}
-
 .apartment-card {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+  color: #333;
+  gap: .6rem;
+
   border: 1px solid #ccc;
-  border-radius: 8px;
+  border-radius: 12px;
   width: 300px;
   padding: 1rem;
+  background: #fff;
   box-shadow: 0 2px 8px #eee;
-  background: #ffffff;
-  transition: box-shadow 0.2s;
-  cursor: pointer;
+  transition: box-shadow .2s ease, transform .12s ease;
 }
 .apartment-card:hover {
   box-shadow: 0 6px 16px #CFE1B9;
-}
-.apartment-card img {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-  border-radius: 6px;
+  transform: translateY(-2px);
 }
 
-/* existing */
-.apartment-card-link {
+.apartment-card-link,
+.title-link {
   text-decoration: none;
   color: inherit;
-}
-
-.apartment-card {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  width: 300px;
-  padding: 1rem;
-  box-shadow: 0 2px 8px #eee;
-  background: #ffffff;
-  transition: box-shadow 0.2s;
-  cursor: pointer;
-}
-
-.apartment-card:hover {
-  box-shadow: 0 6px 16px #CFE1B9;
 }
 
 .apartment-card img {
   width: 100%;
   height: 180px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
-/* NEW: top row with title + heart */
+/* title + fav row */
 .apartment-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: .5rem;
 }
-
-/* NEW: make the title link look like plain text */
-.title-link {
-  text-decoration: none;
-  color: inherit;
+.apartment-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  font-weight: bold;
 }
 
-/* optional: tighten the title spacing */
-.apartment-card h3 {
-  margin: .25rem 0 .5rem;
-  font-size: 1.05rem;
-  line-height: 1.2;
+/* body text */
+.apartment-card p {
+  margin: .2rem 0;
+  line-height: 1.4;
+}
+.apartment-card p:nth-of-type(1) { font-weight: 500; }
+.apartment-card p:nth-of-type(2) { font-weight: 600; }
+.apartment-card p:nth-of-type(3) {
+  font-size: .95rem;
+  opacity: .95;
+}
+
+/* favorite button tidy */
+.apartment-card .fav-btn {
+  padding: .35rem;
+  border-radius: 50%;
+  transition: transform .12s ease, opacity .15s ease;
+}
+.apartment-card .fav-btn:hover { transform: scale(1.1); opacity: .9; }
+
+/* responsive */
+@media (max-width: 420px) {
+  .apartment-card { width: 100%; }
 }

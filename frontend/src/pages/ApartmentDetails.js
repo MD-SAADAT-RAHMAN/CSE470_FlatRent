@@ -98,8 +98,10 @@ function ApartmentDetails() {
 
   return (
     <div className="details-container">
-      <h1 className="Title">Apartment Details</h1>
-      <FavoriteButton apartmentId={apartment._id} />
+      <div className="details-header">
+        <h1 className="Title">Apartment Details</h1>
+        <FavoriteButton apartmentId={apartment._id} />
+      </div>
       <img src={apartment.image} alt={apartment.title} className="details-image" />
       <div className="details-info">
         <p><b>Title:</b> {apartment.title}</p>
@@ -121,41 +123,44 @@ function ApartmentDetails() {
       <div className="reviews-section">
         <h2>Reviews</h2>
 
-        {reviews.length === 0 ? (
-          <p>No reviews yet.</p>
-        ) : (
-          reviews.map((r) => {
-            const formattedDate = r.createdAt ? new Date(r.createdAt).toLocaleString() : 'No date available';
+        {reviews.map((r) => {
+          const formattedDate = r.createdAt
+            ? new Date(r.createdAt).toLocaleString()
+            : "No date available";
 
-            return (
-              <div key={r._id} className="review-card">
+          const handleDelete = async () => {
+            if (!window.confirm("Delete your review?")) return;
+            try {
+              await api.delete(`/reviews/${r._id}`, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              setReviews((rs) => rs.filter((x) => x._id !== r._id));
+            } catch (e) {
+              alert(e.response?.data?.message || "Error deleting review");
+            }
+          };
+
+          return (
+            <div key={r._id} className="review-card">
+              <div className="review-header">
                 <strong>{r.user?.email || r.user?.name || "Anonymous"}</strong> — {r.rating} ⭐
-                <p>{r.comment}</p>
-                <small>{formattedDate}</small>
+              </div>
 
-                {/* Show delete button for the review's author */}
+              <p>{r.comment}</p>
+
+              {/* Footer: date left, delete right */}
+              <div className="review-footer">
+                <small>{formattedDate}</small>
                 {isAuthed && r.user?._id === user?._id && (
-                  <button
-                    className="delete-review-btn"
-                    onClick={async () => {
-                      if (!window.confirm("Delete your review?")) return;
-                      try {
-                        await api.delete(`/reviews/${r._id}`, {
-                          headers: { Authorization: `Bearer ${token}` },
-                        });
-                        setReviews((rs) => rs.filter((x) => x._id !== r._id));
-                      } catch (e) {
-                        alert(e.response?.data?.message || "Error deleting review");
-                      }
-                    }}
-                  >
+                  <button className="delete-review-btn" onClick={handleDelete}>
                     Delete
                   </button>
                 )}
               </div>
-            );
-          })
-        )}
+            </div>
+          );
+        })}
+
 
         {/* Review form only for logged-in users */}
         {isAuthed && (

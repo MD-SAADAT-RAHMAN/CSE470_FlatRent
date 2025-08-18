@@ -1,10 +1,35 @@
-/* frontend/components/FavoriteButton.css */
+/* frontend/pages/FacoriteButton.css */
 .fav-btn {
   border: none;
   background: transparent;
   font-size: 1.3rem;
   cursor: pointer;
   line-height: 1;
+  padding: 0.4rem;
+  border-radius: 50%;
+  transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
 }
-.fav-btn.is-fav { color: #e63946; }
-.fav-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.fav-btn:hover {
+  transform: scale(1.15);
+  opacity: 0.9;
+}
+
+.fav-btn:active {
+  transform: scale(0.95);
+}
+
+.fav-btn.is-fav {
+  color: #e63946; /* unchanged */
+  text-shadow: 0 2px 8px rgba(230, 57, 70, 0.25);
+}
+
+.fav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fav-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.35);
+}

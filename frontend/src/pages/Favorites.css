@@ -1,19 +1,31 @@
-/* /pages/Favorites.css */
+/* frontend/pages/favorites.css */
+
 .favorites-container {
   max-width: 900px;
   margin: 2.5rem auto;
-  background: #fff;
+  background: #fff; /* unchanged */
   border-radius: 14px;
-  box-shadow: 0 3px 16px rgba(20,30,60,0.10);
+  box-shadow: 0 6px 18px rgba(20,30,60,0.12);
   padding: 2.5rem 1.5rem;
   text-align: center;
 }
+
 .favorites-container h2 {
-  color: #2a3f5d;
+  color: #2a3f5d; /* unchanged */
   margin-bottom: 1.5rem;
   font-size: 2rem;
+  font-weight: 700;
 }
+
 .favorites-container p {
-  color: #888;
-  font-size: 1.2rem;
+  color: #888; /* unchanged */
+  font-size: 1.1rem;
+}
+
+/* Grid for apartments */
+.apartment-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
 }
