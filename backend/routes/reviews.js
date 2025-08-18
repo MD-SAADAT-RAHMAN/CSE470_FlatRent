@@ -6,24 +6,25 @@ const { authMiddleware } = require('../middleware/authMiddleware');  // Correcte
 const router = express.Router();
 
 // POST /api/reviews — add a review (logged-in users only)
+// routes/reviews.js
 router.post('/', authMiddleware, async (req, res) => {
-    const { apartment, rating, comment } = req.body;
-
     try {
+        const { apartment, rating, comment } = req.body;
+
         const newReview = await Review.create({
             apartment,
-            user: req.user.userId,  // author
             rating,
-            comment
+            comment,
+            user: req.user.userId, // <-- enforce logged-in user
         });
 
-        const populated = await newReview.populate('user', 'email name'); // ensure that user is populated
-
-        return res.status(201).json(populated);
+        const populated = await newReview.populate('user', 'name email'); // <-- populate with email
+        res.status(201).json(populated);
     } catch (err) {
-        return res.status(400).json({ message: 'Error adding review', error: err });
+        res.status(500).json({ message: 'Error creating review', error: err });
     }
 });
+
 
 // GET /api/reviews/:apartmentId — list reviews for one apartment
 router.get('/:apartmentId', async (req, res) => {

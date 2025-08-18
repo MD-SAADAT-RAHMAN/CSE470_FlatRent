@@ -1,31 +1,44 @@
 // frontend/src/components/ApartmentCard.js
-
 import React from "react";
-import { Link } from "react-router-dom"; // Import Link for navigation which helps in routing
+import { Link } from "react-router-dom";
+import FavoriteButton from "./FavoriteButton";
 import "./ApartmentCard.css";
 
-// ApartmentCard component to display individual apartment details
-// It receives an apartment object as a prop and displays its details
 function ApartmentCard({ apartment }) {
-    // Check if apartment exists and if image exists to prevent errors
-    const imageSrc = apartment?.image ? apartment.image : 'default-image.jpg'; // Fallback image
+    if (!apartment) return null;
+
+    const imageSrc =
+        apartment.image && apartment.image.trim()
+            ? apartment.image
+            : "/img/placeholder.jpg"; // put a placeholder here (public/img/placeholder.jpg)
 
     return (
-        <Link to={`/apartments/${apartment._id}`} className="apartment-card-link">
-            <div className="apartment-card">
-                {/* Render the image with a fallback if apartment.image is missing */}
-                <img src={imageSrc} alt={apartment?.title || 'Apartment'} />
+        <div className="apartment-card">
+            {/* Make only the image clickable */}
+            <Link
+                to={`/apartments/${apartment._id}`}
+                className="apartment-card-link"
+                aria-label={`View ${apartment.title}`}
+            >
+                <img src={imageSrc} alt={apartment.title || "Apartment"} />
+            </Link>
 
-                <h3>{apartment?.title || 'Loading...'}</h3>
-                <p>{apartment?.location || 'Location loading...'}</p>
-                <p>
-                    Rent: <b>{apartment?.rent || 'Loading...'}</b>
-                </p>
-                <p>
-                    {apartment?.beds} Bed, {apartment?.baths} Bath • {apartment?.size}
-                </p>
+            {/* Title + heart row */}
+            <div className="apartment-card-top">
+                <Link to={`/apartments/${apartment._id}`} className="title-link">
+                    <h3>{apartment.title || "Untitled"}</h3>
+                </Link>
+                <FavoriteButton apartmentId={apartment._id} />
             </div>
-        </Link> // Link wraps the card to make it clickable and navigates to the apartment details page
+
+            <p>{apartment.location || "—"}</p>
+            <p>
+                Rent: <b>{apartment.rent || "—"}</b>
+            </p>
+            <p>
+                {apartment.beds ?? "—"} Bed, {apartment.baths ?? "—"} Bath • {apartment.size || "—"}
+            </p>
+        </div>
     );
 }
 

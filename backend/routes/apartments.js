@@ -57,16 +57,14 @@ router.delete('/:id', authMiddleware, async (req, res) => {
     const apt = await Apartment.findById(req.params.id).select('owner');
     if (!apt) return res.status(404).json({ message: 'Apartment not found' });
 
-    const isOwner = apt.owner?.toString() === req.user.userId;  // Check if the user is the owner
-    const isAdmin = req.user.role === 'admin';  // Check if the user is an admin
-
+    const isOwner = apt.owner?.toString() === req.user.userId;
+    const isAdmin = req.user.role === 'admin';
     if (!isOwner && !isAdmin) {
-      return res.status(403).json({ message: 'Forbidden: Only owner or admin can delete this apartment' });
+      return res.status(403).json({ message: 'Forbidden: not owner/admin' });
     }
 
     await apt.deleteOne();
     res.json({ message: 'Apartment deleted successfully' });
-
   } catch (error) {
     res.status(500).json({ message: 'Error deleting apartment', error });
   }

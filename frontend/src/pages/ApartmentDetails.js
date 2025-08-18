@@ -5,6 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext"; // Importing AuthContext
 import "./ApartmentDetails.css";
+import FavoriteButton from "../components/FavoriteButton";
 
 function ApartmentDetails() {
   const { id } = useParams(); // Get apartment ID from URL
@@ -98,6 +99,7 @@ function ApartmentDetails() {
   return (
     <div className="details-container">
       <h1 className="Title">Apartment Details</h1>
+      <FavoriteButton apartmentId={apartment._id} />
       <img src={apartment.image} alt={apartment.title} className="details-image" />
       <div className="details-info">
         <p><b>Title:</b> {apartment.title}</p>
@@ -127,7 +129,7 @@ function ApartmentDetails() {
 
             return (
               <div key={r._id} className="review-card">
-                <strong>{r.user?.email || "Anonymous"}</strong> — {r.rating} ⭐
+                <strong>{r.user?.email || r.user?.name || "Anonymous"}</strong> — {r.rating} ⭐
                 <p>{r.comment}</p>
                 <small>{formattedDate}</small>
 

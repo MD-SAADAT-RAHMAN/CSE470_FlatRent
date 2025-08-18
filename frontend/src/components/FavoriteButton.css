@@ -1,0 +1,10 @@
+/* frontend/components/FavoriteButton.css */
+.fav-btn {
+  border: none;
+  background: transparent;
+  font-size: 1.3rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.fav-btn.is-fav { color: #e63946; }
+.fav-btn:disabled { opacity: .5; cursor: not-allowed; }

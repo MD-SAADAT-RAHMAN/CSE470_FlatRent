@@ -7,20 +7,33 @@ require('dotenv').config();
 
 const app = express();
 
-// Enable CORS for all origins (can restrict to specific origins in production)
-app.use(cors({ origin: 'http://localhost:3000', credentials: true }));  // Adjust 'origin' for production
+const allowedOrigin = 'http://localhost:3000';
+
+const corsConfig = {
+  origin: allowedOrigin,
+  credentials: true,
+  methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
+  allowedHeaders: ['Content-Type','Authorization'],
+  optionsSuccessStatus: 204, // for legacy browsers
+};
+
+// 1) CORS must be before routes
+app.use(cors(corsConfig));
+
+// 2) Explicitly handle all OPTIONS preflight requests
+app.options('*', cors(corsConfig));
+
 app.use(express.json()); // Parse incoming JSON data
 
 // Health check
 app.get('/', (req, res) => res.send('FlatFinder API running!'));
 
-// Middleware
-app.use(express.json());
-
 // Routers (mount at clear base paths)
 app.use('/api/auth', require('./routes/auth'));               // -> /api/auth/register, /api/auth/login
 app.use('/api/apartments', require('./routes/apartments'));   // -> /api/apartments, /api/apartments/:id
 app.use('/api/reviews', require('./routes/reviews'));         // -> /api/reviews, /api/reviews/:apartmentId
+app.use('/api/favorites', require('./routes/favorites'));
+
 
 // 404 fallback (optional but useful)
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));

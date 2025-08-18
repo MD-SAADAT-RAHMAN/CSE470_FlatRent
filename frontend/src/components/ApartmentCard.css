@@ -1,3 +1,4 @@
+/* frontend/components/appartmentcard.css */
 .apartment-card-link {
   text-decoration: none;
   color: inherit;
@@ -21,4 +22,53 @@
   height: 180px;
   object-fit: cover;
   border-radius: 6px;
+}
+
+/* existing */
+.apartment-card-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.apartment-card {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 300px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px #eee;
+  background: #ffffff;
+  transition: box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.apartment-card:hover {
+  box-shadow: 0 6px 16px #CFE1B9;
+}
+
+.apartment-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* NEW: top row with title + heart */
+.apartment-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: .5rem;
+}
+
+/* NEW: make the title link look like plain text */
+.title-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* optional: tighten the title spacing */
+.apartment-card h3 {
+  margin: .25rem 0 .5rem;
+  font-size: 1.05rem;
+  line-height: 1.2;
 }
