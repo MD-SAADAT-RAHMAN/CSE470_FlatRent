@@ -1,0 +1,27 @@
+/* frontend/src/styles/tokens.css */
+@import './color.css';
+
+/* ===== Design tokens (light) ===== */
+:root {
+  /* Brand */
+  --brand-500: var(--olivine);
+  --brand-600: var(--olivine-2);
+
+  /* Text colors (light mode) */
+  --ink-900: #1a1a1a;       /* strongest, for headings */
+  --ink-700: #2f3b30;       /* normal body */
+  --ink-400: #5a6a5a;       /* muted/subtext */
+
+  /* Surfaces */
+  --paper: var(--nyanza);
+  --paper-subtle: var(--tea-green);
+
+  /* Border & effects */
+  --ring: var(--olivine-2);
+  --radius-card: 16px;
+  --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+
+  /* Accents */
+  --buy: #FFE84D;
+  --sell: #FFB3E3;
+}

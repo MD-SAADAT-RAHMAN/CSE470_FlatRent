@@ -1,80 +1,133 @@
+// frontend/src/pages/Register.js
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
-import './Register.css';  // Import your CSS for styling
+import './Register.css';
+// Optional: show your logo above the form
+import { ReactComponent as Logo } from '../assets/logo.svg';
 
 export default function Register() {
     const nav = useNavigate();
-    const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', role: 'buyer' });
+    const [form, setForm] = useState({
+        name: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        role: 'buyer',
+    });
     const [err, setErr] = useState('');
 
-    // Handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErr('');
 
-        // Check if passwords match
         if (form.password !== form.confirmPassword) {
             setErr('Passwords do not match!');
             return;
         }
 
         try {
-            // Send POST request to register user
             await api.post('/auth/register', form);
-
-            // Navigate to login page after successful registration
             nav('/login');
         } catch (error) {
             setErr(error.response?.data?.message || 'Error registering user!');
         }
     };
 
-    // Render the registration form
     return (
-        <div className="register-container">
-            <h2>Register</h2>
-            {err && <p className="error">{err}</p>}  {/* Show error message */}
-            <form onSubmit={handleSubmit}>
-                <input
-                    placeholder="Name"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    required
-                />
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    required
-                />
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    required
-                />
-                <input
-                    type="password"
-                    placeholder="Confirm Password"
-                    value={form.confirmPassword}
-                    onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                    required
-                />
-                <select
-                    value={form.role}
-                    onChange={(e) => setForm({ ...form, role: e.target.value })}
-                >
-                    <option value="buyer">Buyer</option>
-                    <option value="seller">Seller</option>
-                </select>
-                <button type="submit">Create account</button>
-            </form>
-            <p>
-                Have an account? <Link to="/login">Login</Link>
-            </p>
+        <div className="register-page">
+            <div className="register-logo">
+                <Logo className="register-logo-svg" />
+                <span className="brand-fallback">FLATFINDER</span>
+            </div>
+
+            <section className="register-panel card">
+                {err && <div className="register-error" role="alert">{err}</div>}
+
+                <form className="register-form" onSubmit={handleSubmit} noValidate>
+                    <label className="reg-label" htmlFor="name">NAME</label>
+                    <input
+                        id="name"
+                        className="reg-input"
+                        placeholder="Your full name"
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        required
+                    />
+
+                    <label className="reg-label" htmlFor="email">EMAIL</label>
+                    <input
+                        id="email"
+                        type="email"
+                        className="reg-input"
+                        placeholder="you@example.com"
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        required
+                    />
+
+                    <label className="reg-label" htmlFor="password">PASSWORD</label>
+                    <input
+                        id="password"
+                        type="password"
+                        className="reg-input"
+                        placeholder="********"
+                        value={form.password}
+                        onChange={(e) => setForm({ ...form, password: e.target.value })}
+                        required
+                    />
+
+                    <label className="reg-label" htmlFor="confirm">CONFIRM PASSWORD</label>
+                    <input
+                        id="confirm"
+                        type="password"
+                        className="reg-input"
+                        placeholder="********"
+                        value={form.confirmPassword}
+                        onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                        required
+                    />
+
+                    <label className="reg-label">ROLE</label>
+                    <div
+                        className="role-toggle"
+                        role="radiogroup"
+                        aria-label="Select role"
+                    >
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked={form.role === 'buyer'}
+                            className={`role-btn ${form.role === 'buyer' ? 'is-active' : ''}`}
+                            onClick={() => setForm({ ...form, role: 'buyer' })}
+                        >
+                            Buyer
+                        </button>
+
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked={form.role === 'seller'}
+                            className={`role-btn ${form.role === 'seller' ? 'is-active' : ''}`}
+                            onClick={() => setForm({ ...form, role: 'seller' })}
+                        >
+                            Seller
+                        </button>
+                    </div>
+
+                    {/* Keep a hidden input so the value still posts if you ever serialize the form */}
+                    <input type="hidden" name="role" value={form.role} />
+
+
+
+                    <button type="submit" className="register-submit">CREATE ACCOUNT</button>
+                </form>
+            </section>
+
+            <div className="register-links">
+                <span>Have an account?</span>
+                <Link to="/login">LOG IN</Link>
+            </div>
         </div>
     );
 }

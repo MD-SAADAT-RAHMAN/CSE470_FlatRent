@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="60" viewBox="0 0 220 60" fill="none">
+  <!-- Location pin -->
+  <path d="M30 5C18 5 8 15 8 27c0 14 22 28 22 28s22-14 22-28c0-12-10-22-22-22z" 
+        fill="#97a97c" stroke="#718355" stroke-width="2"/>
+  <!-- House inside -->
+  <path d="M30 17l10 8v12H20V25l10-8z" fill="white"/>
+  <rect x="26" y="29" width="8" height="8" rx="1" fill="#718355"/>
+  
+  <!-- Text -->
+  <text x="70" y="25" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="22" fill="#2f3b30">
+    FLAT
+  </text>
+  <text x="70" y="50" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="22" fill="#97a97c">
+    FINDER
+  </text>
+</svg>

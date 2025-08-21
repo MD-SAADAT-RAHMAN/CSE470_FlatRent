@@ -1,46 +1,132 @@
-.form-container {
-  max-width: 450px;
-  margin: 2rem auto;
-  background: #f7fbfd;
-  padding: 2rem 1.5rem;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px #e5e5e5;
+/*  frontend/pages/AddApartment.cs*/
+/* ====== FULL‑BLEED BACKGROUND SECTION ====== */
+/* FULL‑BLEED background that spans the whole viewport */
+.addapt-hero{
+  position: relative;
+  min-height: 100vh;                 /* ⬅️ fill screen to the footer edge */
+  display: grid;
+  place-items: center;
+  padding: 48px 16px;
+  isolation: isolate;
+
+  /* Use a DIRECT high‑res image url (no Google redirect) */
+  background:
+    linear-gradient(0deg, rgba(11,16,12,.55), rgba(11,16,12,.25)),
+    url("https://images.squarespace-cdn.com/content/v1/61687c3f7fbc096461d80234/ada68130-ea34-4c7d-a678-9077d71dbe5e/ARCH-A-Regional-Coalition-for-Housing+.jpg")
+      center center / cover no-repeat fixed;  /* cover + fixed looks crisp */
 }
-.form-container form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+
+/* optional soft vignette */
+.addapt-hero::after{
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:
+    radial-gradient(1200px 500px at 50% 110%, rgba(0,0,0,.35), transparent 70%),
+    radial-gradient(900px 400px at -10% -10%, rgba(0,0,0,.25), transparent 60%);
 }
-.form-container input {
+
+/* ====== FLOATING GLASS CARD ====== */
+:root { --auth-card-max: 520px; }   /* slightly wider than before */
+
+.form-container{
+  width: min(var(--auth-card-max), 92vw);
+  border-radius: 18px;
+  padding: 22px 22px 0;
+  /* glass effect */
+  background:
+    linear-gradient(180deg, rgba(233,245,219,.55), rgba(207,225,185,.42));
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid color-mix(in oklab, var(--ring) 70%, transparent);
+  box-shadow:
+    0 18px 44px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255,255,255,.25);
+  overflow: hidden;                 /* keeps the bottom strip flush */
+  font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+
+.form-container form{
+  display:flex; flex-direction:column; gap:12px;
+}
+
+/* Title */
+.Title {
+  margin: 2px 0 10px;
+  text-align: center;
+
+  font-size: 1.6rem;           /* slightly larger = more breathing room */
+  font-weight: 600;            /* lighter than 900, still bold enough */
+  letter-spacing: 0.04em;      /* space letters out a touch */
+  
+  color: var(--ink-900);
+  text-shadow: 0 1px 2px rgba(0,0,0,.15); /* subtle soft shadow instead of white */
+  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+/* Inputs: clean, readable on glass */
+.form-container input{
+  height: 46px;
   padding: 0.7rem 1rem;
-  font-size: 1rem;
-  border: 1px solid #B5C99A;
-  border-radius: 7px;
+  font-size: .95rem;
+  color: #0c0f0c;
+  background: rgba(255,255,255,.92);
+  border: 1px solid color-mix(in oklab, var(--ring) 85%, transparent);
+  border-radius: 12px;
   outline: none;
-  background: #fff;
-  transition: border-color 0.16s;
+  transition: border-color .16s, box-shadow .16s, background .16s;
 }
-.form-container input:focus {
-  border-color: #333d23;
+.form-container input::placeholder{ color:#636e63; }
+.form-container input:focus{
+  background:#fff;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-500) 28%, transparent);
 }
+
+/* Submit: full-width dark olive strip like your auth pages */
 .form-container button {
-  background: #97A97C;
-  color: #fff;
-  border: none;
-  border-radius: 7px;
-  padding: 0.8rem 0;
-  font-size: 1rem;
-  font-weight: 600;
+  display: block;
+  width: calc(100% + 44px);
+  margin: 16px -22px 0;
+  height: 56px;
+
+  border: 0;
+  border-radius: 0 0 18px 18px;
+
+  font-size: 1rem;             /* add a defined size (looks more balanced) */
+  font-weight: 600;            /* softer bold than 900 */
+  letter-spacing: 0.05em;      /* subtle spacing, not too wide */
+  text-transform: uppercase;   /* cleaner, button-like feel */
+
   cursor: pointer;
-  transition: background 0.18s;
+  color: #fff;
+
+  background: linear-gradient(
+    180deg,
+    var(--reseda-green),
+    color-mix(in oklab, var(--reseda-green) 65%, black)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, black 10%, transparent);
+
+  transition: transform .15s, background .2s, box-shadow .2s;
 }
 .form-container button:hover {
-  background: #4d5a38;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--reseda-green) 92%, black),
+    var(--moss-green)
+  );
+  transform: translateY(-2px); /* a bit more lift */
+  box-shadow: 0 6px 14px rgba(0,0,0,.25); /* soft hover shadow */
 }
-.Title {
-  text-align: center;
-  font-size: 1.5rem;
-  color: #4d5a38;
-  margin-bottom: 1rem;
-  font-weight: bold;
+
+
+/* Fallbacks if color-mix isn't supported */
+@supports not (color: color-mix(in oklab, black 10%, transparent)){
+  .form-container{ border-color:#97A97C; }
+  .form-container button{ background:#718355; }
+}
+
+@media (max-width:520px){
+  .form-container button{ height:52px; }
 }

@@ -1,3 +1,10 @@
+/* frontend/src/App.css */ 
+
+/* Make the page fill the viewport */
+html, body, #root { height: 100%; }
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.main-content { flex: 1; }   /* <main> around your Routes */
+
 .App {
   text-align: center;
 }

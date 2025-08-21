@@ -1,0 +1,19 @@
+/* src/styles/color.css */
+:root {
+  --nyanza: #e9f5dbff;
+  --tea-green: #cfe1b9ff;
+  --olivine: #b5c99aff;
+  --olivine-2: #97a97cff;
+  --moss-green: #87986aff;
+  --reseda-green: #718355ff;
+}
+
+:root.dark{
+  --paper:#101511;
+  --paper-subtle:#0b100c;
+  --ink-900:#E8F3E2;
+  --ink-700:#D9E7D1;
+  --ring:#2f3b30;
+  --brand-500:#97a97c;
+  --brand-600:#718355;
+}

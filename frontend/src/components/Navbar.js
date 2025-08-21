@@ -1,8 +1,9 @@
 // src/components/Navbar.js
-import React from "react"; 
+import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext"; // Import useAuth to get user state
 import './Navbar.css';
+import { ReactComponent as Logo } from "../assets/logo.svg";
 
 // Navbar component for navigation and user authentication
 function Navbar() {
@@ -18,10 +19,14 @@ function Navbar() {
   // Render the navbar with links and user info
   return (
     <nav className="navbar">
-      <div className="navbar-brand">FlatFinder</div> {/* Website Name */}
+      {/* <div className="navbar-brand">FlatFinder</div> Website Name */}
+      <div className="navbar-brand">
+        <Logo style={{ height: "50px" }} />
+      </div>
       <Link to="/">Home</Link>
       <Link to="/apartments">Apartments</Link>
       <Link to="/favorites">Favorites</Link>
+
 
       {isAuthed ? (
         <>

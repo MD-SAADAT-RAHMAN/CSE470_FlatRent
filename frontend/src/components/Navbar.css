@@ -1,97 +1,53 @@
 /* src/components/Navbar.css */
 .navbar {
-  /* background: #4D5D53; */
-  /* background: linear-gradient(90deg, #4D5D53 0%, #718355 100%); */
+  position: sticky; top: 0; z-index: 1000;
+  /* background: linear-gradient(90deg, var(--olivine) 0%, var(--reseda-green) 60%, var(--moss-green) 100%); */
+  background: linear-gradient(90deg,#5d7c5f 0%, var(--reseda-green) 60%, var(--moss-green) 100%);
   color: #fff;
-  display: flex;
-  gap: 2rem;
-  padding: 1rem 2rem;
-  justify-content: center;
-  align-items: center;
-  border-radius: 0 0 16px 16px;
-  border-bottom: 2px solid #e3f98833;
-  box-shadow: 0 2px 10px #e5e5e5;
-  position: sticky;
-  top: 0;
-  z-index: 1000; /* ensures navbar is above other content */
-  background: linear-gradient(90deg, #9AB973 0%, #355E3B 100%);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  box-shadow: 0 8px 24px 0 rgba(31, 38, 135, 0.09);
-  animation: navbarEnter 0.7s cubic-bezier(.77,0,.18,1) 1;
+  display: flex; align-items: center; gap: 1.25rem;
+  padding: .9rem 1.25rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--nyanza) 60%, transparent);
+  box-shadow: 0 10px 24px rgba(0,0,0,.08);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border-radius: 0 0 14px 14px;
+  animation: navbarEnter .5s cubic-bezier(.22,.95,.21,.99) 1;
 }
+.navbar-brand{
+  margin-right: auto;
+  font-weight: 900;
+  letter-spacing: .6px;
+  font-size: 1.35rem;              /* a bit larger */
+  color: #ffffff;                   /* full white for max contrast */
+  text-shadow: 0 1px 0 rgba(0,0,0,.25),
+               0 4px 18px rgba(0,0,0,.25); /* glow for busy backgrounds */
+}
+/* Optional: a subtle outline for extra readability on bright sections */
+.navbar-brand::after{
+  content: ''; position:absolute; inset:0; pointer-events:none;
+  /* nothing rendered; just keep text-shadow above */
+}
+.navbar-brand:hover { opacity: .92; }
 .navbar a {
-  color: #fff;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 1rem;
-  padding: 0.4rem 1rem;
-  border-radius: 6px;
-  transition: background 0.18s;
+  color: #fff; text-decoration: none; font-weight: 600; font-size: .98rem;
+  padding: .45rem .8rem; border-radius: 10px;
+  transition: transform .15s ease, background-color .15s ease, color .15s ease;
 }
 .navbar a:hover {
-  background: #97A97C;
-  transform: translateY(-2px) scale(1.08);
-  box-shadow: 0 2px 8px #97a97c33;
+  background: color-mix(in oklab, var(--nyanza) 18%, transparent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,.08);
 }
 .navbar button {
-  background: #87986A;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 1rem;
-  padding: 0.4rem 1rem;
-  cursor: pointer;
-  margin-left: 1rem;
-  transition: background 0.18s;
+  appearance: none; border: 0; border-radius: 10px; font-weight: 700; font-size: .95rem;
+  padding: .48rem .9rem; cursor: pointer; background: var(--olivine-2); color:#fff;
+  transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
 }
-.navbar button:hover {
-  background: #87986A;
+.navbar button:hover { background: var(--reseda-green); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+.logout-btn { background: color-mix(in oklab, var(--moss-green) 70%, black 0%); color: var(--nyanza); }
+.logout-btn:hover { background: var(--moss-green); color: #0b1a10; }
+@media (max-width: 880px) {
+  .navbar { flex-wrap: wrap; gap: .6rem; padding: .7rem .9rem; }
+  .navbar-brand { font-size: 1.1rem; }
+  .navbar a, .navbar button { padding: .4rem .7rem; font-size: .94rem; }
 }
-.logout-btn {
-  margin-left: 1rem;
-  /* background: #f55; */
-  color: #E3F988;
-  border: none;
-  border-radius: 6px;
-  font-weight: 600;
-  padding: 0.4rem 1rem;
-  cursor: pointer;
-  transition: background 0.18s;
-  background: #4D5A38;
-}
-.logout-btn:hover {
-  background: #E3F988;
-  color: #013220;
-}
-
-.navbar-brand {
-  font-size: 1.5rem;
-  font-weight: bold;
-  letter-spacing: 1px;
-  color: #010B13;
-  margin-right: auto; /* pushes rest of the links to the right */
-  /* user-select: none; */
-}
-
-.navbar-brand:hover {
-  color: #2A3439;
-  cursor: pointer;
-  transition: color 0.18s;
-}
-
-@media (max-width: 600px) {
-  .navbar {
-    padding: 0.7rem 0.6rem;
-    gap: 1rem;
-    font-size: 0.97rem;
-    flex-wrap: wrap;
-  }
-  .navbar-brand {
-    font-size: 1.1rem;
-  }
-  .user-email {
-    display: none; /* Hide user email on very small screens for cleaner look */
-  }
-}
+@keyframes navbarEnter { from { transform: translateY(-8px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }

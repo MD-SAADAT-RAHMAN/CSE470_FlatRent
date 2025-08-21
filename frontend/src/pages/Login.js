@@ -1,63 +1,80 @@
 // frontend/src/pages/Login.js
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
-import { useAuth } from '../context/AuthContext'; // Import AuthContext to manage user state
-import './Login.css'; // Import your CSS for styling
+import { useAuth } from '../context/AuthContext';
+import './Login.css';
+import { ReactComponent as Logo } from '../assets/logo.svg';
 
 export default function Login() {
-    const { login } = useAuth();  // Use login from AuthContext
+    const { login } = useAuth();
     const navigate = useNavigate();
     const [form, setForm] = useState({ email: '', password: '' });
     const [err, setErr] = useState('');
 
-    // Function to handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErr('');
-
         try {
-            // Send the POST request to backend '/auth/login' route
-            const response = await api.post('/auth/login', form);
-            const { token, user } = response.data;  // Destructure token and user data
-
-            // Store the token and user data in the AuthContext (instead of localStorage)
+            const res = await api.post('/auth/login', form);
+            const { token, user } = res.data;
             login({ token, user });
-
-            // Optional: You can dispatch an event for other components to listen for auth change
             window.dispatchEvent(new Event('authChange'));
-
             alert('Login successful!');
-            navigate('/apartments');  // Redirect to apartments page after successful login
+            navigate('/apartments');
         } catch (error) {
             console.error('Error logging in:', error);
             setErr(error.response?.data?.message || 'Invalid credentials!');
         }
     };
 
-    // Render the login form
     return (
-        <div className="login-container">
-            <h2>Login</h2>
-            <form onSubmit={handleSubmit}>
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    required
-                />
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    required
-                />
-                <button type="submit">Login</button>
-            </form>
-            {err && <p className="error">{err}</p>}  {/* Show error message */}
-            <p>Don't have an account? <a href="/register">Register here</a></p>
+        <div className="login-page">
+            {/* Top logo (use your SVG if available, otherwise text fallback) */}
+            <div className="login-logo">
+                <Logo className="login-logo-svg" />
+                <span className="brand-fallback">FLATFINDER</span>
+            </div>
+
+            <section className="login-panel card">
+                <form className="login-form" onSubmit={handleSubmit} noValidate>
+                    <label className="login-label" htmlFor="email">EMAIL</label>
+                    <input
+                        id="email"
+                        type="email"
+                        className="login-input"
+                        placeholder="you@example.com"
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        required
+                    />
+
+                    <div className="login-row">
+                        <label className="login-label" htmlFor="password">PASSWORD</label>
+                        <Link to="/forgot" className="login-forgot">FORGOT?</Link>
+                    </div>
+                    <input
+                        id="password"
+                        type="password"
+                        className="login-input"
+                        placeholder="********"
+                        value={form.password}
+                        onChange={(e) => setForm({ ...form, password: e.target.value })}
+                        required
+                    />
+
+                    {err && <div className="login-error" role="alert">{err}</div>}
+
+                    <button type="submit" className="login-submit">LOG IN</button>
+                </form>
+
+                
+            </section>
+            <div className="login-links">
+                    <Link to="/register">CREATE AN ACCOUNT</Link>
+                    <span className="dot">•</span>
+                    <Link to="/help">TROUBLE LOGGING IN?</Link>
+                </div>
         </div>
     );
 }

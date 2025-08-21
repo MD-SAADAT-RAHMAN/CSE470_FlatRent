@@ -6,6 +6,11 @@ import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { AuthProvider } from './context/AuthContext';
 import { BrowserRouter } from 'react-router-dom';  // Import BrowserRouter
+// index.js
+import './styles/color.css';
+import './styles/tokens.css';
+
+
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

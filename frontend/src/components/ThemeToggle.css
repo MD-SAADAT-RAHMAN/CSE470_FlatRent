@@ -1,0 +1,53 @@
+/* Container */
+.theme-toggle {
+  display: flex; align-items: center; gap: 8px;
+  user-select: none; font-weight: 600;
+}
+
+/* Labels */
+.tt-label {
+  transition: opacity .2s ease, color .2s ease;
+  opacity: .4; color: var(--ink-700);
+  font-size: .9rem;
+}
+.tt-label.is-active {
+  opacity: 1; color: var(--ink-900);
+}
+
+/* Switch (smaller pill) */
+.tt-switch {
+  position: relative; border: none; cursor: pointer; outline: 0;
+  width: 64px; height: 32px;      /* smaller size */
+  border-radius: 999px; padding: 0;
+  display: inline-flex; align-items: center;
+  background: var(--olivine);     /* LIGHT mode: olive */
+  box-shadow: inset 0 -2px 4px rgba(0,0,0,.1), 0 3px 8px rgba(0,0,0,.15);
+  transition: background .25s ease, box-shadow .25s ease;
+}
+
+/* Knob */
+.tt-knob {
+  position: absolute; left: 4px; top: 4px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.18);
+  transform: translateX(0);
+  transition: transform .25s cubic-bezier(.2,.9,.2,1.1);
+}
+
+/* Tiny sparkles (optional, can remove if you want simpler look) */
+.tt-sparkle { display: none; }
+
+/* DARK state */
+.theme-toggle.is-dark .tt-switch {
+  background: var(--reseda-green); /* dark olive */
+}
+.theme-toggle.is-dark .tt-knob {
+  transform: translateX(32px); /* slide knob right */
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .tt-knob { transition: none; }
+  .tt-switch { transition: none; }
+}

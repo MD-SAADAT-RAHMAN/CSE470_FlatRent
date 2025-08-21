@@ -1,56 +1,101 @@
-.login-container {
+/* /* frontend/pages/login.css */ 
 
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Arial', sans-serif;
-  color: #333;
-  max-width: 650px;
-  margin: 4rem auto;
-  background: #f7fbfd;
-  padding: 2rem 1.5rem;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px #E9F5DB;
-  transition: box-shadow 0.3s ease;
+/* ===== Full-page background (crisp, full-bleed) ===== */
+.login-page{
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 2rem; position: relative; padding: 48px 16px;
+  font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  isolation: isolate;
+}
+.login-page::before{
+  content:""; position: fixed; inset:0; z-index:-2;
+  background:
+  linear-gradient(0deg, rgba(11,16,12,.55), rgba(11,16,12,.25)),
+  url("https://images.squarespace-cdn.com/content/v1/61687c3f7fbc096461d80234/ada68130-ea34-4c7d-a678-9077d71dbe5e/ARCH-A-Regional-Coalition-for-Housing+.jpg")
+  center center / cover no-repeat fixed;
+}
+.login-page::after{
+  content:""; position: fixed; inset:0; z-index:-1;
+  background:
+  radial-gradient(1200px 500px at 50% 110%, rgba(0,0,0,.35), transparent 70%),
+  radial-gradient(900px 400px at -10% -10%, rgba(0,0,0,.25), transparent 60%);
+}
+:root { --auth-card-max: 520px; }
+.site-footer, .footer, footer { position: relative; z-index: 5; }
 
+/* ===== Logo ===== */
+.login-logo{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+.login-logo-svg{ height:64px; width:auto; margin-bottom:.5rem; filter:drop-shadow(0 4px 14px rgba(0,0,0,.18)); }
+.brand-fallback{
+  font-weight:900; font-size:1.4rem; letter-spacing:.05em; color:#fff;
+  text-shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 16px rgba(0,0,0,.18);
 }
-.login-container form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  width: 50%;
-  margin: 0 auto;
-  text-align: center;
-}
-.login-container input {
-  padding: 0.7rem 1rem;
-  font-size: 1rem;
-  border: 1px solid #B5C99A;
-  border-radius: 7px;
-  outline: none;
-  background: #fff;
-  transition: border-color 0.16s;
 
+/* ===== Glass card ===== */
+.login-panel{
+  width:min(var(--auth-card-max), 92vw);
+  padding:22px 22px 0;
+  border-radius:18px;
+  background: linear-gradient(180deg, rgba(233,245,219,.55), rgba(207,225,185,.42));
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  border:1px solid color-mix(in oklab, var(--ring) 70%, transparent);
+  box-shadow: 0 18px 44px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25);
+  overflow:hidden;
 }
-.login-container input:focus {
-  border-color: #333d23;
-  box-shadow: 0 0 5px rgba(51, 61, 35, 0.2);
-  background: #f0f4f0;
+
+/* ===== Form (unchanged fields, improved focus) ===== */
+.login-form{ display:grid; gap:14px; }
+.login-label{ font-size:.82rem; font-weight:800; letter-spacing:.06em; color:var(--ink-700); }
+.login-row{ display:flex; align-items:baseline; justify-content:space-between; }
+.login-forgot{ color:color-mix(in oklab, var(--ink-700) 70%, var(--ink-400)); text-decoration:none; font-weight:700; font-size:.78rem; }
+.login-forgot:hover{ color:var(--brand-600); }
+
+.login-input{
+  height:46px; padding:0 12px; font-size:.95rem;
+  background:#fff; color:#000;
+  border:1px solid var(--ring); border-radius:12px; outline:none;
+  transition:border-color .16s, box-shadow .16s, background .16s;
 }
-.login-container button {
-  background: #97A97C;
-  color: #fff;
-  border: none;
-  border-radius: 7px;
-  padding: 0.8rem 0;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.18s;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+.login-input::placeholder{ color:#666; }
+.login-input:focus{
+  background:#fff;
+  border-color:var(--brand-500);
+  box-shadow:0 0 0 3px color-mix(in oklab, var(--brand-500) 28%, transparent);
 }
-.login-container button:hover {
-  background: #4d5a38;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+
+/* Error */
+.login-error{
+  background: color-mix(in oklab, #ff4d4d 12%, var(--paper));
+  color:#8b0000; border:1px solid color-mix(in oklab, #ff4d4d 35%, transparent);
+  padding:.6rem .8rem; border-radius:10px; font-size:.9rem;
+}
+
+/* Submit: olive strip */
+.login-submit{
+  width: calc(100% + 44px);
+  margin: 16px -22px 0;
+  height:56px; border:0; border-radius:0 0 18px 18px;
+  font-weight:900; letter-spacing:.12em; color:#fff; cursor:pointer;
+  background: linear-gradient(180deg, var(--reseda-green), color-mix(in oklab, var(--reseda-green) 85%, black));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, black 10%, transparent);
+}
+.login-submit:hover{
+  background: linear-gradient(180deg, color-mix(in oklab, var(--reseda-green) 92%, black), var(--moss-green));
+  transform: translateY(-1px);
+}
+
+/* Bottom links */
+.login-links{
+  margin-top:.25rem; display:flex; justify-content:center; align-items:center; gap:12px;
+  font-weight:700; font-size:.9rem; color:var(--tea-green);
+}
+.login-links a{ color:inherit; text-decoration:none; }
+.login-links a:hover{ color:var(--tea-green); text-decoration:underline; }
+.dot{ opacity:.5; }
+
+@media (max-width:520px){
+  .login-submit{ height:52px; }
 }

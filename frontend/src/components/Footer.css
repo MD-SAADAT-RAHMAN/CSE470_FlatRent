@@ -1,0 +1,42 @@
+.site-footer{
+  background: #0f1410; /* dark band like refs, fits your dark tokens */
+  color: #e8f3e2;
+  border-top: 1px solid var(--ring);
+  padding-top: 36px;
+}
+
+.footer__top{
+  display:flex; align-items:center; justify-content:space-between;
+  gap: 16px;
+}
+
+.footer__brand{ display:flex; align-items:center; gap: 10px; }
+.footer__logo{ height: 40px; width:auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,.25)); }
+.brand-fallback{ font-weight:900; font-size:1.3rem; letter-spacing:.04em; }
+
+.footer__social{ display:flex; gap:10px; }
+.social-btn{
+  width:44px; height:44px; border-radius:999px;
+  display:grid; place-items:center; font-weight:900;
+  color:#0f1410; background:#ffffff;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+  text-decoration:none;
+}
+.social-btn:hover{ background: var(--brand-500); color:#fff; transform: translateY(-2px); }
+
+.footer__links{
+  display:flex; flex-wrap:wrap; gap:22px; justify-content:center;
+  padding: 26px 0 22px;
+}
+.footer__links a{
+  color:#cfe1b9; text-decoration:none; font-weight:700;
+  border-bottom:2px solid transparent;
+}
+.footer__links a:hover{ color:#fff; border-bottom-color: var(--brand-500); }
+
+.footer__bottom{
+  border-top: 1px solid rgba(255,255,255,.08);
+  margin-top: 12px;
+  padding: 16px 0 32px;
+  color:#b9c7b0; font-weight:700; text-align:center;
+}
