@@ -1,72 +1,155 @@
 /* frontend/components/appartmentcard.css */
-.apartment-card {
-  display: flex;
-  flex-direction: column;
-  font-weight: 500;
-  color: #333;
-  gap: .6rem;
+/* === Base card (keeps your class name) === */
+/* frontend/src/components/ApartmentCard.css */
+.apartment-card.lux{
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
 
-  border: 1px solid #ccc;
-  border-radius: 12px;
-  width: 300px;
-  padding: 1rem;
-  background: #fff;
-  box-shadow: 0 2px 8px #eee;
-  transition: box-shadow .2s ease, transform .12s ease;
-}
-.apartment-card:hover {
-  box-shadow: 0 6px 16px #CFE1B9;
-  transform: translateY(-2px);
-}
+  background: color-mix(in oklab, var(--paper) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ring) 65%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 
-.apartment-card-link,
-.title-link {
-  text-decoration: none;
-  color: inherit;
+  box-shadow: 0 12px 32px rgba(0,0,0,.12);
+  transition: transform .25s ease, box-shadow .25s ease;
+
+  width: 100%;          /* ⬅️ fill the grid cell */
+  /* max-width: 420px;  (optional if you want a hard cap) */
+}
+.apartment-card.lux:hover{
+  transform: translateY(-6px);
+  box-shadow: 0 18px 44px rgba(0,0,0,.18);
 }
 
-.apartment-card img {
+/* Reveal animation */
+.apartment-card.lux.reveal{
+  opacity: 0;
+  transform: translateY(18px) scale(.98);
+}
+.apartment-card.lux.reveal-in{
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1);
+}
+
+/* === Image block === */
+.apartment-img-wrap{
+  position: relative;
+  height: 260px;        /* a touch taller looks nicer with bigger cards */
+  overflow: hidden;
+}
+
+.apartment-img-wrap img{
   width: 100%;
-  height: 180px;
+  height: 100%;
   object-fit: cover;
-  border-radius: 10px;
+  display: block;
+  transition: transform .35s ease, filter .35s ease;
 }
 
-/* title + fav row */
-.apartment-card-top {
-  display: flex;
+.apartment-card.lux:hover .apartment-img-wrap img{
+  transform: scale(1.05);
+  filter: saturate(1.05);
+}
+
+/* === Overlay (title/location) — rent moved to bottom row per request === */
+.apartment-overlay{
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 14px 14px 12px;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0,0,0,.58), rgba(0,0,0,0) 70%);
+}
+
+.apt-title{
+  margin: 0; font-weight: 900; font-size: 1.15rem; line-height: 1.2;
+  text-shadow: 0 1px 0 rgba(0,0,0,.25);
+}
+.apt-location{
+  margin: 2px 0 4px; font-size: .93rem; opacity: .92;
+}
+
+/* === Badge (optional) === */
+.badge{
+  position: absolute; top: 12px; left: 12px;
+  padding: .3rem .6rem; border-radius: 999px;
+  font-size: .72rem; font-weight: 800; color:#fff;
+  background: #ff6b6b; box-shadow: 0 6px 16px rgba(0,0,0,.25);
+  letter-spacing: .02em;
+}
+.badge.new{ background:#2ecc71; }
+.badge.remodeled{ background:#ff6b6b; }
+
+/* === Favorite (top-right) === */
+.fav-on-image{
+  position: absolute; top: 12px; right: 12px;
+}
+.fav-on-image .fav-btn{
+  background: rgba(255,255,255,.9);
+  border: 4px solid rgba(0,0,0,.06);
+  box-shadow: 3px 6px 14px rgba(0,0,0,.18);
+}
+
+/* === Bottom info row === */
+.apartment-info{
+  display: grid;
+
+  /* As many columns as fit; when they can't, wrap to a new row */
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+
+  gap: 10px;
   align-items: center;
-  justify-content: space-between;
-  margin-top: .5rem;
-}
-.apartment-card h3 {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.3;
-  font-weight: bold;
+  padding: .9rem .95rem;
+
+  background: color-mix(in oklab, var(--paper) 86%, transparent);
+  border-top: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  font-size: .92rem;            /* a hair smaller so numbers fit */
+  color: var(--ink-700);
 }
 
-/* body text */
-.apartment-card p {
-  margin: .2rem 0;
-  line-height: 1.4;
-}
-.apartment-card p:nth-of-type(1) { font-weight: 500; }
-.apartment-card p:nth-of-type(2) { font-weight: 600; }
-.apartment-card p:nth-of-type(3) {
-  font-size: .95rem;
-  opacity: .95;
+/* Individual chip */
+.info-item{
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+
+  min-width: 0;                 /* allow grid to shrink the chip */
+  padding: 7px 10px;
+  border-radius: 10px;
+
+  background: color-mix(in oklab, var(--paper-subtle) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ring) 50%, transparent);
+  backdrop-filter: blur(6px);
 }
 
-/* favorite button tidy */
-.apartment-card .fav-btn {
-  padding: .35rem;
-  border-radius: 50%;
-  transition: transform .12s ease, opacity .15s ease;
+/* Icons a touch smaller so the text has more room */
+.info-item svg{
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: var(--brand-600);
 }
-.apartment-card .fav-btn:hover { transform: scale(1.1); opacity: .9; }
 
-/* responsive */
-@media (max-width: 420px) {
-  .apartment-card { width: 100%; }
+/* Text in the chip: don't overflow the pill */
+.info-item span{
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;      /* truncates _inside_ the pill instead of pushing it */
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums; /* tighter digits */
+}
+
+/* Rent remains emphasized */
+.info-item.rent .rent-strong{
+  font-weight: 900;
+  color: var(--brand-600);
+}
+
+/* If the card ever gets narrower (e.g., on phones), give each chip more width by dropping column count */
+@media (max-width: 520px){
+  .apartment-info{
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    font-size: .9rem;
+  }
 }

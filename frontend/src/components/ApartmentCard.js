@@ -1,43 +1,76 @@
 // frontend/src/components/ApartmentCard.js
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import FavoriteButton from "./FavoriteButton";
 import "./ApartmentCard.css";
 
 function ApartmentCard({ apartment }) {
+    const imageSrc = apartment?.image?.trim() ? apartment.image : "/img/placeholder.jpg";
+    const title = apartment?.title || "Untitled";
+    const loc = apartment?.location || "—";
+
+    const sizeLabel = apartment?.size || "—";
+    const rentLabel = apartment?.rent || "—";
+    const beds = apartment?.beds ?? "—";
+    const baths = apartment?.baths ?? "—";
+    const tag = apartment?.tag;
+
+    const cardRef = useRef(null);
+    const [revealed, setRevealed] = useState(false);
+
+    useEffect(() => {
+        const node = cardRef.current;
+        if (!node) return;
+        const obs = new IntersectionObserver(
+            ([entry]) => entry.isIntersecting && setRevealed(true),
+            { rootMargin: "0px 0px -10% 0px", threshold: 0.15 }
+        );
+        obs.observe(node);
+        return () => obs.disconnect();
+    }, []);
+
     if (!apartment) return null;
 
-    const imageSrc =
-        apartment.image && apartment.image.trim()
-            ? apartment.image
-            : "/img/placeholder.jpg"; // put a placeholder here (public/img/placeholder.jpg)
-
     return (
-        <div className="apartment-card">
-            {/* Make only the image clickable */}
-            <Link
-                to={`/apartments/${apartment._id}`}
-                className="apartment-card-link"
-                aria-label={`View ${apartment.title}`}
-            >
-                <img src={imageSrc} alt={apartment.title || "Apartment"} />
-            </Link>
-
-            {/* Title + heart row */}
-            <div className="apartment-card-top">
-                <Link to={`/apartments/${apartment._id}`} className="title-link">
-                    <h3>{apartment.title || "Untitled"}</h3>
+        <div ref={cardRef} className={`apartment-card lux ${revealed ? "reveal-in" : "reveal"}`}>
+            <div className="apartment-img-wrap">
+                <Link to={`/apartments/${apartment._id}`} className="apartment-card-link" aria-label={`View ${title}`}>
+                    <img src={imageSrc} alt={title} />
                 </Link>
-                <FavoriteButton apartmentId={apartment._id} />
+
+                <div className="apartment-overlay">
+                    <h3 className="apt-title">{title}</h3>
+                    <p className="apt-location">{loc}</p>
+                </div>
+
+                {tag && <span className={`badge ${String(tag).toLowerCase()}`}>{tag}</span>}
+
+                <div className="fav-on-image">
+                    <FavoriteButton apartmentId={apartment._id} />
+                </div>
             </div>
 
-            <p>{apartment.location || "—"}</p>
-            <p>
-                Rent: <b>{apartment.rent || "—"}</b>
-            </p>
-            <p>
-                {apartment.beds ?? "—"} Bed, {apartment.baths ?? "—"} Bath • {apartment.size || "—"}
-            </p>
+            <div className="apartment-info">
+                <div className="info-item">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v2H3V7zm0 8h18v2H3v-2zM3 12h18v2H3v-2z" /></svg>
+                    <span>{sizeLabel}</span>
+                </div>
+
+                <div className="info-item rent">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1zm1 17h-2v-2.06c-1.78-.27-3-1.37-3-2.94h2c0 .77.8 1.5 2 1.5s2-.55 2-1.3c0-.6-.5-1.02-1.63-1.27l-1.2-.25C9.9 10.3 9 9.34 9 8c0-1.57 1.22-2.69 3-2.96V3h2v2.03c1.69.31 2.86 1.46 2.99 2.97h-2c-.12-.76-.84-1.3-1.99-1.3-1.2 0-2 .58-2 1.35 0 .62.53 1.02 1.69 1.27l1.22.26C14.24 9.95 15 10.9 15 12c0 1.64-1.22 2.81-3 3.06V18z" /></svg>
+                    <span className="rent-strong">{rentLabel}</span>
+                </div>
+
+                <div className="info-item">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18v2H3v-2zm2-3h14l-2-3H7l-2 3zm0 8h14v3H5v-3z" /></svg>
+                    <span>{beds}</span><span className="muted">Beds</span>
+                </div>
+
+                <div className="info-item">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11a5 5 0 0110 0v4h2a2 2 0 110 4H5a2 2 0 110-4h2v-4z" /></svg>
+                    <span>{baths}</span><span className="muted">Baths</span>
+                </div>
+            </div>
         </div>
     );
 }

@@ -1,163 +1,475 @@
 /* frontend/pages/appartmentdetails.css */
-.details-container {
-  max-width: 720px;
-  margin: 2rem auto;
-  padding: 1.75rem 1.25rem;
-  background: #f7fbfd;       /* unchanged */
-  border-radius: 14px;
-  box-shadow: 0 2px 12px #CFE1B9;
+/* Page shell */
+.apt-details-page {
+  /* make sure reseda is always defined for gradients */
+  --reseda-green: var(--brand-600, #718355);
+  --brand-600: var(--brand-600, #718355);
+  --brand-500: var(--brand-500, #97A97C);
+  --paper: var(--paper, #ffffff);
+  --ring: var(--ring, #cfd8cc);
+  --ink-900: var(--ink-900, #2f3b30);
+  --ink-800: var(--ink-800, #3a483c);
+  --ink-700: var(--ink-700, #5a6a55);
 }
 
-/* Header row: title + heart */
-.details-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-}
-.details-header .Title {
-  margin: 0;
-  font-size: 2rem;           /* default font but stronger size */
-  color: #4d5a38;            /* unchanged */
-  font-weight: bold;
-}
-
-/* Favorite button sits nicely */
-.details-header .fav-btn {
-  font-size: 1.3rem;
-  padding: .4rem;
-  border-radius: 50%;
-  transition: transform .12s ease, opacity .15s ease;
-}
-.details-header .fav-btn:hover { transform: scale(1.1); opacity: .9; }
-
-/* Image */
-.details-image {
-  width: 100%;
-  height: 320px;
-  object-fit: cover;
-  border-radius: 12px;
-  margin-bottom: 1.25rem;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-}
-
-/* Key–value layout */
-.details-info {
+/* ===== HERO ===== */
+.details-hero {
+  position: relative;
+  min-height: 40vh;
   display: grid;
-  font-weight: 500; 
-  color: #333;
-  gap: .5rem;
-  margin-bottom: 1.25rem;
+  align-items: end;
+  background: #111 center/cover no-repeat;
 }
-.details-info p {
-  margin: 0;
-  padding: .4rem .6rem;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+.details-hero .hero-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.55));
 }
-.details-info p b { margin-right: .3rem; }
+.container { width: min(1100px, 92vw); margin: 0 auto; }
+.hero-inner { position: relative; z-index: 1; padding: 48px 0 28px; }
+.crumbs { color: #fff; opacity: .85; font-weight: 700; letter-spacing: .08em; font-size: .8rem; }
+.hero-title {
+  margin: 6px 0 10px;
+  color: #fff; font-size: clamp(1.6rem, 3.8vw, 2.4rem); font-weight: 900;
+  text-shadow: 0 8px 18px rgba(0,0,0,.35);
+}
+.hero-actions {
+  display: flex; gap: 10px; align-items: center;
+}
+.hero-actions .fav-btn {
+  font-size: 1.2rem; background: rgba(255,255,255,.9);
+  border: 3px solid rgba(0,0,0,.06); border-radius: 999px;
+  padding: .6rem; box-shadow: 0 6px 18px rgba(0,0,0,.15);
+}
+.delete-btn.ghost {
+  background: rgba(231, 76, 60, .9);
+  color: #fff; border: 0; border-radius: 999px;
+  padding: .55rem .95rem; font-weight: 800; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(231,76,60,.35);
+}
+.delete-btn.ghost:hover { background: rgba(192,57,43,.95); }
 
-/* Delete button centered */
-.delete-btn {
-  display: block;
-  margin: 1.5rem auto 0;
-  width: min(300px, 70%);
-  background: #718355;
-  color: #fff;
-  border: none;
-  padding: .8rem 1.25rem;
-  border-radius: 10px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform .12s ease, box-shadow .2s ease;
-  text-align: center;
+/* ===== MAIN MEDIA + STATS ===== */
+.details-main { padding: 48px 0 12px; }
+.media-card {
+  background: var(--paper);
+  border: 1px solid var(--ring);
+  border-radius: 14px;
+  box-shadow: 0 14px 30px rgba(0,0,0,.12);
+  overflow: hidden;
+  margin: 0 auto 26px;
+  width: min(1000px, 100%);
 }
-.delete-btn:hover {
-  background: #333d22;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  transform: translateY(-2px);
+.media-img {
+  width: 100%; height: clamp(260px, 48vh, 520px);
+  object-fit: cover; display: block;
+}
+/* keep stat cells from overflowing */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.stat {
+  min-width: 0;                /* allow contents to shrink */
+  padding: .9rem 1rem;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--paper) 75%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.stat-value,
+.stat-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat-value {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.stat-label {
+  opacity: .7;
+  font-size: .8rem;
+}
+
+
+/* ===== INFO GRID ===== */
+.info-grid {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin: 18px auto 10px;
+  width: min(1000px, 100%);
+}
+.info-item {
+  background: #fff; border: 1px solid rgba(0,0,0,.06);
+  border-radius: 10px; padding: .75rem .9rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,.04);
+}
+
+/* ===== REVIEWS ===== */
+.reviews { padding: 28px 0 64px; }
+.reviews.container{
+  margin-top: 2.25rem;
+}
+/* Section title */
+.section-title{
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: .02em;
+  color: var(--ink-900);
+  margin: 0 0 1rem;
+}
+
+.review-card {
+  background: #fff; border: 1px solid rgba(0,0,0,.06);
+  border-radius: 12px; padding: 1rem; margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.05);
+}
+.review-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: 700; margin-bottom: .35rem;
+}
+/* ---- RATING PILL: ensure strong contrast -------------------------------- */
+.rating-pill{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: .28rem .6rem;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: .85rem;
+  letter-spacing: .04em;
+  color: #000000;
+  background: linear-gradient(180deg, var(--brand-600), color-mix(in oklab, var(--brand-700) 85%, black));
+  box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+/* ---- CRYSTAL SELECT ----------------------------------------------------- */
+.select-wrap{
+  position: relative;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--paper) 88%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* custom arrow */
+.select-wrap::after{
+  content:"";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  /* down chevron drawn with SVG so it stays sharp */
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235a6a55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>")
+    center/18px 18px no-repeat;
+}
+
+/* remove native arrow & fit inside crystal shell */
+.select-wrap > select{
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink-900);
+  padding: .7rem 2.5rem .7rem .9rem;  /* room for arrow on the right */
+  font-weight: 700;
+  letter-spacing: .02em;
+  border-radius: 12px;
+}
+
+/* focus ring for the shell, not the native select */
+.select-wrap:has(select:focus){
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-500) 30%, transparent);
+  border-color: color-mix(in oklab, var(--brand-500) 40%, transparent);
+}
+
+/* make options readable in all browsers */
+select option{
+  background: #fff;
+  color: #222;
+}
+
+.review-body { margin: .3rem 0 .6rem; }
+.review-foot {
+  display: flex; justify-content: space-between; align-items: center;
 }
 .delete-review-btn {
-  display: inline-block;       /* ensure it's treated like a button */
-  margin-top: 0.5rem;          /* space above the button */
-  margin-left: auto;           /* push it to the right if inside flex */
-  padding: 0.5rem 1rem;
+  background: #e74c3c; color: #fff; border: 0; border-radius: 8px;
+  padding: .45rem .8rem; font-weight: 800; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(231,76,60,.25);
+}
+.delete-review-btn:hover { background: #c0392b; }
 
-  background-color: #e74c3c;   /* unchanged */
-  color: #fff;                 /* unchanged */
-  font-size: 0.9rem;
-  font-weight: 600;
-  border: none;
-  border-radius: 6px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+/* Review form */
+/* The review form card */
+.review-form{
+  display: grid;
+  gap: 14px;
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--paper) 82%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.08);
 }
-
-.delete-review-btn:hover {
-  background-color: #c0392b;   /* unchanged */
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-.delete-review-btn:active {
-  background-color: #a93226;   /* unchanged */
-  transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-}
-
-.review-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 0.75rem;
-}
-
-/* Reviews */
-.reviews-section {
-  margin-top: 2rem;
-}
-.reviews-section h2 {
-  font-size: 1.3rem;
-  margin-bottom: .75rem;
-  padding-bottom: .4rem;
-  border-bottom: 2px solid #eee;
-}
-.review-card,
-.review-form {
-  background: #fff;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  padding: 1rem;
-  margin-bottom: 1rem;
-}
-.review-form {
-  display: flex;
-  flex-direction: column;
-  gap: .8rem;
+.form-row { display: grid; gap: .4rem; }
+.review-form .form-row{
+  display: grid;
+  gap: 8px;
 }
 .review-form select,
 .review-form textarea {
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: .6rem;
-  font-size: 1rem;
+  border: 1px solid var(--ring); border-radius: 8px;
+  padding: .6rem; font-size: 1rem; background: #fff; color: var(--ink);
 }
-.review-form button {
-  background: #718355;
+.review-form textarea { min-height: 120px; resize: vertical; }
+
+.submit-review:hover { background: var(--brand-500); }
+.review-form label{
+  font-size: .88rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--ink-700);
+}
+/* Inputs */
+.review-form select,
+.review-form textarea{
+  width: 100%;
+  border: 1px solid color-mix(in oklab, var(--ring) 65%, transparent);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--paper) 95%, white);
+  color: var(--ink-900);
+  padding: .7rem .8rem;
+  outline: none;
+  transition: border-color .16s ease, box-shadow .16s ease;
+  font-size: .95rem;
+}
+
+.review-form textarea{
+  min-height: 140px;
+  resize: vertical;
+}
+
+.review-form select:focus,
+.review-form textarea:focus{
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-500) 25%, transparent);
+}
+
+/* ---- SUBMIT BUTTON: stronger, always-visible hover ---------------------- */
+.submit-review{
+  justify-self: end;
+  margin-top: .25rem;
+  padding: .85rem 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 900;
+  letter-spacing: .06em;
   color: #fff;
-  border: none;
-  padding: .75rem;
-  border-radius: 8px;
-  font-weight: 600;
-  width: min(300px, 70%);
-  margin: .5rem auto 0;
   cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    var(--reseda-green),
+    color-mix(in oklab, var(--reseda-green) 85%, black)
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, black 10%, transparent),
+    0 10px 22px rgba(0,0,0,.18);
+  transition: transform .12s ease, filter .12s ease, box-shadow .2s ease;
+  text-shadow: 0 1px 0 rgba(0,0,0,.25);
 }
-.review-form button:hover {
-  background: #333d22;
+
+.submit-review:hover,
+.submit-review:focus-visible{
+  transform: translateY(-1px);
+  filter: saturate(1.06);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, black 13%, transparent),
+    0 14px 30px rgba(0,0,0,.22);
+}
+
+/* Posted review cards */
+.review-card{
+  padding: 1rem;
+  margin-top: 1rem;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--paper) 90%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  box-shadow: 0 8px 20px rgba(0,0,0,.06);
+  transition: transform .15s ease, box-shadow .2s ease, filter .15s ease;
 }
 
 
+.review-head{
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .35rem;
+  font-weight: 800;
+  color: var(--ink-900);
+}
+
+.rating-pill{
+  margin-left: auto;
+  font-size: .8rem;
+  font-weight: 900;
+  padding: .25rem .55rem;
+  color: #000000;
+  background: linear-gradient(
+    180deg,
+    var(--brand-600),
+    color-mix(in oklab, var(--brand-600) 85%, black)
+  );
+  border-radius: 999px;
+  letter-spacing: .04em;
+}
+
+.review-body{
+  margin: .25rem 0 .5rem;
+  color: var(--ink-800);
+  line-height: 1.55;
+}
+
+.review-foot{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.delete-review-btn{
+  padding: .45rem .8rem;
+  border: 0;
+  border-radius: 10px;
+  background: #e74c3c;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: .03em;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(231, 76, 60, .25);
+  transition: transform .1s ease, box-shadow .2s ease, filter .15s ease;
+}
+
+.delete-review-btn:hover{
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(231, 76, 60, .33);
+  filter: saturate(1.05);
+}
+
+/* Crystal-style dropdown */
+.rating-dropdown {
+  appearance: none;             /* remove browser default */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  background: rgba(255, 255, 255, 0.65); /* glass effect */
+  border: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  padding: 0.7rem 2.2rem 0.7rem 0.9rem;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  position: relative;
+}
+
+/* Add a custom arrow */
+.rating-dropdown::after {
+  content: "▼";
+  font-size: 0.8rem;
+  color: var(--ink-700);
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Hover and focus */
+.rating-dropdown:hover {
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  transform: translateY(-1px);
+}
+
+.rating-dropdown:focus {
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-500) 30%, transparent);
+}
+/* Wrapper holds the custom arrow (select cannot have ::after reliably) */
+/* Crystal/glass dropdown */
+.rating-select{
+  position: relative;
+  display: inline-block;
+}
+
+.rating-dropdown{
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding: .7rem 2.4rem .7rem .9rem; /* room for chevron on right */
+  border-radius: 10px;
+  border: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  background: rgba(255,255,255,.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink-900);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.rating-dropdown:hover{
+  background: rgba(255,255,255,.8);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0,0,0,.12);
+}
+
+.rating-dropdown:focus{
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-500) 28%, transparent);
+}
+
+/* draw the arrow with a text glyph instead of a data-URI */
+.rating-select::after{
+  content: "▾";                 /* chevron glyph */
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .9rem;
+  line-height: 1;
+  color: var(--ink-700);
+  pointer-events: none;
+  opacity: .9;
+}
+
+/* ensure option popup looks normal */
+.rating-dropdown option{
+  color: var(--ink-900);
+  background: #fff;
+}

@@ -1,94 +1,120 @@
 /* src/components/FilterBar.css */
-.filter-bar {
-  display: flex;
-  gap: 1rem;
-  padding: 1rem;
+/* Filter bar container — same shape, cleaner glass look */
+.filter-bar{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap: 0.9rem;
+
+  padding: 0.9rem 1.6rem;
   margin-bottom: 1rem;
-  background: #f6f6f6;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  transition: background 0.2s, box-shadow 0.2s;
-  background: rgba(246, 255, 245, 0.92);
-  backdrop-filter: blur(2px);
+
+  /* glass card using your palette */
+  background: color-mix(in oklab, var(--paper, #fff) 70%, #E9F5DB);
+  border: 1px solid color-mix(in oklab, var(--ring, #cfd8cc) 65%, transparent);
   border-radius: 13px;
-  box-shadow: 0 8px 30px rgba(35, 39, 28, 0.11);
-  padding: 1rem 2.2rem;
-  margin-bottom: 1.2rem;
-  transition: background 0.23s, box-shadow 0.23s;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(35,39,28,.11);
+  transition: box-shadow .2s ease, background .2s ease, border-color .2s ease;
 }
-.filter-bar:hover {
-  background: #e9ecef;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-}
-.filter-bar input,
-.filter-bar select {
-  padding: 0.6rem 0.9rem;
-  border: 1.5px solid #bbb;
-  border-radius: 7px;
-  background: #E9F5DB;
-  width: 140px;
-  font-size: 1rem;
-  box-shadow: 0 2px 6px rgba(85, 100, 78, 0.07);
-  transition: border-color 0.18s, box-shadow 0.18s;
-  outline: none; /* Removes blue browser outline */
+.filter-bar:hover{
+  background: color-mix(in oklab, var(--paper, #fff) 78%, #E9F5DB);
+  border-color: color-mix(in oklab, var(--ring, #cfd8cc) 75%, transparent);
+  box-shadow: 0 16px 34px rgba(35,39,28,.14);
 }
 
+/* Inputs — same layout, better readability + width so text isn't clipped */
+.filter-bar input,
+.filter-bar select{
+  /* width stays compact but adapts just enough to fit long placeholders */
+  width: clamp(160px, 12vw, 190px);
+  min-width: 160px;
+
+  padding: .58rem .9rem;
+  border-radius: 10px;
+
+  background: color-mix(in oklab, #ffffff 85%, #E9F5DB);
+  border: 1px solid color-mix(in oklab, var(--ring, #cfd8cc) 65%, transparent);
+  color: var(--ink-900, #2f3b30);
+  font-size: .95rem;
+
+  box-shadow: 0 2px 8px rgba(85,100,78,.08);
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+/* Placeholder is smaller so long text fits without clipping */
+.filter-bar input::placeholder,
+.filter-bar select::placeholder{
+  color: color-mix(in oklab, var(--ink-700, #5a6a55) 65%, #0000);
+  font-size: .88rem;
+  letter-spacing: .01em;
+}
+
+/* Hover/Focus states in your green palette */
+.filter-bar input:hover,
+.filter-bar select:hover{
+  border-color: var(--brand-600, #718355);
+  background: #f7fff2;
+  box-shadow: 0 3px 12px #97A97C22;
+}
 .filter-bar input:focus,
-.filter-bar select:focus {
-  border-color: #3a412e;
-  box-shadow: 0 4px 14px 0 #97A97C44;
+.filter-bar select:focus{
+  border-color: var(--brand-500, #97A97C);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-500, #97A97C) 28%, transparent),
+              0 4px 14px 0 #97A97C33;
   background: #fff;
 }
-.filter-bar input:hover,
-.filter-bar select:hover {
-  border-color: #718355;
-  background: #f7fff2;
-  box-shadow: 0 2px 12px #97A97C22;
-}
 
-.filter-reset-btn {
-  background: #cbff90;
-  color: #013220;
-  border: none;
-  border-radius: 6px;
-  padding: 0.44rem 1.1rem;
+/* Reset button — same size, modern style */
+.filter-reset-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+
+  padding: .48rem 1.1rem;
+  margin-left: 1rem;
+
+  border: 0;
+  border-radius: 10px;
   font-weight: 600;
-  font-size: 0.95rem;
-  margin-left: 1.3rem;
+  font-size: .95rem;
   cursor: pointer;
-  box-shadow: 0 1.5px 5px #e3f98833;
-  transition: background 0.15s, color 0.15s;
-  transition: background 0.15s, color 0.15s, transform 0.13s;
+
+  color: #013220;
+  background: linear-gradient(180deg, #cbff90, color-mix(in oklab, #cbff90 85%, #000));
+  box-shadow: 0 1.5px 6px #e3f98844, 0 8px 20px rgba(0,0,0,.06);
+  transition: transform .12s ease, filter .15s ease, box-shadow .2s ease, background .2s ease;
 }
-.filter-reset-btn:hover {
-  background: #97A97C;
-  color: #fff;
-  transform: scale(1.04);
+.filter-reset-btn::before{
+  font-weight: 600;
+  opacity: .9;
+}
+.filter-reset-btn:hover{
+  transform: translateY(-1px);
+  filter: saturate(1.05);
+  color:#fff;
+  background: linear-gradient(180deg, var(--brand-600, #718355), color-mix(in oklab, var(--brand-600, #718355) 85%, black));
+  box-shadow: 0 10px 24px rgba(0,0,0,.14);
 }
 
-
-@media (max-width: 600px) {
-  .filter-bar {
+/* Mobile keeps the same pattern; fields stack neatly */
+@media (max-width: 600px){
+  .filter-bar{
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.9rem 0.7rem;
+    gap: .7rem;
+    padding: .9rem .8rem;
     align-items: stretch;
   }
-  .filter-bar-title {
-    margin-bottom: 0.5rem;
-    margin-right: 0;
-    align-self: flex-start;
-  }
-  .filter-reset-btn {
-    margin-left: 0;
-    margin-top: 0.4rem;
+  .filter-reset-btn{
+    margin: .4rem 0 0 0;
     width: 100%;
+    justify-content: center;
   }
   .filter-bar input,
-  .filter-bar select {
+  .filter-bar select{
     width: 100%;
     min-width: 0;
   }

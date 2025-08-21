@@ -1,50 +1,80 @@
 // src/pages/ApartmentDetails.js
-
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
-import { useAuth } from "../context/AuthContext"; // Importing AuthContext
+import { useAuth } from "../context/AuthContext";
 import "./ApartmentDetails.css";
 import FavoriteButton from "../components/FavoriteButton";
 
-function ApartmentDetails() {
-  const { id } = useParams(); // Get apartment ID from URL
+export default function ApartmentDetails() {
+  const { id } = useParams();
   const navigate = useNavigate();
-
-  // Auth context to access logged-in user's data
   const { isAuthed, user, token } = useAuth();
 
-  // States for apartment, reviews, review form, and loading states
   const [apartment, setApartment] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [selectedRating, setSelectedRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
-  const [loading, setLoading] = useState(true); // Track loading state
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // animated values for the little counter effect
+  const [anim, setAnim] = useState({ beds: 0, baths: 0, size: 0, rent: 0 });
 
-
-  // Fetch apartment details and reviews
+  // fetch data
   useEffect(() => {
     const fetchApartmentDetails = async () => {
       try {
-        const response = await api.get(`/apartments/${id}`);
-        setApartment(response.data.apartment); // Apartment details
-        setReviews(response.data.reviews); // Reviews related to apartment
+        const { data } = await api.get(`/apartments/${id}`);
+        setApartment(data.apartment);
+        setReviews(data.reviews);
       } catch (err) {
         console.error("Error fetching apartment:", err);
         setError("Error loading apartment");
       } finally {
-        setLoading(false); // Set loading to false after data fetching
+        setLoading(false);
       }
     };
-
     fetchApartmentDetails();
   }, [id]);
 
-  // Handle deleting the apartment (only for logged-in users)
+  // run animations once apartment is set
+  useEffect(() => {
+    if (!apartment) return;
+
+    const toNum = (v) => {
+      const n = String(v ?? "").replace(/[^0-9]/g, "");
+      return n ? Number(n) : 0;
+    };
+
+    const targets = {
+      beds: Number(apartment.beds ?? 0),
+      baths: Number(apartment.baths ?? 0),
+      size: toNum(apartment.size),
+      rent: toNum(apartment.rent),
+    };
+
+    const animate = (key, to, dur = 900) => {
+      const start = 0;
+      const t0 = performance.now();
+      const d = Math.max(350, dur);
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / d);
+        const eased = 1 - Math.pow(1 - p, 3);
+        setAnim((s) => ({ ...s, [key]: Math.round(start + (to - start) * eased) }));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    animate("beds", targets.beds, 700);
+    animate("baths", targets.baths, 800);
+    animate("size", targets.size, 1000);
+    animate("rent", targets.rent, 1100);
+  }, [apartment]);
+
+
   const handleDeleteApartment = async () => {
     if (!window.confirm("Delete this apartment?")) return;
-
     try {
       await api.delete(`/apartments/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -56,26 +86,15 @@ function ApartmentDetails() {
     }
   };
 
-  // Handle submitting a review (only for logged-in users)
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    setError("");  // Clear previous errors
-
-    // Log the review data
-    console.log("Submitting review:", {
-      apartment: id,
-      rating: selectedRating,
-      comment: reviewText,
-    });
-
+    setError("");
     try {
-      const response = await api.post(
+      await api.post(
         "/reviews",
         { apartment: id, rating: selectedRating, comment: reviewText },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
-      console.log("Review submission response:", response);
       const res = await api.get(`/reviews/${id}`);
       setReviews(res.data);
       setSelectedRating(5);
@@ -84,49 +103,80 @@ function ApartmentDetails() {
       console.error("Error submitting review:", err);
       setError(err.response?.data?.message || "Error submitting review");
     }
-
   };
 
+  const heroUrl = apartment?.image || "/img/placeholder.jpg";
 
+  // Small stats row (adapted to your fields)
+  const stats = useMemo(
+    () => [
+      { label: "SQUARE FEET", value: anim.size ? `${anim.size.toLocaleString()} sq ft` : "—" },
+      { label: "BEDS", value: anim.beds || "—" },
+      { label: "BATHS", value: anim.baths || "—" },
+      { label: "RENT", value: anim.rent ? `৳${anim.rent.toLocaleString()}` : "—" },
+      { label: "LOCATION", value: apartment?.location || "—" },
+    ],
+    [anim.size, anim.beds, anim.baths, anim.rent, apartment?.location]
+  );
 
-  if (loading) return <div>Loading...</div>; // Show loading state while fetching data
-
-  // If there is an error, display the error message
-  if (error) {
-    return <div>{error}</div>;
-  }
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>{error}</div>;
+  if (!apartment) return null;
 
   return (
-    <div className="details-container">
-      <div className="details-header">
-        <h1 className="Title">Apartment Details</h1>
-        <FavoriteButton apartmentId={apartment._id} />
-      </div>
-      <img src={apartment.image} alt={apartment.title} className="details-image" />
-      <div className="details-info">
-        <p><b>Title:</b> {apartment.title}</p>
-        <p><b>Location:</b> {apartment.location}</p>
-        <p><b>Rent:</b> {apartment.rent}</p>
-        <p><b>Beds:</b> {apartment.beds}</p>
-        <p><b>Baths:</b> {apartment.baths}</p>
-        <p><b>Size:</b> {apartment.size}</p>
+    <div className="apt-details-page">
+      {/* ======= HERO ======= */}
+      <section
+        className="details-hero"
+        style={{ backgroundImage: `url("${heroUrl}")` }}
+        aria-label="Apartment header image"
+      >
+        <div className="hero-scrim" />
+        <div className="hero-inner container">
+          <div className="crumbs">Home / Apartments</div>
+          <h1 className="hero-title">Apartment details</h1>
+          <div className="hero-actions">
+            <FavoriteButton apartmentId={apartment._id} />
+            {isAuthed && (
+              <button className="delete-btn ghost" onClick={handleDeleteApartment}>
+                Delete Apartment
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
 
-        {/* Show delete button only for logged-in users */}
-        {isAuthed && (
-          <button className="delete-btn" onClick={handleDeleteApartment}>
-            Delete Apartment
-          </button>
-        )}
-      </div>
+      {/* ======= MEDIA + STATS CARD ======= */}
+      <section className="details-main container">
+        <div className="media-card">
+          <img src={heroUrl} alt={apartment.title} className="media-img" />
+          <div className="stats-bar">
+            {stats.map((s, i) => (
+              <div className="stat" key={i}>
+                <div className="stat-value">{s.value}</div>
+                <div className="stat-label">{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
 
-      {/* Reviews Section */}
-      <div className="reviews-section">
-        <h2>Reviews</h2>
+        {/* ======= INFO GRID ======= */}
+        {/* <div className="info-grid">
+          <div className="info-item"><b>Rent:</b> {anim.rent ? `৳${anim.rent.toLocaleString()}` : "—"}</div>
+          <div className="info-item"><b>Beds:</b> {anim.beds || "—"}</div>
+          <div className="info-item"><b>Baths:</b> {anim.baths || "—"}</div>
+          <div className="info-item"><b>Size:</b> {anim.size ? anim.size.toLocaleString() : "—"} sq ft</div>
+
+        </div> */}
+      </section>
+
+      {/* ======= REVIEWS ======= */}
+      <section className="reviews container">
+        <h2 className="section-title">Reviews</h2>
 
         {reviews.map((r) => {
-          const formattedDate = r.createdAt
-            ? new Date(r.createdAt).toLocaleString()
-            : "No date available";
+          const when = r.createdAt ? new Date(r.createdAt).toLocaleString() : "";
+          const canDelete = isAuthed && r.user?._id === user?._id;
 
           const handleDelete = async () => {
             if (!window.confirm("Delete your review?")) return;
@@ -134,63 +184,64 @@ function ApartmentDetails() {
               await api.delete(`/reviews/${r._id}`, {
                 headers: { Authorization: `Bearer ${token}` },
               });
-              setReviews((rs) => rs.filter((x) => x._id !== r._id));
+              setReviews((list) => list.filter((x) => x._id !== r._id));
             } catch (e) {
               alert(e.response?.data?.message || "Error deleting review");
             }
           };
 
           return (
-            <div key={r._id} className="review-card">
-              <div className="review-header">
-                <strong>{r.user?.email || r.user?.name || "Anonymous"}</strong> — {r.rating} ⭐
-              </div>
-
-              <p>{r.comment}</p>
-
-              {/* Footer: date left, delete right */}
-              <div className="review-footer">
-                <small>{formattedDate}</small>
-                {isAuthed && r.user?._id === user?._id && (
+            <article key={r._id} className="review-card">
+              <header className="review-head">
+                <strong>{r.user?.email || r.user?.name || "Anonymous"}</strong>
+                <span className="rating-pill">{r.rating}/5</span>
+              </header>
+              <p className="review-body">{r.comment}</p>
+              <footer className="review-foot">
+                <small>{when}</small>
+                {canDelete && (
                   <button className="delete-review-btn" onClick={handleDelete}>
                     Delete
                   </button>
                 )}
-              </div>
-            </div>
+              </footer>
+            </article>
           );
         })}
 
-
-        {/* Review form only for logged-in users */}
         {isAuthed && (
-          <form onSubmit={handleReviewSubmit} className="review-form">
-            <label>
-              Rating:
-              <select value={selectedRating} onChange={(e) => setSelectedRating(+e.target.value)}>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <form className="review-form" onSubmit={handleReviewSubmit}>
+            <div className="form-row">
+              <label htmlFor="rating">Rating (0–5)</label>
+              <div className="rating-select">
+                <select
+                  id="rating"
+                  className="rating-dropdown"
+                  value={selectedRating}
+                  onChange={(e) => setSelectedRating(+e.target.value)}
+                >
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-            <label>
-              Comment:
+            <div className="form-row">
+              <label htmlFor="comment">Comment</label>
               <textarea
+                id="comment"
                 value={reviewText}
                 onChange={(e) => setReviewText(e.target.value)}
                 maxLength={500}
+                placeholder="Share your experience…"
               />
-            </label>
+            </div>
 
-            <button type="submit">Submit Review</button>
+            <button type="submit" className="submit-review">Submit Review</button>
           </form>
         )}
-      </div>
+      </section>
     </div>
   );
 }
-
-export default ApartmentDetails;
