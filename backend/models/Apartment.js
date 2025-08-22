@@ -3,29 +3,38 @@ const mongoose = require('mongoose');
 
 // Define the schema for the apartments
 const apartmentSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  location: { type: String, required: true },
-  rent: { type: String, required: true },
-  beds: { type: Number, required: true },
-  baths: { type: Number, required: true },
-  size: { type: String, required: true },
-  image: { type: String, required: false },
+  title:     { type: String, required: true },
+  location:  { type: String, required: true },
+  rent:      { type: String, required: true },
+  beds:      { type: Number, required: true },
+  baths:     { type: Number, required: true },
+  size:      { type: String, required: true },
+  image:     { type: String },
 
-  //each apartment to the user who owns/created it
+  // NEW: metrics for Featured/Trending
+  views:         { type: Number, default: 0, index: true },
+  avgRating:     { type: Number, default: 0 },
+  ratingsCount:  { type: Number, default: 0, index: true },
+  isFeatured:    { type: Boolean, default: false },
+
+  // owner of the apartment
   owner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true, // make it required once existing data is backfilled
+    required: true,
   },
-}, 
+}, { timestamps: true });
 
-{
-  timestamps: true,  // Automatically adds createdAt and updatedAt fields
+// helpful indexes
+apartmentSchema.index({ owner: 1, createdAt: -1 });
+apartmentSchema.index({ isFeatured: 1, updatedAt: -1 });
+
+// Optional virtual score (not persisted)
+apartmentSchema.virtual('score').get(function () {
+  const v = this.views || 0;
+  const r = (this.avgRating || 0) * (this.ratingsCount || 0);
+  return (v * 0.6) + (r * 0.4);
 });
 
-// helpful index for querying "my apartments"
-apartmentSchema.index({ owner: 1, createdAt: -1 });
-
-// Create and export the model
 const Apartment = mongoose.model('Apartment', apartmentSchema);
 module.exports = Apartment;

@@ -19,18 +19,27 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Optional: normalize errors (you can keep this or remove)
+// Add token if exists
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+// Optional: normalize errors
 api.interceptors.response.use(
   (res) => res,
-  (err) => {
-    // Example: auto-logout on 401
-    // if (err?.response?.status === 401) {
-    //   localStorage.removeItem('token');
-    //   localStorage.removeItem('user');
-    //   if (window.location.pathname !== '/login') window.location = '/login';
-    // }
-    return Promise.reject(err);
-  }
+  (err) => Promise.reject(err)
 );
 
+
 export default api;
+// ---- API helpers ----
+export const getFeaturedApartments  = (limit = 8) =>
+  api.get('/apartments/featured', { params: { limit } });
+
+export const getTrendingApartments = (limit = 6, params = {}) =>
+  api.get('/apartments/trending', { params: { limit, ...params } });
+
+export const incrementApartmentView = (id) =>
+  api.patch(`/apartments/${id}/view`);

@@ -300,6 +300,12 @@ select option{
   box-shadow:
     inset 0 0 0 1px color-mix(in oklab, black 13%, transparent),
     0 14px 30px rgba(0,0,0,.22);
+  color: var(--ring);
+  background: linear-gradient(
+    180deg,
+    var(--reseda-green),
+    color-mix(in oklab, var(--olivine) 90%, black)
+  );
 }
 
 /* Posted review cards */

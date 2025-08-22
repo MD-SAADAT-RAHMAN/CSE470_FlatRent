@@ -5,6 +5,8 @@ import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "./ApartmentDetails.css";
 import FavoriteButton from "../components/FavoriteButton";
+import { incrementApartmentView } from "../services/api";
+
 
 export default function ApartmentDetails() {
   const { id } = useParams();
@@ -19,6 +21,10 @@ export default function ApartmentDetails() {
   const [error, setError] = useState(null);
   // animated values for the little counter effect
   const [anim, setAnim] = useState({ beds: 0, baths: 0, size: 0, rent: 0 });
+
+  useEffect(() => {
+    if (id) incrementApartmentView(id).catch(() => { });
+  }, [id]);
 
   // fetch data
   useEffect(() => {
