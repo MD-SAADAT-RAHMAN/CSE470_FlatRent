@@ -21,11 +21,6 @@ export default function HomePage() {
     els.forEach(el => io.observe(el));
     return () => io.disconnect();
   }, []);
-  useEffect(() => {
-  getFeaturedApartments(6).then(r => setFeatured(r.data)).catch(()=>{});
-  // ask for fewer items, and require a small score
-  getTrendingApartments(6, { minScore: 0.1 }).then(r => setTrending(r.data)).catch(()=>{});
-}, []);
 
   // Featured / Trending data
   const [featured, setFeatured] = useState([]);
