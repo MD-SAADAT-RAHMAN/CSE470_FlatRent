@@ -48,26 +48,51 @@ router.get('/featured', async (req, res) => {
 });
 
 // GET /api/apartments/trending?limit=8&minScore=0 (optional)
+// GET /api/apartments/trending?limit=8&minScore=0  (minScore optional)
 router.get('/trending', async (req, res) => {
   try {
     const limit    = Math.max(1, Math.min(50, Number(req.query.limit) || 8));
-    const minScore = Number(req.query.minScore ?? 0); // optional query param
+    const minScore = Number(req.query.minScore ?? 0);
+
+    // half-life ~30d for favorites; tiny 5d recency boost for freshness
+    const LAMBDA_FAV = Math.log(2) / 30;
+    const LAMBDA_REC = Math.log(2) / 5;
 
     const rows = await Apartment.aggregate([
-      /* ---- Favorites count (for engagement) ---- */
+      /* ---------- Favorites: count + decayed weight ---------- */
       {
         $lookup: {
           from: 'favorites',
           let: { aptId: '$_id' },
           pipeline: [
             { $match: { $expr: { $eq: ['$apartment', '$$aptId'] } } },
-            { $count: 'cnt' }
+            {
+              $addFields: {
+                // ageDays = (now - createdAt)/ms → days
+                _ageDays: {
+                  $divide: [{ $subtract: [new Date(), '$createdAt'] }, 1000 * 60 * 60 * 24]
+                }
+              }
+            },
+            {
+              $project: {
+                w: { $exp: { $multiply: [-LAMBDA_FAV, '$_ageDays'] } } // exp(-λ * age)
+              }
+            }
           ],
           as: 'fav'
         }
       },
+      {
+        $addFields: {
+          favoritesCount: { $size: '$fav' },
+          favoritesDecay: {
+            $sum: '$fav.w' // decayed favorites sum
+          }
+        }
+      },
 
-      /* ---- Review stats (total, five-star, sum of ratings) ---- */
+      /* ---------- Reviews: totals, 5★, average ---------- */
       {
         $lookup: {
           from: 'reviews',
@@ -79,27 +104,23 @@ router.get('/trending', async (req, res) => {
                 _id: '$apartment',
                 totalReviews: { $sum: 1 },
                 fiveStar:     { $sum: { $cond: [{ $eq: ['$rating', 5] }, 1, 0] } },
-                sumRatings:   { $sum: '$rating' },
+                sumRatings:   { $sum: '$rating' }
               }
             }
           ],
           as: 'rev'
         }
       },
-
-      /* ---- Flatten lookups & derive fields ---- */
       {
         $addFields: {
-          favoritesCount: { $ifNull: [{ $arrayElemAt: ['$fav.cnt', 0] }, 0] },
-
           totalReviews: { $ifNull: [{ $arrayElemAt: ['$rev.totalReviews', 0] }, 0] },
           fiveStar:     { $ifNull: [{ $arrayElemAt: ['$rev.fiveStar', 0] }, 0] },
           sumRatings:   { $ifNull: [{ $arrayElemAt: ['$rev.sumRatings', 0] }, 0] },
-
           avgRatingFromReviews: {
             $cond: [
               { $gt: [{ $ifNull: [{ $arrayElemAt: ['$rev.totalReviews', 0] }, 0] }, 0] },
-              { $divide: [
+              {
+                $divide: [
                   { $ifNull: [{ $arrayElemAt: ['$rev.sumRatings', 0] }, 0] },
                   { $ifNull: [{ $arrayElemAt: ['$rev.totalReviews', 0] }, 1] }
                 ]
@@ -110,35 +131,60 @@ router.get('/trending', async (req, res) => {
         }
       },
 
-      /* ---- Only keep apartments that meet your rule ---- */
+      /* ---------- Enforce trending rule ---------- */
       {
         $match: {
           totalReviews: { $gte: 3 },
-          fiveStar:     { $gte: 2 },
+          fiveStar:     { $gte: 2 }
         }
       },
 
-      /* ---- Compose score (views + favorites + rating signal) ---- */
+      /* ---------- Recency boost ---------- */
       {
         $addFields: {
-          ratingSignal: { $multiply: ['$avgRatingFromReviews', '$totalReviews'] },
-          score: {
-            $add: [
-              { $multiply: [{ $ifNull: ['$views', 0] }, 0.5] },
-              { $multiply: ['$favoritesCount', 0.3] },
-              { $multiply: ['$ratingSignal', 0.2] },
+          recencyBoost: {
+            // small boost: exp(-λ * ageDays) scaled by 0.05
+            $multiply: [
+              0.05,
+              { $exp: {
+                  $multiply: [
+                    -LAMBDA_REC,
+                    { $divide: [{ $subtract: [new Date(), '$createdAt'] }, 1000 * 60 * 60 * 24] }
+                  ]
+                }
+              }
             ]
           }
         }
       },
 
-      /* ---- Optional minScore gate ---- */
+      /* ---------- Compose score with weights & clamps ---------- */
+      {
+        $addFields: {
+          ratingSignal: { $multiply: ['$avgRatingFromReviews', '$totalReviews'] },
+
+          // Clamp the contribution from viewsDecay so reload spam doesn't dominate
+          viewsDecayClamped: {
+            $min: [{ $ifNull: ['$viewsDecay', 0] }, 100] // cap at 100
+          },
+
+          score: {
+            $add: [
+              { $multiply: ['$viewsDecayClamped', 0.4] },
+              { $multiply: ['$favoritesDecay', 0.4] },
+              { $multiply: ['$ratingSignal', 0.2] },
+              '$recencyBoost'
+            ]
+          }
+        }
+      },
+
+      /* ---------- Optional score gate ---------- */
       ...(Number.isFinite(minScore) && minScore > 0 ? [{ $match: { score: { $gte: minScore } } }] : []),
 
+      /* ---------- Rank & return ---------- */
       { $sort: { score: -1, updatedAt: -1 } },
       { $limit: limit },
-
-      /* ---- Hide temp arrays ---- */
       { $project: { fav: 0, rev: 0 } }
     ]);
 
@@ -150,19 +196,37 @@ router.get('/trending', async (req, res) => {
 
 
 
+
 /* ----------------- METRICS (PATCH is a different method, order doesn’t clash) ----------------- */
+// PATCH /api/apartments/:id/view -> decayed views +1
 router.patch('/:id/view', async (req, res) => {
   try {
     const { id } = req.params;
-    const doc = await Apartment.findByIdAndUpdate(
-      id, { $inc: { views: 1 } }, { new: true, select: 'views' }
-    );
-    if (!doc) return res.status(404).json({ message: 'Apartment not found' });
-    res.json({ views: doc.views });
+
+    // e.g., half‑life ≈ 30 days  → lambda = ln(2)/30
+    const LAMBDA = Math.log(2) / 30;
+
+    const apt = await Apartment.findById(id).select('views viewsDecay viewsUpdatedAt');
+    if (!apt) return res.status(404).json({ message: 'Apartment not found' });
+
+    const now = new Date();
+    const last = apt.viewsUpdatedAt || now;
+    const days = Math.max(0, (now - last) / (1000 * 60 * 60 * 24));
+
+    const decayed = (apt.viewsDecay || 0) * Math.exp(-LAMBDA * days) + 1; // +1 view now
+
+    apt.views = (apt.views || 0) + 1; // keep raw views if you still want it
+    apt.viewsDecay = decayed;
+    apt.viewsUpdatedAt = now;
+
+    await apt.save();
+
+    res.json({ views: apt.views, viewsDecay: apt.viewsDecay });
   } catch (e) {
     res.status(500).json({ message: 'Error incrementing view', error: e });
   }
 });
+
 
 /* ----------------- DYNAMIC GET AFTER static ones ----------------- */
 router.get('/:id', async (req, res) => {

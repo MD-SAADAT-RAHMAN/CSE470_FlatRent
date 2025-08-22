@@ -38,7 +38,7 @@ export default api;
 export const getFeaturedApartments  = (limit = 8) =>
   api.get('/apartments/featured', { params: { limit } });
 
-export const getTrendingApartments = (limit = 6, params = {}) =>
+export const getTrendingApartments = (limit = 8, params = {}) =>
   api.get('/apartments/trending', { params: { limit, ...params } });
 
 export const incrementApartmentView = (id) =>

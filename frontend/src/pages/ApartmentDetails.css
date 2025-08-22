@@ -40,6 +40,12 @@
   border: 3px solid rgba(0,0,0,.06); border-radius: 999px;
   padding: .6rem; box-shadow: 0 6px 18px rgba(0,0,0,.15);
 }
+.hero-subtitle {
+  margin: 0 0 12px;
+  color: #ffffff; font-size: 1rem; font-weight: 600; opacity: .85;
+  text-shadow: 0 4px 12px rgba(0,0,0,.25);
+  letter-spacing: .02em;
+}
 .delete-btn.ghost {
   background: rgba(231, 76, 60, .9);
   color: #fff; border: 0; border-radius: 999px;

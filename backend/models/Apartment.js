@@ -3,19 +3,22 @@ const mongoose = require('mongoose');
 
 // Define the schema for the apartments
 const apartmentSchema = new mongoose.Schema({
-  title:     { type: String, required: true },
-  location:  { type: String, required: true },
-  rent:      { type: String, required: true },
-  beds:      { type: Number, required: true },
-  baths:     { type: Number, required: true },
-  size:      { type: String, required: true },
-  image:     { type: String },
+  title: { type: String, required: true },
+  location: { type: String, required: true },
+  rent: { type: String, required: true },
+  beds: { type: Number, required: true },
+  baths: { type: Number, required: true },
+  size: { type: String, required: true },
+  image: { type: String },
 
   // NEW: metrics for Featured/Trending
-  views:         { type: Number, default: 0, index: true },
-  avgRating:     { type: Number, default: 0 },
-  ratingsCount:  { type: Number, default: 0, index: true },
-  isFeatured:    { type: Boolean, default: false },
+  views: { type: Number, default: 0, index: true },
+  avgRating: { type: Number, default: 0 },
+  ratingsCount: { type: Number, default: 0, index: true },
+  isFeatured: { type: Boolean, default: false },
+
+  viewsDecay: { type: Number, default: 0, index: true }, // decayed views
+  viewsUpdatedAt: { type: Date }, // last time we updated the decayed counter
 
   // owner of the apartment
   owner: {

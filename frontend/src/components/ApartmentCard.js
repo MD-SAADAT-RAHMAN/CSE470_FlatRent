@@ -71,6 +71,17 @@ function ApartmentCard({ apartment }) {
                     <span>{baths}</span><span className="muted">Baths</span>
                 </div>
             </div>
+            {/* NEW: meta line */}
+            {(typeof apartment.avgRatingFromReviews === 'number' || apartment.totalReviews || apartment.favoritesCount) && (
+                <div className="apartment-meta">
+                    {typeof apartment.avgRatingFromReviews === 'number' && apartment.totalReviews > 0 && (
+                        <span>★ {apartment.avgRatingFromReviews.toFixed(1)} · {apartment.totalReviews} reviews</span>
+                    )}
+                    {typeof apartment.favoritesCount === 'number' && (
+                        <span style={{ marginLeft: 8 }}>· {apartment.favoritesCount} fav(s)</span>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

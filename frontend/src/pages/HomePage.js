@@ -27,8 +27,8 @@ export default function HomePage() {
   const [trending, setTrending] = useState([]);
 
   useEffect(() => {
-    getFeaturedApartments(8).then(r => setFeatured(r.data)).catch(() => {});
-    getTrendingApartments(8).then(r => setTrending(r.data)).catch(() => {});
+    getFeaturedApartments(8).then(r => setFeatured(r.data)).catch(() => { });
+    getTrendingApartments(8).then(r => setTrending(r.data)).catch(() => { });
   }, []);
 
   return (
@@ -42,13 +42,13 @@ export default function HomePage() {
         }}
       >
         <div className="container hero__inner">
-          <p className="kicker reveal">/ Living Luxury</p>
+          <p className="kicker reveal">Living Luxury</p>
           <h1 className="hero__title reveal">
             Discover Unmatched <span>Style</span>&nbsp;&amp;&nbsp;<span>Sophistication</span>
           </h1>
           <div className="hero__cta reveal">
             <a href="/apartments" className="btn primary">View Apartments</a>
-            <a href="#amenities" className="btn ghost">Amenities</a>
+            {/* <a href="#amenities" className="btn ghost">Amenities</a> */}
           </div>
         </div>
       </section>
@@ -104,9 +104,9 @@ export default function HomePage() {
       {/* ===== FEATURES (DARK) ===== */}
       <section className="features" id="features">
         <div className="container">
-          <p className="kicker reveal">/ Our Features</p>
+          <p className="kicker reveal">Our Features</p>
           <h2 className="section-title reveal">
-            Apartment tailored to your <span>highest standards</span>
+            <span class="white-text">Apartment tailored to your</span> <span>highest standards</span>
           </h2>
 
           <div className="feat-grid">
@@ -151,7 +151,7 @@ export default function HomePage() {
       {/* ===== AMENITIES ===== */}
       <section className="amenities" id="amenities">
         <div className="container">
-          <p className="kicker reveal">/ Our Amenities</p>
+          <p className="kicker reveal">Our Amenities</p>
           <h2 className="section-title reveal">
             Unmatched comfort, every <span>step of the way</span>
           </h2>

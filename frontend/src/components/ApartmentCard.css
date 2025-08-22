@@ -145,7 +145,14 @@
   font-weight: 900;
   color: var(--brand-600);
 }
-
+.apartment-meta{
+  font-size: .88rem;
+  color: var(--ink-500);
+  margin-top: 4px;
+  font-weight: 600;
+  margin-left: 7px;
+  letter-spacing: .02em;
+}
 /* If the card ever gets narrower (e.g., on phones), give each chip more width by dropping column count */
 @media (max-width: 520px){
   .apartment-info{

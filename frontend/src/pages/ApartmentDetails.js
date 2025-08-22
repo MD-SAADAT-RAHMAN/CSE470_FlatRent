@@ -78,6 +78,15 @@ export default function ApartmentDetails() {
     animate("rent", targets.rent, 1100);
   }, [apartment]);
 
+  useEffect(() => {
+    if (!id) return;
+    const key = `viewed:${id}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+    incrementApartmentView(id).catch(() => { });
+  }, [id]);
+
+
 
   const handleDeleteApartment = async () => {
     if (!window.confirm("Delete this apartment?")) return;
@@ -141,6 +150,11 @@ export default function ApartmentDetails() {
         <div className="hero-inner container">
           <div className="crumbs">Home / Apartments</div>
           <h1 className="hero-title">Apartment details</h1>
+          {apartment?.owner && (
+            <p className="hero-subtitle">
+              Added by {apartment.owner.name || apartment.owner.email}
+            </p>
+          )}
           <div className="hero-actions">
             <FavoriteButton apartmentId={apartment._id} />
             {isAuthed && (
