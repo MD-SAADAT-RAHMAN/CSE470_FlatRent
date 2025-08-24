@@ -71,37 +71,41 @@
 }
 /* keep stat cells from overflowing */
 .stats-bar {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
+  display: flex;
+  justify-content: space-between; /* equal gaps across */
+  gap: 20px;                      /* consistent spacing */
+  text-align: center;             /* center text inside */
+  flex-wrap: wrap;                 /* allows wrapping on small screens */
 }
 
 .stat {
-  min-width: 0;                /* allow contents to shrink */
-  padding: .9rem 1rem;
+  flex: 1;                        /* all stats take equal width */
+  min-width: 120px;               /* prevents squishing on mobile */
+  padding: 1rem;
   border-radius: 12px;
   background: color-mix(in oklab, var(--paper) 75%, transparent);
   border: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-}
 
-.stat-value,
-.stat-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;            /* center horizontally */
+  justify-content: center;        /* center vertically */
 }
 
 .stat-value {
   font-weight: 800;
   font-size: 1.1rem;
+  margin-bottom: 4px;
 }
 
 .stat-label {
   opacity: .7;
   font-size: .8rem;
+  letter-spacing: .03em;
 }
+
 
 
 /* ===== INFO GRID ===== */

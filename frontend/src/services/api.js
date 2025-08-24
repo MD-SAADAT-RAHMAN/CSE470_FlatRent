@@ -11,14 +11,6 @@ const api = axios.create({
 });
 
 // Intercepting request to add the token to the headers if it exists
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
 // Add token if exists
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
@@ -34,7 +26,8 @@ api.interceptors.response.use(
 
 
 export default api;
-// ---- API helpers ----
+
+// ---- Existing helpers ----
 export const getFeaturedApartments  = (limit = 8) =>
   api.get('/apartments/featured', { params: { limit } });
 
@@ -43,3 +36,18 @@ export const getTrendingApartments = (limit = 8, params = {}) =>
 
 export const incrementApartmentView = (id) =>
   api.patch(`/apartments/${id}/view`);
+
+// ---- BUYER ----
+export const getMyReviews = () => api.get('/buyer/me/reviews');
+export const getMyFavorites = () => api.get('/favorites');
+
+// ---- SELLER ----
+export const getMyApartments = () => api.get('/seller/my-apartments');
+export const getMyApartmentStats = () => api.get('/seller/my-stats');
+
+// ---- ADMIN ----
+export const getAdminMetrics = () => api.get('/admin/metrics');
+export const getAdminRecentApartments = () => api.get('/admin/apartments/recent');
+export const featureApartment = (id) => api.patch(`/admin/apartments/${id}/feature`);
+export const unfeatureApartment = (id) => api.patch(`/admin/apartments/${id}/unfeature`);
+

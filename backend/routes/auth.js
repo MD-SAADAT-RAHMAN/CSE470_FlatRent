@@ -13,13 +13,26 @@ const signToken = (user) =>
 // Register
 router.post('/register', async (req, res) => {
     const { name, email, password, role } = req.body;
+    const adminCount = await User.countDocuments({ role: 'admin' });
+    // Allow admin only if none exists yet
+    let roleToSet = role;
+    if (adminCount >= 1) {
+        // lock to non-admin after one admin exists
+        if (role === 'admin') {
+            return res.status(400).json({ message: 'Admin already exists' });
+        }
+        roleToSet = role === 'seller' ? 'seller' : 'buyer';
+    } else {
+        // first admin allowed
+        roleToSet = role === 'admin' ? 'admin' : (role === 'seller' ? 'seller' : 'buyer');
+    }
     try {
         // Check if the email already exists
         const existingUser = await User.findOne({ email });
         if (existingUser) {
             return res.status(400).json({ message: 'Email already in use' });
         }
-        
+
         const user = new User({ name, email, role: role || 'buyer' });
 
         // Handle password hash setup

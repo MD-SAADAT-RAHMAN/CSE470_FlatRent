@@ -13,6 +13,9 @@ import Favorites from "./pages/Favorites";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import PrivateRoute from "./components/PrivateRoute";
+import AdminDashboard from "./pages/AdminDashboard";
+import SellerDashboard from "./pages/SellerDashboard";
+import BuyerDashboard from "./pages/BuyerDashboard";
 
 import "./App.css";
 
@@ -37,6 +40,33 @@ export default function App() {
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+        </Routes>
+        <Routes>
+          {/* existing routes... */}
+          <Route
+            path="/dashboard/admin"
+            element={
+              <PrivateRoute roles={["admin"]}>
+                <AdminDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/dashboard/seller"
+            element={
+              <PrivateRoute roles={["seller", "admin"]}>
+                <SellerDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/dashboard/buyer"
+            element={
+              <PrivateRoute roles={["buyer", "seller", "admin"]}>
+                <BuyerDashboard />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </main>
 

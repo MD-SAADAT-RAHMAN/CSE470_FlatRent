@@ -35,6 +35,20 @@ html, body, #root { height: 100%; }
   color: #61dafb;
 }
 
+.stats-bar { display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem; }
+.stat { background:#1113; border:1px solid #ffffff22; padding:1rem; border-radius:12px; min-width:120px; text-align:center; }
+.stat-value { font-size:1.35rem; font-weight:700; }
+.stat-label { font-size:.8rem; opacity:.8; }
+
+.admin-row, .seller-row { display:grid; grid-template-columns: 1fr auto; align-items:center; gap:1rem; margin-bottom:1rem; }
+.admin-actions, .seller-side { display:flex; gap:.5rem; align-items:center; }
+
+.mini-stats { font-size:.9rem; display:grid; gap:.25rem; }
+.review-list { list-style:none; padding:0; margin:0; display:grid; gap:.75rem; }
+.review-card { border:1px solid #ffffff22; border-radius:12px; padding:1rem; background:#1113; }
+.rating-pill { background:#ffffff14; border:1px solid #ffffff22; border-radius:999px; padding:.15rem .5rem; font-size:.85rem; margin-left:.5rem; }
+
+
 @keyframes App-logo-spin {
   from {
     transform: rotate(0deg);

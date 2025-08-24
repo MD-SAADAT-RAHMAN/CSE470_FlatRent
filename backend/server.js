@@ -33,6 +33,9 @@ app.use('/api/auth', require('./routes/auth'));               // -> /api/auth/re
 app.use('/api/apartments', require('./routes/apartments'));   // -> /api/apartments, /api/apartments/:id
 app.use('/api/reviews', require('./routes/reviews'));         // -> /api/reviews, /api/reviews/:apartmentId
 app.use('/api/favorites', require('./routes/favorites'));
+app.use('/api/admin', require('./routes/admin'));
+app.use('/api/seller', require('./routes/seller'));
+app.use('/api/buyer', require('./routes/buyer'));
 
 
 // 404 fallback (optional but useful)
