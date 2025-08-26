@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { getMyApartments, getMyApartmentStats, getIncomingBookings, setBookingStatus } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
+import './BuyerDashboard.css';
 import { Link } from 'react-router-dom';
 
 export default function SellerDashboard() {
@@ -38,7 +39,7 @@ export default function SellerDashboard() {
 
             <div className="seller-toolbar">
                 <Link to="/add-apartment" className="btn primary">Add New Apartment</Link>
-                <Link to="/messages" className="btn ghost" style={{ marginLeft: 8 }}>Messages</Link>
+                <Link to="/messages" className="btn" style={{ marginLeft: 8 }}>Messages</Link>
             </div>
 
             <h2 style={{ marginTop: '1.25rem' }}>My Listings</h2>
@@ -70,9 +71,9 @@ export default function SellerDashboard() {
                         <div><b>{bk.apartment?.title || 'Apartment'}</b></div>
                         <div>{bk.startsAt ? new Date(bk.startsAt).toLocaleString() : '—'}</div>
                         <div className={`status ${bk.status || 'pending'}`}>{bk.status || 'pending'}</div>
-                        <div className="actions">
+                        <div className="actions" style={{ display: 'flex', gap: 8 }}>
                             <button
-                                className="btn"
+                                className="btn ghost"
                                 disabled={busyId === bk._id}
                                 onClick={async () => {
                                     setBusyId(bk._id);
@@ -97,6 +98,19 @@ export default function SellerDashboard() {
                                     }
                                 }}
                             >Decline</button>
+                            <button
+                                className="btn ghost"
+                                disabled={busyId === bk._id}
+                                onClick={async () => {
+                                    setBusyId(bk._id);
+                                    try {
+                                        const { data } = await setBookingStatus(bk._id, 'pending');
+                                        setIncoming(list => list.map(x => x._id === bk._id ? data : x));
+                                    } finally {
+                                        setBusyId(null);
+                                    }
+                                }}
+                            >Mark Pending</button>
                         </div>
                     </li>
                 ))}

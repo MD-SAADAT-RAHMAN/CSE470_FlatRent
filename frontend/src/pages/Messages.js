@@ -69,7 +69,20 @@ export default function Messages() {
                             </div>
                         </header>
                         <div className="msgs">
-                            {msgs.map(m => <div key={m._id} className="msg">{m.body}</div>)}
+                            {msgs.map(m => {
+                                const isMine = m.from === (active?.buyer?._id === recipient?._id ? active?.seller?._id : active?.buyer?._id) ? false : (m.from !== recipient?._id);
+                                const cls = isMine ? 'msg mine' : 'msg theirs';
+                                const senderName = (m.from === active?.buyer?._id ? active?.buyer?.name || active?.buyer?.email : active?.seller?.name || active?.seller?.email) || 'User';
+                                return (
+                                    <div key={m._id} className={cls}>
+                                        <div>{m.body}</div>
+                                        <span className="sender">— {senderName}</span>
+                                        {m.createdAt && <div className="timestamp">{new Date(m.createdAt).toLocaleString()}</div>}
+                                    </div>
+                                );
+                            })}
+                            {/* typing indicator placeholder; you can toggle it via state later */}
+                            {/* <div className="typing"><span>Typing</span><span className="dot"/><span className="dot"/><span className="dot"/></div> */}
                         </div>
                         <div className="composer">
                             <input

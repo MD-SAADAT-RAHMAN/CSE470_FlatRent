@@ -55,7 +55,16 @@
   padding: 12px;
   overflow-y: auto;
 }
-.msg { padding: 10px 12px; background: #f3f4f6; border-radius: 10px; max-width: 70%; }
+.msg { padding: 10px 12px; background: #f3f4f6; border-radius: 14px; max-width: 70%; }
+.msg.mine { margin-left: auto; background: linear-gradient(180deg, var(--tea-green), var(--olivine)); color:#0b100c; }
+.msg.theirs { background: #eef2ff; color:#0f172a; }
+.msg .sender { display:block; margin-top: 4px; font-size: 11px; color:#6b7280; }
+.timestamp { font-size: 11px; color:#6b7280; margin-top: 2px; }
+.typing { display:flex; align-items:center; gap:6px; padding:8px 12px; color:#6b7280; }
+.typing .dot { width:6px; height:6px; border-radius:999px; background:#6b7280; opacity:.6; animation: blink 1.2s infinite ease-in-out; }
+.typing .dot:nth-child(2) { animation-delay: .2s; }
+.typing .dot:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity:.2 } 40% { opacity:1 } }
 .composer { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px; border-top: 1px solid #e5e7eb; }
 .composer input { padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; }
 .composer button { padding: 10px 18px; border-radius: 10px; }

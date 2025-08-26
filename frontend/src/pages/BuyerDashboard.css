@@ -8,12 +8,12 @@
 }
 .booking-row {
   display: grid;
-  grid-template-columns: 1fr 220px 120px;
+  grid-template-columns: 1fr 220px 160px auto;
   gap: 12px;
   align-items: center;
-  padding: 10px 12px;
+  padding: 12px;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #fff;
 }
 .status {
@@ -26,6 +26,9 @@
 .status.approved { background: #ecfdf5; color: #065f46; }
 .status.declined { background: #fef2f2; color: #991b1b; }
 .status.canceled { background: #f3f4f6; color: #374151; }
+
+.booking-row .btn { height: 34px; border-radius: 8px; padding: 0 10px; font-weight: 700; }
+.booking-row .btn.ghost { background: linear-gradient(180deg, var(--reseda-green), color-mix(in oklab, var(--reseda-green) 85%, black)); color:#fff; }
 
 .review-list {
   list-style: none;

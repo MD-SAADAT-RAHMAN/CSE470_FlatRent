@@ -5,7 +5,7 @@ import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "./ApartmentDetails.css";
 import FavoriteButton from "../components/FavoriteButton";
-import { incrementApartmentView, startThread } from "../services/api";
+import { incrementApartmentView, startThread, createBooking } from "../services/api";
 
 
 export default function ApartmentDetails() {
@@ -19,6 +19,9 @@ export default function ApartmentDetails() {
   const [reviewText, setReviewText] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [bookingAt, setBookingAt] = useState("");
+  const [bookingNote, setBookingNote] = useState("");
+  const [bookingBusy, setBookingBusy] = useState(false);
   // animated values for the little counter effect
   const [anim, setAnim] = useState({ beds: 0, baths: 0, size: 0, rent: 0 });
 
@@ -210,6 +213,46 @@ export default function ApartmentDetails() {
 
         </div> */}
       </section>
+
+      {/* ======= REVIEWS ======= */}
+      {/* ======= BOOK A VIEWING ======= */}
+      {isAuthed && user?._id !== apartment?.owner?._id && (
+        <section className="container" style={{ marginTop: "1rem" }}>
+          <h2 className="section-title">Request a Viewing</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "260px 1fr auto", gap: 10, alignItems: "center" }}>
+            <input
+              type="datetime-local"
+              value={bookingAt}
+              onChange={(e) => setBookingAt(e.target.value)}
+              style={{ padding: "10px 12px", border: "1px solid #e5e7eb", borderRadius: 8 }}
+            />
+            <input
+              placeholder="Add a short note (optional)"
+              value={bookingNote}
+              onChange={(e) => setBookingNote(e.target.value)}
+              style={{ padding: "10px 12px", border: "1px solid #e5e7eb", borderRadius: 8 }}
+            />
+            <button
+              className="btn"
+              disabled={!bookingAt || bookingBusy}
+              onClick={async () => {
+                if (!bookingAt) return;
+                setBookingBusy(true);
+                try {
+                  await createBooking(id, new Date(bookingAt).toISOString(), bookingNote);
+                  alert("Viewing request sent!");
+                  setBookingAt("");
+                  setBookingNote("");
+                } catch (e) {
+                  alert(e.response?.data?.message || "Error creating booking");
+                } finally {
+                  setBookingBusy(false);
+                }
+              }}
+            >Request</button>
+          </div>
+        </section>
+      )}
 
       {/* ======= REVIEWS ======= */}
       <section className="reviews container">
