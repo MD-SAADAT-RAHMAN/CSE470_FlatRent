@@ -1,3 +1,4 @@
+// frontend/src/pages/AdminDashboard.js
 import React, { useEffect, useState } from 'react';
 import {
     getAdminMetrics,

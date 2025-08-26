@@ -37,6 +37,9 @@ app.use('/api/admin', require('./routes/admin'));
 app.use('/api/seller', require('./routes/seller'));
 app.use('/api/buyer', require('./routes/buyer'));
 
+app.use('/api/messages', require('./routes/messages')); // -> /api/messages/threads, /api/messages/threads/:threadId/messages
+app.use('/api/bookings', require('./routes/bookings')); // -> /api/bookings, /api/bookings/mine, /api/bookings/incoming
+
 
 // 404 fallback (optional but useful)
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));

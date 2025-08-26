@@ -19,7 +19,8 @@ router.post('/register', async (req, res) => {
     if (adminCount >= 1) {
         // lock to non-admin after one admin exists
         if (role === 'admin') {
-            return res.status(400).json({ message: 'Admin already exists' });
+            const exists = await User.exists({ role: 'admin' });
+            if (exists) return res.status(403).json({ message: 'Admin already exists' });
         }
         roleToSet = role === 'seller' ? 'seller' : 'buyer';
     } else {

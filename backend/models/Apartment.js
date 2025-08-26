@@ -20,6 +20,10 @@ const apartmentSchema = new mongoose.Schema({
   viewsDecay: { type: Number, default: 0, index: true }, // decayed views
   viewsUpdatedAt: { type: Date }, // last time we updated the decayed counter
 
+  // NEW: soft delete
+  visible:   { type: Boolean, default: true, index: true }, // <— NEW
+  isFeatured:{ type: Boolean, default: false },
+
   // owner of the apartment
   owner: {
     type: mongoose.Schema.Types.ObjectId,

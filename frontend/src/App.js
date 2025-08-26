@@ -16,6 +16,7 @@ import PrivateRoute from "./components/PrivateRoute";
 import AdminDashboard from "./pages/AdminDashboard";
 import SellerDashboard from "./pages/SellerDashboard";
 import BuyerDashboard from "./pages/BuyerDashboard";
+import Messages from "./pages/Messages";
 
 import "./App.css";
 
@@ -29,6 +30,8 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/apartments" element={<ApartmentList />} />
           <Route path="/apartments/:id" element={<ApartmentDetails />} />
+          <Route path="/messages" element={<PrivateRoute><Messages /></PrivateRoute>} />
+
           <Route
             path="/add-apartment"
             element={

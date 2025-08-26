@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     role: { type: String, enum: ['buyer', 'seller'], default: 'buyer' },
+    active: { type: Boolean, default: true, index: true },
 });
 
 // Hash the password before saving

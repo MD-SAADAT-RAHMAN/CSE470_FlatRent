@@ -1,3 +1,4 @@
+// frontend/src/pages/SellerDashboard.js
 import React, { useEffect, useState } from 'react';
 import { getMyApartments, getMyApartmentStats } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';

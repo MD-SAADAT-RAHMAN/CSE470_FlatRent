@@ -28,7 +28,7 @@ api.interceptors.response.use(
 export default api;
 
 // ---- Existing helpers ----
-export const getFeaturedApartments  = (limit = 8) =>
+export const getFeaturedApartments = (limit = 8) =>
   api.get('/apartments/featured', { params: { limit } });
 
 export const getTrendingApartments = (limit = 8, params = {}) =>
@@ -50,4 +50,23 @@ export const getAdminMetrics = () => api.get('/admin/metrics');
 export const getAdminRecentApartments = () => api.get('/admin/apartments/recent');
 export const featureApartment = (id) => api.patch(`/admin/apartments/${id}/feature`);
 export const unfeatureApartment = (id) => api.patch(`/admin/apartments/${id}/unfeature`);
+
+// messages
+export const getMyThreads = () => api.get('/messages/threads');
+export const startThread = (apartmentId) => api.post('/messages/threads', { apartmentId });
+export const getThreadMessages = (threadId) => api.get(`/messages/threads/${threadId}/messages`);
+export const sendThreadMessage = (threadId, payload) => api.post(`/messages/threads/${threadId}/messages`, payload);
+
+// bookings
+export const createBooking = (apartmentId, startsAt, note) => api.post('/bookings', { apartmentId, startsAt, note });
+export const getMyBookings = () => api.get('/bookings/mine');
+export const getIncomingBookings = () => api.get('/bookings/incoming');
+export const setBookingStatus = (id, status) => api.patch(`/bookings/${id}`, { status });
+export const cancelBooking = (id) => api.post(`/bookings/${id}/cancel`);
+
+// admin
+export const getFlags = () => api.get('/admin/flags');
+export const setApartmentVisibility = (id, visible) => api.patch(`/admin/apartments/${id}/visibility`, { visible });
+export const setUserActive = (id, active) => api.patch(`/admin/users/${id}/active`, { active });
+
 

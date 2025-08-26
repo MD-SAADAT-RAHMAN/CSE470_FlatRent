@@ -1,3 +1,4 @@
+// backend/routes/admin.js
 const router = require('express').Router();
 const { authMiddleware, allowRoles } = require('../middleware/authMiddleware');
 const Apartment = require('../models/Apartment');
@@ -5,40 +6,161 @@ const Review = require('../models/Review');
 const User = require('../models/User');
 const Favorite = require('../models/Favorite');
 
+// If you created a Flag model, keep this require;
+// otherwise you can comment out Flag-related routes.
+let Flag;
+try {
+    Flag = require('../models/Flag');
+} catch (_) {
+    Flag = null;
+}
+
 router.use(authMiddleware, allowRoles('admin'));
 
-// Overview metrics
+/* ------------------------------ METRICS ------------------------------ */
 router.get('/metrics', async (_req, res) => {
-    const [users, apts, reviews, favs] = await Promise.all([
-        User.countDocuments({}),
-        Apartment.countDocuments({}),
-        Review.countDocuments({}),
-        Favorite.countDocuments({})
-    ]);
-    res.json({ users, apartments: apts, reviews, favorites: favs });
+    try {
+        const [users, apts, reviews, favs] = await Promise.all([
+            User.countDocuments({}),
+            Apartment.countDocuments({}),
+            Review.countDocuments({}),
+            Favorite.countDocuments({}),
+        ]);
+        res.json({ users, apartments: apts, reviews, favorites: favs });
+    } catch (e) {
+        res.status(500).json({ message: 'Error fetching metrics', error: e });
+    }
 });
 
-// Quick moderation lists
-router.get('/apartments/recent', async (_req, res) => {
-    const rows = await Apartment.find({}).sort({ createdAt: -1 }).limit(20);
-    res.json(rows);
+/* ------------------------- RECENT LISTS (ADMIN) ---------------------- */
+router.get('/apartments/recent', async (req, res) => {
+    try {
+        const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 20));
+        const rows = await Apartment.find({}).sort({ createdAt: -1 }).limit(limit);
+        res.json(rows);
+    } catch (e) {
+        res.status(500).json({ message: 'Error fetching apartments', error: e });
+    }
 });
 
-// Feature / unfeature
+router.get('/reviews/recent', async (req, res) => {
+    try {
+        const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 30));
+        const rows = await Review.find({})
+            .populate('user', 'name email')
+            .populate('apartment', 'title')
+            .sort({ createdAt: -1 })
+            .limit(limit);
+        res.json(rows);
+    } catch (e) {
+        res.status(500).json({ message: 'Error fetching reviews', error: e });
+    }
+});
+
+/* -------------------------- APARTMENT ACTIONS ------------------------ */
+// Feature / Unfeature
 router.patch('/apartments/:id/feature', async (req, res) => {
     const doc = await Apartment.findByIdAndUpdate(req.params.id, { isFeatured: true }, { new: true });
     if (!doc) return res.status(404).json({ message: 'Not found' });
     res.json(doc);
 });
+
 router.patch('/apartments/:id/unfeature', async (req, res) => {
     const doc = await Apartment.findByIdAndUpdate(req.params.id, { isFeatured: false }, { new: true });
     if (!doc) return res.status(404).json({ message: 'Not found' });
     res.json(doc);
 });
 
-// Optional: ban user (soft delete)
+// Hide / Unhide (visibility)
+router.patch('/apartments/:id/visibility', async (req, res) => {
+    try {
+        const { visible } = req.body;
+        if (typeof visible !== 'boolean') {
+            return res.status(400).json({ message: 'visible must be boolean' });
+        }
+        const doc = await Apartment.findByIdAndUpdate(req.params.id, { visible }, { new: true });
+        if (!doc) return res.status(404).json({ message: 'Not found' });
+        res.json(doc);
+    } catch (e) {
+        res.status(500).json({ message: 'Error updating visibility', error: e });
+    }
+});
+
+/* ----------------------------- REVIEWS -------------------------------- */
+router.delete('/reviews/:id', async (req, res) => {
+    try {
+        const rv = await Review.findById(req.params.id);
+        if (!rv) return res.status(404).json({ message: 'Review not found' });
+        await rv.deleteOne();
+        res.json({ message: 'Review deleted' });
+    } catch (e) {
+        res.status(500).json({ message: 'Error deleting review', error: e });
+    }
+});
+
+/* ----------------------------- USERS ---------------------------------- */
+// Activate / Deactivate user (soft moderation)
+router.patch('/users/:id/active', async (req, res) => {
+    try {
+        const { active } = req.body; // boolean
+        if (typeof active !== 'boolean') {
+            return res.status(400).json({ message: 'active must be boolean' });
+        }
+        const u = await User.findByIdAndUpdate(req.params.id, { active }, { new: true });
+        if (!u) return res.status(404).json({ message: 'User not found' });
+        res.json(u);
+    } catch (e) {
+        res.status(500).json({ message: 'Error updating user', error: e });
+    }
+});
+
+// Optional: list users by role/status for quick moderation table
+router.get('/users', async (req, res) => {
+    try {
+        const q = {};
+        if (req.query.role) q.role = req.query.role;
+        if (req.query.active === 'true') q.active = true;
+        if (req.query.active === 'false') q.active = false;
+        const rows = await User.find(q).select('name email role active createdAt').sort({ createdAt: -1 }).limit(100);
+        res.json(rows);
+    } catch (e) {
+        res.status(500).json({ message: 'Error fetching users', error: e });
+    }
+});
+
+/* ----------------------------- FLAGS (optional) ----------------------- */
+if (Flag) {
+    // Open flags queue
+    router.get('/flags', async (_req, res) => {
+        try {
+            const rows = await Flag.find({ status: 'open' }).sort({ createdAt: -1 }).limit(100);
+            res.json(rows);
+        } catch (e) {
+            res.status(500).json({ message: 'Error fetching flags', error: e });
+        }
+    });
+
+    // Close a flag
+    router.post('/flags/:id/close', async (req, res) => {
+        try {
+            const doc = await Flag.findByIdAndUpdate(req.params.id, { status: 'closed' }, { new: true });
+            if (!doc) return res.status(404).json({ message: 'Flag not found' });
+            res.json(doc);
+        } catch (e) {
+            res.status(500).json({ message: 'Error closing flag', error: e });
+        }
+    });
+}
+
+/* --------------------------- HARD BAN (optional) ---------------------- */
+// You had /users/:id/ban — here’s a symmetrical unban:
 router.patch('/users/:id/ban', async (req, res) => {
     const u = await User.findByIdAndUpdate(req.params.id, { banned: true }, { new: true });
+    if (!u) return res.status(404).json({ message: 'User not found' });
+    res.json(u);
+});
+router.patch('/users/:id/unban', async (req, res) => {
+    const u = await User.findByIdAndUpdate(req.params.id, { banned: false }, { new: true });
     if (!u) return res.status(404).json({ message: 'User not found' });
     res.json(u);
 });
