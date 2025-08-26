@@ -11,7 +11,11 @@ const router = express.Router();
 router.get('/threads', authMiddleware, async (req, res) => {
     const roleField = req.user.role === 'seller' || req.user.role === 'admin' ? 'seller' : 'buyer';
     const q = {}; q[roleField] = req.user.userId;
-    const rows = await Thread.find(q).populate('apartment', 'title image').sort({ lastMsgAt: -1 });
+    const rows = await Thread.find(q)
+        .populate('apartment', 'title image')
+        .populate('buyer', 'name email')
+        .populate('seller', 'name email')
+        .sort({ lastMsgAt: -1 });
     res.json(rows);
 });
 
@@ -35,6 +39,11 @@ router.post('/threads', authMiddleware, async (req, res) => {
 
 /** GET messages in a thread */
 router.get('/threads/:threadId/messages', authMiddleware, async (req, res) => {
+    const thread = await Thread.findById(req.params.threadId).select('buyer seller');
+    if (!thread) return res.status(404).json({ message: 'Thread not found' });
+    const uid = req.user.userId;
+    const isMember = thread.buyer?.toString() === uid || thread.seller?.toString() === uid || req.user.role === 'admin';
+    if (!isMember) return res.status(403).json({ message: 'Forbidden' });
     const msgs = await Message.find({ thread: req.params.threadId }).sort({ createdAt: 1 });
     res.json(msgs);
 });
@@ -43,15 +52,18 @@ router.get('/threads/:threadId/messages', authMiddleware, async (req, res) => {
 router.post('/threads/:threadId/messages', authMiddleware, async (req, res) => {
     const { body } = req.body;
     if (!body?.trim()) return res.status(400).json({ message: 'Empty message' });
-
-    // a real app should verify membership in the thread
+    const thread = await Thread.findById(req.params.threadId).select('buyer seller');
+    if (!thread) return res.status(404).json({ message: 'Thread not found' });
+    const uid = req.user.userId;
+    const isMember = thread.buyer?.toString() === uid || thread.seller?.toString() === uid || req.user.role === 'admin';
+    if (!isMember) return res.status(403).json({ message: 'Forbidden' });
+    const otherParty = thread.buyer?.toString() === uid ? thread.seller : thread.buyer;
     const msg = await Message.create({
         thread: req.params.threadId,
-        from: req.user.userId,
-        to: req.body.to, // client passes the other party id (or derive from thread)
+        from: uid,
+        to: otherParty,
         body
     });
-
     await Thread.findByIdAndUpdate(req.params.threadId, { lastMsgAt: new Date(), lastMsg: body.slice(0, 140) });
     res.status(201).json(msg);
 });

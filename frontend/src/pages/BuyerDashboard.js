@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { getMyFavorites, getMyReviews, getMyBookings } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
+import './BuyerDashboard.css';
 
 export default function BuyerDashboard() {
     const [favs, setFavs] = useState([]);

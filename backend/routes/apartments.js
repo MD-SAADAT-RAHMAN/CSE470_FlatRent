@@ -16,6 +16,7 @@ router.post('/', authMiddleware, allowRoles('seller', 'admin'), async (req, res)
     const apt = await Apartment.create({
       title, location, rent, beds, baths, size, image,
       owner: req.user.userId,
+      status: req.user.role === 'admin' ? 'approved' : 'pending',
     });
     const populated = await apt.populate('owner', 'name email role');
     res.status(201).json(populated);
@@ -27,7 +28,7 @@ router.post('/', authMiddleware, allowRoles('seller', 'admin'), async (req, res)
 /* ----------------- READ: list all ----------------- */
 router.get('/', async (_req, res) => {
   try {
-    const apartments = await Apartment.find().sort({ createdAt: -1 });
+    const apartments = await Apartment.find({ visible: true, status: 'approved' }).sort({ createdAt: -1 });
     res.json(apartments);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching apartments', error });
@@ -51,7 +52,7 @@ router.get('/featured', async (req, res) => {
 // GET /api/apartments/trending?limit=8&minScore=0  (minScore optional)
 router.get('/trending', async (req, res) => {
   try {
-    const limit    = Math.max(1, Math.min(50, Number(req.query.limit) || 8));
+    const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 8));
     const minScore = Number(req.query.minScore ?? 0);
 
     // half-life ~30d for favorites; tiny 5d recency boost for freshness
@@ -103,8 +104,8 @@ router.get('/trending', async (req, res) => {
               $group: {
                 _id: '$apartment',
                 totalReviews: { $sum: 1 },
-                fiveStar:     { $sum: { $cond: [{ $eq: ['$rating', 5] }, 1, 0] } },
-                sumRatings:   { $sum: '$rating' }
+                fiveStar: { $sum: { $cond: [{ $eq: ['$rating', 5] }, 1, 0] } },
+                sumRatings: { $sum: '$rating' }
               }
             }
           ],
@@ -114,8 +115,8 @@ router.get('/trending', async (req, res) => {
       {
         $addFields: {
           totalReviews: { $ifNull: [{ $arrayElemAt: ['$rev.totalReviews', 0] }, 0] },
-          fiveStar:     { $ifNull: [{ $arrayElemAt: ['$rev.fiveStar', 0] }, 0] },
-          sumRatings:   { $ifNull: [{ $arrayElemAt: ['$rev.sumRatings', 0] }, 0] },
+          fiveStar: { $ifNull: [{ $arrayElemAt: ['$rev.fiveStar', 0] }, 0] },
+          sumRatings: { $ifNull: [{ $arrayElemAt: ['$rev.sumRatings', 0] }, 0] },
           avgRatingFromReviews: {
             $cond: [
               { $gt: [{ $ifNull: [{ $arrayElemAt: ['$rev.totalReviews', 0] }, 0] }, 0] },
@@ -135,7 +136,7 @@ router.get('/trending', async (req, res) => {
       {
         $match: {
           totalReviews: { $gte: 3 },
-          fiveStar:     { $gte: 2 }
+          fiveStar: { $gte: 2 }
         }
       },
 
@@ -146,7 +147,8 @@ router.get('/trending', async (req, res) => {
             // small boost: exp(-λ * ageDays) scaled by 0.05
             $multiply: [
               0.05,
-              { $exp: {
+              {
+                $exp: {
                   $multiply: [
                     -LAMBDA_REC,
                     { $divide: [{ $subtract: [new Date(), '$createdAt'] }, 1000 * 60 * 60 * 24] }
@@ -233,6 +235,9 @@ router.get('/:id', async (req, res) => {
   try {
     const apartment = await Apartment.findById(req.params.id).populate('owner', 'name email role');
     if (!apartment) return res.status(404).json({ message: 'Apartment not found' });
+    if (!apartment.visible || apartment.status !== 'approved') {
+      return res.status(403).json({ message: 'Apartment not available' });
+    }
 
     const reviews = await Review.find({ apartment: req.params.id }).populate('user', 'name');
     res.json({ apartment, reviews });

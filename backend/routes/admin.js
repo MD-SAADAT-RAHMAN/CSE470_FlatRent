@@ -165,4 +165,21 @@ router.patch('/users/:id/unban', async (req, res) => {
     res.json(u);
 });
 
+// Approve / Reject pending listing
+router.patch('/apartments/:id/status', async (req, res) => {
+    try {
+        const { status } = req.body; // 'approved' | 'rejected' | 'pending'
+        if (!['approved', 'rejected', 'pending'].includes(status)) {
+            return res.status(400).json({ message: 'Invalid status' });
+        }
+        const update = { status };
+        if (status === 'approved') update.visible = true;
+        const doc = await Apartment.findByIdAndUpdate(req.params.id, update, { new: true });
+        if (!doc) return res.status(404).json({ message: 'Not found' });
+        res.json(doc);
+    } catch (e) {
+        res.status(500).json({ message: 'Error updating status', error: e });
+    }
+});
+
 module.exports = router;

@@ -16,7 +16,7 @@ function Navbar() {
   };
 
   const isSeller = user?.role === "seller" || user?.role === "admin";
-  const isAdmin  = user?.role === "admin";
+  const isAdmin = user?.role === "admin";
 
   return (
     <nav className="navbar">
@@ -42,10 +42,11 @@ function Navbar() {
         <NavLink end to="/" onClick={() => setOpen(false)}>Home</NavLink>
         <NavLink to="/apartments" onClick={() => setOpen(false)}>Apartments</NavLink>
         {isAuthed && <NavLink to="/favorites" onClick={() => setOpen(false)}>Favorites</NavLink>}
+        {isAuthed && <NavLink to="/messages" onClick={() => setOpen(false)}>Messages</NavLink>}
         {isAuthed && <NavLink to="/dashboard/buyer" onClick={() => setOpen(false)}>My Dashboard</NavLink>}
         {isSeller && <NavLink to="/add-apartment" className="btn-link" onClick={() => setOpen(false)}>Add Apartment</NavLink>}
         {isSeller && <NavLink to="/dashboard/seller" onClick={() => setOpen(false)}>Seller</NavLink>}
-        {isAdmin  && <NavLink to="/dashboard/admin"  onClick={() => setOpen(false)}>Admin</NavLink>}
+        {isAdmin && <NavLink to="/dashboard/admin" onClick={() => setOpen(false)}>Admin</NavLink>}
       </div>
 
       {/* Right: user */}

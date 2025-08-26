@@ -4,25 +4,34 @@ import {
     getAdminMetrics,
     getAdminRecentApartments,
     featureApartment,
-    unfeatureApartment
+    unfeatureApartment,
+    getFlags,
+    setApartmentVisibility,
+    setUserActive,
+    setApartmentStatus,
 } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
+import './AdminDashboard.css';
+import api from '../services/api';
 
 export default function AdminDashboard() {
     const [metrics, setMetrics] = useState(null);
     const [recent, setRecent] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [flags, setFlags] = useState([]);
     const [actBusy, setActBusy] = useState(null); // apartment id while toggling
 
     useEffect(() => {
         (async () => {
             try {
-                const [m, r] = await Promise.all([
+                const [m, r, f] = await Promise.all([
                     getAdminMetrics(),
-                    getAdminRecentApartments()
+                    getAdminRecentApartments(),
+                    getFlags().catch(() => ({ data: [] })),
                 ]);
                 setMetrics(m.data);
                 setRecent(r.data);
+                setFlags(f.data || []);
             } finally {
                 setLoading(false);
             }
@@ -56,23 +65,60 @@ export default function AdminDashboard() {
             )}
 
             <h2 style={{ marginTop: '2rem' }}>Recent Apartments</h2>
-            <div className="apartment-list">
+            <div className="admin-apartments">
                 {recent.map((a) => (
                     <div key={a._id} className="admin-row">
-                        <ApartmentCard apartment={{ ...a, tag: a.isFeatured ? 'FEATURED' : undefined }} />
+                        <ApartmentCard forceReveal apartment={{ ...a, tag: a.isFeatured ? 'FEATURED' : undefined }} />
                         <div className="admin-actions">
+                            <span className="badge" style={{ position: 'static', background: '#374151' }}>Status: {a.status || '—'}</span>
                             <button
-                                className="btn ghost"
+                                className="btn"
                                 disabled={actBusy === a._id}
                                 onClick={() => toggleFeatured(a)}
                             >
                                 {a.isFeatured ? 'Unfeature' : 'Feature'}
                             </button>
+                            <button className="btn" onClick={async () => {
+                                await setApartmentStatus(a._id, 'approved');
+                                setRecent(list => list.map(x => x._id === a._id ? { ...x, status: 'approved', visible: true } : x));
+                            }}>Approve</button>
+                            <button className="btn ghost" onClick={async () => {
+                                await setApartmentStatus(a._id, 'rejected');
+                                setRecent(list => list.map(x => x._id === a._id ? { ...x, status: 'rejected' } : x));
+                            }}>Reject</button>
                         </div>
                     </div>
                 ))}
                 {recent.length === 0 && <p>No apartments yet.</p>}
             </div>
+
+            <h2 style={{ marginTop: '2rem' }}>Flags</h2>
+            <ul className="flags-list">
+                {flags.map((fl) => (
+                    <li key={fl._id} className="flag-row">
+                        <div className="flag-main">
+                            <b>{fl.kind}</b> — {fl.reason || 'No reason'}
+                            <small style={{ marginLeft: 8 }}>{fl.createdAt ? new Date(fl.createdAt).toLocaleString() : ''}</small>
+                        </div>
+                        <div className="flag-actions">
+                            {fl.kind === 'apartment' && (
+                                <button className="btn" onClick={async () => {
+                                    await setApartmentVisibility(fl.refId, false);
+                                }}>Hide listing</button>
+                            )}
+                            <button className="btn ghost" onClick={async () => {
+                                // basic: deactivate reporter; adjust if you store target user
+                                if (fl.reporter) await setUserActive(fl.reporter, false);
+                            }}>Deactivate user</button>
+                            <button className="btn" onClick={async () => {
+                                await api.post(`/admin/flags/${fl._id}/close`);
+                                setFlags(list => list.filter(x => x._id !== fl._id));
+                            }}>Close flag</button>
+                        </div>
+                    </li>
+                ))}
+                {flags.length === 0 && <p>No open flags.</p>}
+            </ul>
         </div>
     );
 }

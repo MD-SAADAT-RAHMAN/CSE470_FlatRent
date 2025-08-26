@@ -8,6 +8,7 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [isAuthed, setIsAuthed] = useState(false);
     const [token, setToken] = useState(null);
+    const [hydrated, setHydrated] = useState(false);
 
     useEffect(() => {
         const savedToken = localStorage.getItem('token');
@@ -15,9 +16,13 @@ export const AuthProvider = ({ children }) => {
 
         if (savedToken && savedUser) {
             setToken(savedToken);
-            setUser(JSON.parse(savedUser));
+            try { setUser(JSON.parse(savedUser)); } catch (_) { setUser(null); }
             setIsAuthed(true);
+        } else {
+            setUser(null);
+            setIsAuthed(false);
         }
+        setHydrated(true);
     }, []);
 
     const login = (userData) => {
@@ -41,7 +46,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ isAuthed, user, token, login, logout }}>
+        <AuthContext.Provider value={{ isAuthed, user, token, login, logout, hydrated }}>
             {children}
         </AuthContext.Provider>
     );

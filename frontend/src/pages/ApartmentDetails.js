@@ -5,7 +5,7 @@ import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "./ApartmentDetails.css";
 import FavoriteButton from "../components/FavoriteButton";
-import { incrementApartmentView } from "../services/api";
+import { incrementApartmentView, startThread } from "../services/api";
 
 
 export default function ApartmentDetails() {
@@ -22,9 +22,7 @@ export default function ApartmentDetails() {
   // animated values for the little counter effect
   const [anim, setAnim] = useState({ beds: 0, baths: 0, size: 0, rent: 0 });
 
-  useEffect(() => {
-    if (id) incrementApartmentView(id).catch(() => { });
-  }, [id]);
+  // Removed immediate increment to avoid double-counting
 
   // fetch data
   useEffect(() => {
@@ -80,10 +78,23 @@ export default function ApartmentDetails() {
 
   useEffect(() => {
     if (!id) return;
+    const ttlMs = 6 * 60 * 60 * 1000; // 6 hours
     const key = `viewed:${id}`;
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, '1');
-    incrementApartmentView(id).catch(() => { });
+    const now = Date.now();
+    try {
+      const raw = localStorage.getItem(key);
+      const last = raw ? Number(raw) : 0;
+      if (!last || now - last > ttlMs) {
+        localStorage.setItem(key, String(now));
+        incrementApartmentView(id).catch(() => { });
+      }
+    } catch (_) {
+      // Fallback to session if localStorage not available
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        incrementApartmentView(id).catch(() => { });
+      }
+    }
   }, [id]);
 
 
@@ -161,6 +172,16 @@ export default function ApartmentDetails() {
               <button className="delete-btn ghost" onClick={handleDeleteApartment}>
                 Delete Apartment
               </button>
+            )}
+            {isAuthed && user?._id !== apartment?.owner?._id && (
+              <button className="btn" onClick={async () => {
+                try {
+                  const { data: thread } = await startThread(apartment._id);
+                  navigate(`/messages?open=${thread._id}`);
+                } catch (e) {
+                  alert(e.response?.data?.message || 'Error starting conversation');
+                }
+              }}>Message Seller</button>
             )}
           </div>
         </div>

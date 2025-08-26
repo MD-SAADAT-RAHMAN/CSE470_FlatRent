@@ -68,5 +68,6 @@ export const cancelBooking = (id) => api.post(`/bookings/${id}/cancel`);
 export const getFlags = () => api.get('/admin/flags');
 export const setApartmentVisibility = (id, visible) => api.patch(`/admin/apartments/${id}/visibility`, { visible });
 export const setUserActive = (id, active) => api.patch(`/admin/users/${id}/active`, { active });
+export const setApartmentStatus = (id, status) => api.patch(`/admin/apartments/${id}/status`, { status });
 
 

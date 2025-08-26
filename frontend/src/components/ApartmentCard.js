@@ -4,8 +4,9 @@ import { Link } from "react-router-dom";
 import FavoriteButton from "./FavoriteButton";
 import "./ApartmentCard.css";
 
-function ApartmentCard({ apartment }) {
-    const imageSrc = apartment?.image?.trim() ? apartment.image : "/img/placeholder.jpg";
+function ApartmentCard({ apartment, forceReveal = false }) {
+    const fallbackSvg = encodeURI('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#cfe1b9" offset="0"/><stop stop-color="#97a97c" offset="1"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Segoe UI, Arial" font-size="64" fill="#0b100c" opacity="0.65">Apartment</text></svg>');
+    const imageSrc = apartment?.image?.trim() ? apartment.image : `data:image/svg+xml;utf8,${fallbackSvg}`;
     const title = apartment?.title || "Untitled";
     const loc = apartment?.location || "—";
 
@@ -16,9 +17,13 @@ function ApartmentCard({ apartment }) {
     const tag = apartment?.tag;
 
     const cardRef = useRef(null);
-    const [revealed, setRevealed] = useState(false);
+    const [revealed, setRevealed] = useState(forceReveal);
 
     useEffect(() => {
+        if (forceReveal) {
+            setRevealed(true);
+            return;
+        }
         const node = cardRef.current;
         if (!node) return;
         const obs = new IntersectionObserver(
@@ -27,7 +32,7 @@ function ApartmentCard({ apartment }) {
         );
         obs.observe(node);
         return () => obs.disconnect();
-    }, []);
+    }, [forceReveal]);
 
     if (!apartment) return null;
 

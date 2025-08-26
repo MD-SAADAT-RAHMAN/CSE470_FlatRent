@@ -10,17 +10,25 @@ require('dotenv').config();
 const signToken = (user) =>
     jwt.sign({ userId: user._id.toString(), role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
+// Public: check if an admin can be created (no admin exists yet)
+router.get('/admin-available', async (_req, res) => {
+    try {
+        const adminCount = await User.countDocuments({ role: 'admin' });
+        res.json({ available: adminCount === 0 });
+    } catch (e) {
+        res.status(500).json({ message: 'Error checking admin availability' });
+    }
+});
+
 // Register
 router.post('/register', async (req, res) => {
     const { name, email, password, role } = req.body;
     const adminCount = await User.countDocuments({ role: 'admin' });
     // Allow admin only if none exists yet
-    let roleToSet = role;
+    let roleToSet;
     if (adminCount >= 1) {
-        // lock to non-admin after one admin exists
         if (role === 'admin') {
-            const exists = await User.exists({ role: 'admin' });
-            if (exists) return res.status(403).json({ message: 'Admin already exists' });
+            return res.status(403).json({ message: 'Admin already exists' });
         }
         roleToSet = role === 'seller' ? 'seller' : 'buyer';
     } else {
@@ -34,7 +42,7 @@ router.post('/register', async (req, res) => {
             return res.status(400).json({ message: 'Email already in use' });
         }
 
-        const user = new User({ name, email, role: role || 'buyer' });
+        const user = new User({ name, email, role: roleToSet || 'buyer' });
 
         // Handle password hash setup
         if (typeof user.setPassword === 'function') {

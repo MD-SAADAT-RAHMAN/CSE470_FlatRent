@@ -1,0 +1,73 @@
+.messages {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 18px;
+  min-height: 72vh;
+}
+
+.thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-right: 1px solid var(--border, #e5e7eb);
+  padding-right: 8px;
+}
+.thread-list button {
+  text-align: left;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+}
+
+.thread-view {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+}
+.thread-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--tea-green);
+  display: grid; place-items: center; font-weight: 800; color: #0b100c;
+}
+.head-meta { display: flex; flex-direction: column; }
+.head-meta .title { font-weight: 800; }
+.head-meta .sub { color: #6b7280; font-size: 12px; }
+.msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  overflow-y: auto;
+}
+.msg { padding: 10px 12px; background: #f3f4f6; border-radius: 10px; max-width: 70%; }
+.composer { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px; border-top: 1px solid #e5e7eb; }
+.composer input { padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; }
+.composer button { padding: 10px 18px; border-radius: 10px; }
+
+@media (max-width: 800px) {
+  .messages {
+    grid-template-columns: 1fr;
+  }
+  .thread-list {
+    border-right: none;
+    padding-right: 0;
+  }
+}
+
+

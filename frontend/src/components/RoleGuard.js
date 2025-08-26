@@ -2,7 +2,8 @@
 import { useAuth } from '../context/AuthContext';
 
 export default function RoleGuard({ roles = [], children }) {
-    const { role } = useAuth();
-    if (!roles.includes(role)) return null; // render nothing if not allowed
+    const { user } = useAuth();
+    const role = user?.role;
+    if (!roles.includes(role)) return null;
     return children;
 }

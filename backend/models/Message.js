@@ -9,4 +9,7 @@ const messageSchema = new mongoose.Schema({
     readAt: { type: Date },
 }, { timestamps: true });
 
+// Efficient query for thread history
+messageSchema.index({ thread: 1, createdAt: 1 });
+
 module.exports = mongoose.model('Message', messageSchema);

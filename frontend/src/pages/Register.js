@@ -1,5 +1,5 @@
 // frontend/src/pages/Register.js
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
 import './Register.css';
@@ -16,6 +16,18 @@ export default function Register() {
         role: 'buyer',
     });
     const [err, setErr] = useState('');
+    const [adminAvailable, setAdminAvailable] = useState(false);
+
+    useEffect(() => {
+        (async () => {
+            try {
+                const { data } = await api.get('/auth/admin-available');
+                setAdminAvailable(Boolean(data?.available));
+            } catch (_) {
+                setAdminAvailable(false);
+            }
+        })();
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -113,6 +125,19 @@ export default function Register() {
                         >
                             Seller
                         </button>
+
+                        {adminAvailable && (
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked={form.role === 'admin'}
+                                className={`role-btn ${form.role === 'admin' ? 'is-active' : ''}`}
+                                onClick={() => setForm({ ...form, role: 'admin' })}
+                                title="Only available until the first admin is created"
+                            >
+                                Admin
+                            </button>
+                        )}
                     </div>
 
                     {/* Keep a hidden input so the value still posts if you ever serialize the form */}

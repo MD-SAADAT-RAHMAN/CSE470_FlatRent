@@ -1,0 +1,46 @@
+.booking-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.booking-row {
+  display: grid;
+  grid-template-columns: 1fr 220px 120px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+.status {
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+  text-align: center;
+}
+.status.pending { background: #fff7ed; color: #9a3412; }
+.status.approved { background: #ecfdf5; color: #065f46; }
+.status.declined { background: #fef2f2; color: #991b1b; }
+.status.canceled { background: #f3f4f6; color: #374151; }
+
+.review-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.review-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+}
+.review-head { display: flex; justify-content: space-between; align-items: center; }
+.rating-pill { background: #111827; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+
+

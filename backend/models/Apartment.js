@@ -21,8 +21,11 @@ const apartmentSchema = new mongoose.Schema({
   viewsUpdatedAt: { type: Date }, // last time we updated the decayed counter
 
   // NEW: soft delete
-  visible:   { type: Boolean, default: true, index: true }, // <— NEW
-  isFeatured:{ type: Boolean, default: false },
+  visible: { type: Boolean, default: true, index: true }, // <— NEW
+  isFeatured: { type: Boolean, default: false },
+
+  // NEW: approval workflow
+  status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending', index: true },
 
   // owner of the apartment
   owner: {
