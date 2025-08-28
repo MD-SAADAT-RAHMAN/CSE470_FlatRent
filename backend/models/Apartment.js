@@ -22,7 +22,6 @@ const apartmentSchema = new mongoose.Schema({
 
   // NEW: soft delete
   visible: { type: Boolean, default: true, index: true }, // <— NEW
-  isFeatured: { type: Boolean, default: false },
 
   // NEW: approval workflow
   status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending', index: true },

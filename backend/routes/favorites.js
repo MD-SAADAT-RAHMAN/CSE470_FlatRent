@@ -47,15 +47,18 @@ router.delete('/:apartmentId', authMiddleware, async (req, res) => {
 router.get('/', authMiddleware, async (req, res) => {
     try {
         const rows = await Favorite.find({ user: req.user.userId })
-            .populate('apartment', 'title location rent beds baths size image owner')
+            .populate('apartment', 'title location rent beds baths size image owner status visible')
             .sort({ createdAt: -1 });
 
         // Return only apartments (filter out nulls if any deleted)
-        res.json(rows
+        const apartments = rows
             .filter(r => r.apartment)
-            .map(r => r.apartment));
-    } catch (e) {
-        res.status(500).json({ message: 'Error fetching favorites', error: e });
+            .map(r => r.apartment);
+
+        res.json(apartments);
+    } catch (error) {
+        console.error('Error in favorites route:', error);
+        res.status(500).json({ message: 'Error fetching favorites', error: error.message });
     }
 });
 
