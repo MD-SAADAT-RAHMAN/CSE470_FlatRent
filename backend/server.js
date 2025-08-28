@@ -17,6 +17,13 @@ const corsConfig = {
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
     if (allowedOrigins.includes(origin)) return callback(null, true);
+    try {
+      const { hostname } = new URL(origin);
+      // Allow this project's Vercel preview domains as well as production domain
+      if (hostname === 'cse-470-flat-rent.vercel.app' ||
+        (hostname.endsWith('.vercel.app') && hostname.startsWith('cse-470-flat-rent')))
+        return callback(null, true);
+    } catch (_) { /* ignore URL parse errors */ }
     return callback(null, false);
   },
   credentials: true,
