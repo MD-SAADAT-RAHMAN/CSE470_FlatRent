@@ -53,13 +53,13 @@ class ApartmentController {
         }
     }
 
-    // Get trending apartments - SIMPLIFIED: basic approach to fix 500 error
+    // Get trending apartments - only show in-stock trending apartments
     static async getTrendingApartments(req, res) {
         try {
             const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 8));
 
             // Simple approach: get all apartments and filter in JavaScript
-            const allApartments = await Apartment.find().populate('owner', 'name email role');
+            const allApartments = await Apartment.find({ unitsAvailable: { $gt: 0 } }).populate('owner', 'name email role');
 
             // Get favorites and reviews counts for each apartment
             const apartmentsWithStats = await Promise.all(
@@ -214,12 +214,12 @@ class ApartmentController {
         }
     }
 
-    // Search apartments - remove strict filtering
+    // Search apartments - only search in-stock apartments
     static async searchApartments(req, res) {
         try {
             const { location, minRent, maxRent, beds, baths } = req.query;
 
-            let query = {}; // Remove strict filtering for now
+            let query = { unitsAvailable: { $gt: 0 } }; // Only search apartments in stock
 
             if (location) {
                 query.location = { $regex: location, $options: 'i' };
@@ -237,6 +237,78 @@ class ApartmentController {
         } catch (error) {
             console.error('Error in searchApartments:', error);
             res.status(500).json({ message: 'Error searching apartments', error: error.message });
+        }
+    }
+
+    // Update apartment stock availability
+    static async updateStockAvailability(req, res) {
+        try {
+            const { unitsAvailable } = req.body;
+
+            if (typeof unitsAvailable !== 'number' || unitsAvailable < 0) {
+                return res.status(400).json({ message: 'unitsAvailable must be a non-negative number' });
+            }
+
+            const apartment = await Apartment.findById(req.params.id);
+            if (!apartment) {
+                return res.status(404).json({ message: 'Apartment not found' });
+            }
+
+            // Check ownership or admin role
+            if (apartment.owner.toString() !== req.user.userId && req.user.role !== 'admin') {
+                return res.status(403).json({ message: 'Not authorized to update this apartment' });
+            }
+
+            const updatedApartment = await Apartment.findByIdAndUpdate(
+                req.params.id,
+                { unitsAvailable },
+                { new: true, runValidators: true }
+            ).populate('owner', 'name email role');
+
+            res.json(updatedApartment);
+        } catch (error) {
+            console.error('Error in updateStockAvailability:', error);
+            res.status(500).json({ message: 'Error updating stock availability', error: error.message });
+        }
+    }
+
+    // Get apartments by availability status
+    static async getApartmentsByAvailability(req, res) {
+        try {
+            const { status } = req.query; // 'available', 'limited', 'out-of-stock'
+            let query = {};
+
+            switch (status) {
+                case 'available':
+                    query.unitsAvailable = { $gt: 2 };
+                    break;
+                case 'limited':
+                    query.unitsAvailable = { $gt: 0, $lte: 2 };
+                    break;
+                case 'out-of-stock':
+                    query.unitsAvailable = { $lte: 0 };
+                    break;
+                default:
+                    // Return all apartments with availability info
+                    break;
+            }
+
+            const apartments = await Apartment.find(query)
+                .populate('owner', 'name email role')
+                .sort({ createdAt: -1 });
+
+            // Add availability status to each apartment
+            const apartmentsWithStatus = apartments.map(apt => {
+                const aptObj = apt.toObject();
+                aptObj.availabilityStatus = apt.availabilityStatus;
+                aptObj.isOutOfStock = apt.isOutOfStock;
+                return aptObj;
+            });
+
+            res.json(apartmentsWithStatus);
+        } catch (error) {
+            console.error('Error in getApartmentsByAvailability:', error);
+            res.status(500).json({ message: 'Error fetching apartments by availability', error: error.message });
         }
     }
 }

@@ -40,6 +40,34 @@ router.get('/incoming', authMiddleware, async (req, res) => {
   res.json(rows);
 });
 
+/** Get booking confirmation details */
+router.get('/:id/confirmation', authMiddleware, async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id)
+      .populate('apartment', 'title location rent beds baths image owner')
+      .populate('buyer', 'name email phone')
+      .populate('seller', 'name email phone');
+
+    if (!booking) return res.status(404).json({ message: 'Booking not found' });
+
+    const buyerId = booking.buyer?._id?.toString?.() || booking.buyer.toString();
+    const sellerId = booking.seller?._id?.toString?.() || booking.seller.toString();
+
+    const isBuyer = buyerId === req.user.userId;
+    const isSeller = sellerId === req.user.userId;
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isBuyer && !isSeller && !isAdmin) {
+      return res.status(403).json({ message: 'Not authorized to view this booking' });
+    }
+
+    res.json(booking);
+  } catch (error) {
+    console.error('Error fetching booking confirmation:', error);
+    res.status(500).json({ message: 'Error fetching booking confirmation', error: error.message });
+  }
+});
+
 /** Seller approves/declines */
 router.patch('/:id', authMiddleware, async (req, res) => {
   const { status } = req.body; // 'approved' | 'declined'

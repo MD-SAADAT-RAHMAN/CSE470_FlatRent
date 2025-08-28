@@ -162,30 +162,46 @@ export default function ApartmentDetails() {
       >
         <div className="hero-scrim" />
         <div className="hero-inner container">
-          <div className="crumbs">Home / Apartments</div>
-          <h1 className="hero-title">Apartment details</h1>
-          {apartment?.owner && (
-            <p className="hero-subtitle">
-              Added by {apartment.owner.name || apartment.owner.email}
-            </p>
-          )}
-          <div className="hero-actions">
-            <FavoriteButton apartmentId={apartment._id} />
-            {isAuthed && (
-              <button className="delete-btn ghost" onClick={handleDeleteApartment}>
-                Delete Apartment
-              </button>
-            )}
-            {isAuthed && user?._id !== apartment?.owner?._id && (
-              <button className="btn" onClick={async () => {
-                try {
-                  const { data: thread } = await startThread(apartment._id);
-                  navigate(`/messages?open=${thread._id}`);
-                } catch (e) {
-                  alert(e.response?.data?.message || 'Error starting conversation');
-                }
-              }}>Message Seller</button>
-            )}
+          <div className="hero-content">
+            <div className="breadcrumbs">
+              <span className="breadcrumb-item">Home</span>
+              <span className="breadcrumb-separator">/</span>
+              <span className="breadcrumb-item">Apartments</span>
+              <span className="breadcrumb-separator">/</span>
+              <span className="breadcrumb-item active">Apartment Details</span>
+            </div>
+
+            <div className="hero-info">
+              <h1 className="hero-title">{apartment.title}</h1>
+              {apartment?.owner && (
+                <div className="owner-info">
+                  <span className="owner-label">Added by</span>
+                  <span className="owner-name">{apartment.owner.name || apartment.owner.email}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="hero-actions">
+              <FavoriteButton apartmentId={apartment._id} />
+              {isAuthed && user?._id === apartment?.owner?._id && (
+                <button className="action-btn delete-btn" onClick={handleDeleteApartment}>
+                  <span className="btn-icon">🗑️</span>
+                  <span className="btn-text">Delete Apartment</span>
+                </button>
+              )}
+              {isAuthed && user?._id !== apartment?.owner?._id && (
+                <button className="action-btn message-btn" onClick={async () => {
+                  try {
+                    const { data: thread } = await startThread(apartment._id);
+                    navigate(`/messages?open=${thread._id}`);
+                  } catch (e) {
+                    alert(e.response?.data?.message || 'Error starting conversation');
+                  }
+                }}>
+                  <span className="btn-text">Message Seller</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -193,7 +209,14 @@ export default function ApartmentDetails() {
       {/* ======= MEDIA + STATS CARD ======= */}
       <section className="details-main container">
         <div className="media-card">
-          <img src={heroUrl} alt={apartment.title} className="media-img" />
+          <div className="media-image-container">
+            <img src={heroUrl} alt={apartment.title} className="media-img" />
+            <div className="image-overlay">
+              <div className="overlay-content">
+                <span className="overlay-text">Featured Property</span>
+              </div>
+            </div>
+          </div>
           <div className="stats-bar">
             {stats.map((s, i) => (
               <div className="stat" key={i}>
@@ -217,39 +240,103 @@ export default function ApartmentDetails() {
       {/* ======= REVIEWS ======= */}
       {/* ======= BOOK A VIEWING ======= */}
       {isAuthed && user?._id !== apartment?.owner?._id && (
-        <section className="container" style={{ marginTop: "1rem" }}>
-          <h2 className="section-title">Request a Viewing</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "260px 1fr auto", gap: 10, alignItems: "center" }}>
-            <input
-              type="datetime-local"
-              value={bookingAt}
-              onChange={(e) => setBookingAt(e.target.value)}
-              style={{ padding: "10px 12px", border: "1px solid #e5e7eb", borderRadius: 8 }}
-            />
-            <input
-              placeholder="Add a short note (optional)"
-              value={bookingNote}
-              onChange={(e) => setBookingNote(e.target.value)}
-              style={{ padding: "10px 12px", border: "1px solid #e5e7eb", borderRadius: 8 }}
-            />
-            <button
-              className="btn"
-              disabled={!bookingAt || bookingBusy}
-              onClick={async () => {
-                if (!bookingAt) return;
-                setBookingBusy(true);
-                try {
-                  await createBooking(id, new Date(bookingAt).toISOString(), bookingNote);
-                  alert("Viewing request sent!");
-                  setBookingAt("");
-                  setBookingNote("");
-                } catch (e) {
-                  alert(e.response?.data?.message || "Error creating booking");
-                } finally {
-                  setBookingBusy(false);
-                }
-              }}
-            >Request</button>
+        <section className="container booking-section">
+          <div className="booking-container">
+            <div className="booking-header">
+              <h2 className="section-title">Request a Viewing</h2>
+              <div className="availability-badge">
+                {apartment?.unitsAvailable <= 0 ? (
+                  <span className="badge out-of-stock">Out of Stock</span>
+                ) : apartment?.unitsAvailable <= 2 ? (
+                  <span className="badge limited">Limited ({apartment.unitsAvailable} left)</span>
+                ) : (
+                  <span className="badge available">Available</span>
+                )}
+              </div>
+            </div>
+
+            {/* Stock Availability Check */}
+            {apartment?.unitsAvailable <= 0 ? (
+              <div className="out-of-stock-message">
+                <div className="alert alert-warning">
+                  <div className="alert-icon">⚠️</div>
+                  <div className="alert-content">
+                    <strong>Out of Stock</strong>
+                    <p>This apartment is currently not available for viewing. Please check back later or contact the seller for updates.</p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="booking-form">
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Preferred Date & Time</label>
+                    <input
+                      type="datetime-local"
+                      value={bookingAt}
+                      onChange={(e) => setBookingAt(e.target.value)}
+                      className="form-input"
+                      placeholder="Select date and time"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Additional Notes</label>
+                    <input
+                      placeholder="Add a short note (optional)"
+                      value={bookingNote}
+                      onChange={(e) => setBookingNote(e.target.value)}
+                      className="form-input"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">&nbsp;</label>
+                    <button
+                      className="request-btn"
+                      disabled={!bookingAt || bookingBusy}
+                      onClick={async () => {
+                        if (!bookingAt) return;
+                        setBookingBusy(true);
+                        try {
+                          await createBooking(id, new Date(bookingAt).toISOString(), bookingNote);
+                          alert("Viewing request sent!");
+                          setBookingAt("");
+                          setBookingNote("");
+                        } catch (e) {
+                          alert(e.response?.data?.message || "Error creating booking");
+                        } finally {
+                          setBookingBusy(false);
+                        }
+                      }}
+                    >
+                      {bookingBusy ? (
+                        <span className="loading-spinner"></span>
+                      ) : (
+                        <>Request Viewing</>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Stock Information */}
+            {apartment?.unitsAvailable !== undefined && (
+              <div className="stock-info">
+                <div className="stock-header">
+                  <span className="stock-icon">📊</span>
+                  <strong>Availability Status</strong>
+                </div>
+                <div className="stock-details">
+                  {apartment.unitsAvailable <= 0 ? (
+                    <span className="stock-status out-of-stock">Out of Stock</span>
+                  ) : apartment.unitsAvailable <= 2 ? (
+                    <span className="stock-status limited">Limited ({apartment.unitsAvailable} unit{apartment.unitsAvailable !== 1 ? 's' : ''} available)</span>
+                  ) : (
+                    <span className="stock-status available">Available ({apartment.unitsAvailable} units)</span>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}

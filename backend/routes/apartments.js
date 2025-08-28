@@ -23,11 +23,17 @@ router.get('/search', ApartmentController.searchApartments);
 /* ----------------- OWNER APARTMENTS ----------------- */
 router.get('/owner/:ownerId', ApartmentController.getApartmentsByOwner);
 
+/* ----------------- GET BY AVAILABILITY ----------------- */
+router.get('/availability', ApartmentController.getApartmentsByAvailability);
+
 /* ----------------- READ: single apartment ----------------- */
 router.get('/:id', ApartmentController.getApartmentById);
 
 /* ----------------- UPDATE (owner/admin) ----------------- */
 router.put('/:id', authMiddleware, ApartmentController.updateApartment);
+
+/* ----------------- UPDATE STOCK AVAILABILITY (owner/admin) ----------------- */
+router.patch('/:id/stock', authMiddleware, ApartmentController.updateStockAvailability);
 
 /* ----------------- DELETE (owner/admin) ----------------- */
 router.delete('/:id', authMiddleware, ApartmentController.deleteApartment);

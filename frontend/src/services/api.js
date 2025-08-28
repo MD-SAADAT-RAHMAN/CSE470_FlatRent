@@ -63,6 +63,11 @@ export const getMyBookings = () => api.get('/bookings/mine');
 export const getIncomingBookings = () => api.get('/bookings/incoming');
 export const setBookingStatus = (id, status) => api.patch(`/bookings/${id}`, { status });
 export const cancelBooking = (id) => api.post(`/bookings/${id}/cancel`);
+export const getBookingConfirmation = (id) => api.get(`/bookings/${id}/confirmation`);
+
+// stock availability
+export const updateStockAvailability = (apartmentId, unitsAvailable) => api.patch(`/apartments/${apartmentId}/stock`, { unitsAvailable });
+export const getApartmentsByAvailability = (status) => api.get(`/apartments/availability?status=${status}`);
 
 // admin
 export const getFlags = () => api.get('/admin/flags');
