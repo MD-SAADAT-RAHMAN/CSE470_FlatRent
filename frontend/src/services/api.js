@@ -1,11 +1,25 @@
 // frontend/src/services/api.js
 import axios from 'axios';
 
-// Prefer env var in production; fall back to local dev URL
-const baseURL = import.meta.env?.VITE_API_URL || 'http://localhost:5001/api';
+// Resolve API base URL from multiple env keys with sensible fallbacks
+const resolvedApiUrl =
+  import.meta.env?.VITE_API_URL ||
+  import.meta.env?.VITE_API_BASE_URL ||
+  import.meta.env?.REACT_APP_API_BASE_URL ||
+  // If running on Vercel and no env provided, fall back to Render URL
+  (typeof window !== 'undefined' && /vercel\.app$/.test(window.location.hostname)
+    ? 'https://cse470-flatrent.onrender.com/api'
+    : null) ||
+  // Local dev default
+  'http://localhost:5001/api';
+
+// Expose for quick debugging in console
+if (typeof window !== 'undefined') {
+  window.__API_BASE_URL__ = resolvedApiUrl;
+}
 
 const api = axios.create({
-  baseURL,
+  baseURL: resolvedApiUrl,
   timeout: 10000,             // 10s is safer for slower networks
   // withCredentials: true,   // enable only if you switch to httpOnly cookies
 });
