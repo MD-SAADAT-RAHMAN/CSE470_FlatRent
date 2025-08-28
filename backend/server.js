@@ -7,14 +7,22 @@ require('dotenv').config();
 
 const app = express();
 
-const allowedOrigin = 'http://localhost:3000';
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  'http://localhost:3000',
+  'http://localhost:5173'
+].filter(Boolean);
 
 const corsConfig = {
-  origin: allowedOrigin,
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(null, false);
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
-  optionsSuccessStatus: 204, // for legacy browsers
+  optionsSuccessStatus: 204,
 };
 
 // 1) CORS must be before routes
@@ -27,6 +35,7 @@ app.use(express.json()); // Parse incoming JSON data
 
 // Health check
 app.get('/', (req, res) => res.send('FlatFinder API running!'));
+app.get('/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 
 // Debug route to test apartment controller
 app.get('/debug/apartments', async (req, res) => {
@@ -101,13 +110,12 @@ app.use('/api/auth', require('./routes/auth'));               // -> /api/auth/re
 app.use('/api/apartments', require('./routes/apartments'));   // -> /api/apartments, /api/apartments/:id
 app.use('/api/reviews', require('./routes/reviews'));         // -> /api/reviews, /api/reviews/:apartmentId
 app.use('/api/favorites', require('./routes/favorites'));
-app.use('/api/bookings', require('./routes/bookings')); // NEW: Enhanced booking system
+app.use('/api/bookings', require('./routes/bookings')); // Enhanced booking system
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/seller', require('./routes/seller'));
 app.use('/api/buyer', require('./routes/buyer'));
 
 app.use('/api/messages', require('./routes/messages')); // -> /api/messages/threads, /api/messages/threads/:threadId/messages
-app.use('/api/bookings', require('./routes/bookings')); // -> /api/bookings, /api/bookings/mine, /api/bookings/incoming
 
 
 // 404 fallback (optional but useful)
@@ -120,9 +128,9 @@ app.use((err, req, res, next) => {
 });
 
 // MongoDB connection
-const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/flatfinder';
+const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://localhost:27017/flatfinder';
 mongoose.connect(mongoUri)
-  .then(() => console.log('MongoDB connected'))
+  .then(() => console.log('MongoDB connected:', mongoose.connection.host))
   .catch(err => console.error('MongoDB connection error:', err));
 
 
