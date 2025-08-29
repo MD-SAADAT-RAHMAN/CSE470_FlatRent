@@ -14,11 +14,27 @@ const authMiddleware = (req, res, next) => {
   }
 };
 
+const optionalAuthMiddleware = (req, res, next) => {
+  const token = req.header('Authorization')?.replace('Bearer ', '');
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = { userId: decoded.userId, role: decoded.role };
+    } catch {
+      // Invalid token, but don't fail the request
+      req.user = null;
+    }
+  } else {
+    req.user = null;
+  }
+  next();
+};
+
 const allowRoles = (...roles) => (req, res, next) => {
   if (!req.user) return res.status(401).json({ message: 'Unauthorized' });
   if (!roles.includes(req.user.role)) return res.status(403).json({ message: 'Forbidden' });
   next();
 };
 
-module.exports = { authMiddleware, allowRoles };
+module.exports = { authMiddleware, optionalAuthMiddleware, allowRoles };
 

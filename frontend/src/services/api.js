@@ -62,6 +62,7 @@ export const getMyApartmentStats = () => api.get('/seller/my-stats');
 // ---- ADMIN ----
 export const getAdminMetrics = () => api.get('/admin/metrics');
 export const getAdminRecentApartments = () => api.get('/admin/apartments/recent');
+export const getPendingApartments = () => api.get('/apartments/pending');
 export const featureApartment = (id) => api.patch(`/admin/apartments/${id}/feature`);
 export const unfeatureApartment = (id) => api.patch(`/admin/apartments/${id}/unfeature`);
 

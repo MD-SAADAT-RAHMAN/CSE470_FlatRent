@@ -132,7 +132,7 @@ export default function Messages() {
 
                                         <div className="thread-meta">
                                             <span className="thread-location">{thread.apartment?.location || 'Unknown location'}</span>
-                                            <span className="thread-price">${thread.apartment?.rent || '0'}/month</span>
+                                            <span className="thread-price">৳{thread.apartment?.rent || '0'}/month</span>
                                         </div>
                                     </div>
 
@@ -151,7 +151,7 @@ export default function Messages() {
                                 <div className="conversation-info">
                                     <h3>{active.apartment?.title || 'Apartment'}</h3>
                                     <p className="conversation-subtitle">
-                                        {active.apartment?.location} • ${active.apartment?.rent}/month
+                                        {active.apartment?.location} • ৳{active.apartment?.rent}/month
                                     </p>
                                 </div>
                                 <div className="conversation-actions">

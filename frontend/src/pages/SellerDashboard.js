@@ -2,7 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import { getMyApartments, getMyApartmentStats, getIncomingBookings, setBookingStatus, updateStockAvailability } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
-import './BuyerDashboard.css';
+import Notification from '../components/Notification';
+import './SellerDashboard.css';
 import { Link } from 'react-router-dom';
 
 export default function SellerDashboard() {
@@ -12,6 +13,14 @@ export default function SellerDashboard() {
     const [incoming, setIncoming] = useState([]);
     const [busyId, setBusyId] = useState(null);
     const [stockBusyId, setStockBusyId] = useState(null);
+    const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
+
+    const showNotification = (message, type = 'info') => {
+        setNotification({ visible: true, message, type });
+        setTimeout(() => {
+            setNotification(prev => ({ ...prev, visible: false }));
+        }, 5000);
+    };
 
     useEffect(() => {
         (async () => {
@@ -24,6 +33,15 @@ export default function SellerDashboard() {
                 setMine(a.data);
                 setStats(s.data); // [{_id,title,views,favorites,reviews}]
                 setIncoming(inc.data || []);
+
+                // Show notification for pending apartments
+                const pendingCount = a.data.filter(apt => apt.status === 'pending').length;
+                if (pendingCount > 0) {
+                    showNotification(
+                        `You have ${pendingCount} apartment${pendingCount > 1 ? 's' : ''} pending admin approval.`,
+                        'warning'
+                    );
+                }
             } finally {
                 setLoading(false);
             }
@@ -71,6 +89,12 @@ export default function SellerDashboard() {
 
     return (
         <div className="container">
+            <Notification
+                visible={notification.visible}
+                message={notification.message}
+                type={notification.type}
+                onClose={() => setNotification({ ...notification, visible: false })}
+            />
             <h1>Seller Dashboard</h1>
 
             <div className="seller-toolbar">
@@ -79,18 +103,28 @@ export default function SellerDashboard() {
             </div>
 
             <h2 style={{ marginTop: '1.25rem' }}>My Listings</h2>
-            <div className="apartment-list">
+            <div className="seller-apartment-list">
                 {mine.map((a) => {
                     const s = byId[a._id] || {};
                     return (
                         <div key={a._id} className="seller-row">
-                            <ApartmentCard apartment={a} />
+                            <div className="seller-card-container">
+                                <ApartmentCard apartment={a} />
+                            </div>
                             <div className="seller-side">
+                                <div className="seller-controls-header">
+                                    <h4>Apartment Controls</h4>
+                                </div>
                                 <div className="mini-stats">
                                     <div><b>Views:</b> {s.views ?? a.views ?? 0}</div>
                                     <div><b>Favorites:</b> {s.favorites ?? 0}</div>
                                     <div><b>Reviews:</b> {s.reviews ?? a.ratingsCount ?? 0}</div>
                                     <div><b>Stock:</b> {a.unitsAvailable ?? 1} units</div>
+                                    <div><b>Status:</b>
+                                        <span className={`status-badge ${a.status || 'pending'}`}>
+                                            {a.status || 'pending'}
+                                        </span>
+                                    </div>
                                 </div>
 
                                 {/* Stock Management */}
@@ -122,8 +156,10 @@ export default function SellerDashboard() {
                                     </div>
                                 </div>
 
-                                {/* If you add edit page later, swap '#' with /apartments/:id/edit */}
-                                <Link className="btn ghost" to={`/apartments/${a._id}`}>Open</Link>
+                                {/* Action Buttons */}
+                                <div className="seller-actions">
+                                    <Link className="btn ghost" to={`/apartments/${a._id}`}>Open</Link>
+                                </div>
                             </div>
                         </div>
                     );
@@ -147,7 +183,7 @@ export default function SellerDashboard() {
                             <p><strong>Date:</strong> {bk.startsAt ? new Date(bk.startsAt).toLocaleDateString() : '—'}</p>
                             <p><strong>Time:</strong> {bk.startsAt ? new Date(bk.startsAt).toLocaleTimeString() : '—'}</p>
                             <p><strong>Location:</strong> {bk.apartment?.location || '—'}</p>
-                            <p><strong>Rent:</strong> ${bk.apartment?.rent || '—'}/month</p>
+                            <p><strong>Rent:</strong> ৳{bk.apartment?.rent || '—'}/month</p>
                             {bk.note && <p><strong>Note:</strong> {bk.note}</p>}
                         </div>
 

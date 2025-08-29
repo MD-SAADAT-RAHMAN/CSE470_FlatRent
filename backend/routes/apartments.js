@@ -1,7 +1,7 @@
 // backend/routes/apartments.js
 const express = require('express');
 const ApartmentController = require('../controllers/apartmentController');
-const { authMiddleware, allowRoles } = require('../middleware/authMiddleware');
+const { authMiddleware, optionalAuthMiddleware, allowRoles } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
@@ -9,25 +9,28 @@ const router = express.Router();
 router.post('/', authMiddleware, allowRoles('seller', 'admin'), ApartmentController.createApartment);
 
 /* ----------------- READ: list all ----------------- */
-router.get('/', ApartmentController.getAllApartments);
+router.get('/', optionalAuthMiddleware, ApartmentController.getAllApartments);
 
 /* ----------------- STATIC GET ROUTES (must be BEFORE /:id) ----------------- */
-router.get('/featured', ApartmentController.getFeaturedApartments);
+router.get('/featured', optionalAuthMiddleware, ApartmentController.getFeaturedApartments);
 
 // GET /api/apartments/trending?limit=8&minScore=0 (optional)
-router.get('/trending', ApartmentController.getTrendingApartments);
+router.get('/trending', optionalAuthMiddleware, ApartmentController.getTrendingApartments);
 
 /* ----------------- SEARCH ----------------- */
-router.get('/search', ApartmentController.searchApartments);
+router.get('/search', optionalAuthMiddleware, ApartmentController.searchApartments);
 
 /* ----------------- OWNER APARTMENTS ----------------- */
-router.get('/owner/:ownerId', ApartmentController.getApartmentsByOwner);
+router.get('/owner/:ownerId', optionalAuthMiddleware, ApartmentController.getApartmentsByOwner);
 
 /* ----------------- GET BY AVAILABILITY ----------------- */
-router.get('/availability', ApartmentController.getApartmentsByAvailability);
+router.get('/availability', optionalAuthMiddleware, ApartmentController.getApartmentsByAvailability);
+
+/* ----------------- GET PENDING APARTMENTS (admin only) ----------------- */
+router.get('/pending', authMiddleware, allowRoles('admin'), ApartmentController.getPendingApartments);
 
 /* ----------------- READ: single apartment ----------------- */
-router.get('/:id', ApartmentController.getApartmentById);
+router.get('/:id', optionalAuthMiddleware, ApartmentController.getApartmentById);
 
 /* ----------------- UPDATE (owner/admin) ----------------- */
 router.put('/:id', authMiddleware, ApartmentController.updateApartment);

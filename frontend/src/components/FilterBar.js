@@ -7,7 +7,7 @@ import '../pages/ApartmentList.css'; // in ApartmentList.js
 
 // FilterBar component for filtering apartments based on various criteria
 // It includes inputs for location, beds, baths, rent, and size
-function FilterBar({filter,setFilter}) {
+function FilterBar({ filter, setFilter }) {
     // Default state for all filters
     const defaultFilter = {
         searchLocation: "",
@@ -61,7 +61,7 @@ function FilterBar({filter,setFilter}) {
                 name="minRent"
                 value={filter.minRent}
                 onChange={handleChange}
-                placeholder="Min Rent"
+                placeholder="Min Rent (৳)"
                 min={0}
             />
             <input
@@ -69,7 +69,7 @@ function FilterBar({filter,setFilter}) {
                 name="maxRent"
                 value={filter.maxRent}
                 onChange={handleChange}
-                placeholder="Max Rent"
+                placeholder="Max Rent (৳)"
                 min={0}
             />
             <input

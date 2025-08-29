@@ -25,12 +25,20 @@ class ApartmentController {
         }
     }
 
-    // Get all apartments - remove strict filtering for now
+    // Get all apartments - only show approved apartments to buyers, all to admins
     static async getAllApartments(req, res) {
         try {
             console.log('Fetching all apartments...');
-            // Remove strict filtering to debug the issue
-            const apartments = await Apartment.find().sort({ createdAt: -1 });
+
+            let query = {};
+
+            // If user is not admin or not authenticated, only show approved apartments
+            if (!req.user || req.user.role !== 'admin') {
+                query.status = 'approved';
+                query.visible = true;
+            }
+
+            const apartments = await Apartment.find(query).sort({ createdAt: -1 });
             console.log(`Found ${apartments.length} apartments`);
             res.json(apartments);
         } catch (error) {
@@ -39,11 +47,15 @@ class ApartmentController {
         }
     }
 
-    // Get featured apartments
+    // Get featured apartments - only approved and visible
     static async getFeaturedApartments(req, res) {
         try {
             const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 8));
-            const rows = await Apartment.find({ isFeatured: true })
+            const rows = await Apartment.find({
+                isFeatured: true,
+                status: 'approved',
+                visible: true
+            })
                 .sort({ updatedAt: -1 })
                 .limit(limit);
             res.json(rows);
@@ -53,13 +65,17 @@ class ApartmentController {
         }
     }
 
-    // Get trending apartments - only show in-stock trending apartments
+    // Get trending apartments - only show approved, visible, in-stock trending apartments
     static async getTrendingApartments(req, res) {
         try {
             const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 8));
 
-            // Simple approach: get all apartments and filter in JavaScript
-            const allApartments = await Apartment.find({ unitsAvailable: { $gt: 0 } }).populate('owner', 'name email role');
+            // Simple approach: get all approved and visible apartments and filter in JavaScript
+            const allApartments = await Apartment.find({
+                unitsAvailable: { $gt: 0 },
+                status: 'approved',
+                visible: true
+            }).populate('owner', 'name email role');
 
             // Get favorites and reviews counts for each apartment
             const apartmentsWithStats = await Promise.all(
@@ -118,10 +134,15 @@ class ApartmentController {
         }
     }
 
-    // Get apartment by ID - fixed to return proper structure
+    // Get apartment by ID - check permissions and status
     static async getApartmentById(req, res) {
         try {
             console.log('Fetching apartment by ID:', req.params.id);
+
+            // Validate the ID format
+            if (!req.params.id || req.params.id.length !== 24) {
+                return res.status(400).json({ message: 'Invalid apartment ID' });
+            }
 
             const apartment = await Apartment.findById(req.params.id)
                 .populate('owner', 'name email role');
@@ -131,17 +152,36 @@ class ApartmentController {
                 return res.status(404).json({ message: 'Apartment not found' });
             }
 
-            // Remove strict visibility/status checks for now to debug
-            // if (!apartment.visible || apartment.status !== 'approved') {
-            //     console.log('Apartment not available - visible:', apartment.visible, 'status:', apartment.status);
-            //     return res.status(403).json({ message: 'Apartment not available' });
-            // }
+            // Check if user can view this apartment
+            let canView = false;
+
+            if (req.user) {
+                // User is authenticated
+                canView =
+                    req.user.role === 'admin' || // Admin can view all
+                    apartment.owner._id.toString() === req.user.userId || // Owner can view their own
+                    (apartment.status === 'approved' && apartment.visible); // Others can only view approved and visible
+            } else {
+                // User is not authenticated - only show approved and visible apartments
+                canView = apartment.status === 'approved' && apartment.visible;
+            }
+
+            if (!canView) {
+                console.log('Apartment not available - visible:', apartment.visible, 'status:', apartment.status);
+                return res.status(403).json({ message: 'Apartment not available' });
+            }
 
             // Fetch reviews separately since there's no direct reference
-            const reviews = await Review.find({ apartment: req.params.id })
-                .populate('user', 'name')
-                .select('comment rating createdAt user')
-                .sort({ createdAt: -1 });
+            let reviews = [];
+            try {
+                reviews = await Review.find({ apartment: req.params.id })
+                    .populate('user', 'name')
+                    .select('comment rating createdAt user')
+                    .sort({ createdAt: -1 });
+            } catch (reviewError) {
+                console.error('Error fetching reviews:', reviewError);
+                // Continue without reviews rather than failing the entire request
+            }
 
             console.log(`Found apartment and ${reviews.length} reviews`);
 
@@ -214,12 +254,16 @@ class ApartmentController {
         }
     }
 
-    // Search apartments - only search in-stock apartments
+    // Search apartments - only search approved, visible, in-stock apartments
     static async searchApartments(req, res) {
         try {
             const { location, minRent, maxRent, beds, baths } = req.query;
 
-            let query = { unitsAvailable: { $gt: 0 } }; // Only search apartments in stock
+            let query = {
+                unitsAvailable: { $gt: 0 }, // Only search apartments in stock
+                status: 'approved', // Only approved apartments
+                visible: true // Only visible apartments
+            };
 
             if (location) {
                 query.location = { $regex: location, $options: 'i' };
@@ -276,7 +320,10 @@ class ApartmentController {
     static async getApartmentsByAvailability(req, res) {
         try {
             const { status } = req.query; // 'available', 'limited', 'out-of-stock'
-            let query = {};
+            let query = {
+                status: 'approved', // Only approved apartments
+                visible: true // Only visible apartments
+            };
 
             switch (status) {
                 case 'available':
@@ -309,6 +356,25 @@ class ApartmentController {
         } catch (error) {
             console.error('Error in getApartmentsByAvailability:', error);
             res.status(500).json({ message: 'Error fetching apartments by availability', error: error.message });
+        }
+    }
+
+    // Get pending apartments for admin approval
+    static async getPendingApartments(req, res) {
+        try {
+            // Only admins can access this endpoint
+            if (req.user.role !== 'admin') {
+                return res.status(403).json({ message: 'Access denied' });
+            }
+
+            const apartments = await Apartment.find({ status: 'pending' })
+                .populate('owner', 'name email role')
+                .sort({ createdAt: -1 });
+
+            res.json(apartments);
+        } catch (error) {
+            console.error('Error in getPendingApartments:', error);
+            res.status(500).json({ message: 'Error fetching pending apartments', error: error.message });
         }
     }
 }

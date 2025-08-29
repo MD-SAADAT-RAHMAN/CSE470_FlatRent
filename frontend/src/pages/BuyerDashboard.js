@@ -92,7 +92,7 @@ export default function BuyerDashboard() {
                         <h2>Apartment Details</h2>
                         <p><strong>Title:</strong> ${selectedBooking.apartment?.title}</p>
                         <p><strong>Location:</strong> ${selectedBooking.apartment?.location}</p>
-                        <p><strong>Rent:</strong> $${selectedBooking.apartment?.rent}/month</p>
+                                                    <p><strong>Rent:</strong> ৳{selectedBooking.apartment?.rent}/month</p>
                         <p><strong>Beds:</strong> ${selectedBooking.apartment?.beds}</p>
                         <p><strong>Baths:</strong> ${selectedBooking.apartment?.baths}</p>
                     </div>
@@ -141,7 +141,7 @@ export default function BuyerDashboard() {
                             <p><strong>Date:</strong> {bk.startsAt ? new Date(bk.startsAt).toLocaleDateString() : '—'}</p>
                             <p><strong>Time:</strong> {bk.startsAt ? new Date(bk.startsAt).toLocaleTimeString() : '—'}</p>
                             <p><strong>Location:</strong> {bk.apartment?.location || '—'}</p>
-                            <p><strong>Rent:</strong> ${bk.apartment?.rent || '—'}/month</p>
+                            <p><strong>Rent:</strong> ৳{bk.apartment?.rent || '—'}/month</p>
                             {bk.note && <p><strong>Note:</strong> {bk.note}</p>}
                         </div>
 
@@ -208,7 +208,7 @@ export default function BuyerDashboard() {
                                 <h3>Apartment Details</h3>
                                 <p><strong>Title:</strong> {selectedBooking.apartment?.title}</p>
                                 <p><strong>Location:</strong> {selectedBooking.apartment?.location}</p>
-                                <p><strong>Rent:</strong> ${selectedBooking.apartment?.rent}/month</p>
+                                <p><strong>Rent:</strong> ৳{selectedBooking.apartment?.rent}/month</p>
                             </div>
 
                             <div className="confirmation-section">

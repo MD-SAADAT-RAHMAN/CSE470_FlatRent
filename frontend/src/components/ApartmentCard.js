@@ -3,7 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './ApartmentCard.css';
 
-export default function ApartmentCard({ apartment }) {
+export default function ApartmentCard({ apartment, forceReveal = false }) {
     const getAvailabilityBadge = () => {
         if (apartment.unitsAvailable <= 0) {
             return <span className="availability-badge out-of-stock">Out of Stock</span>;
@@ -26,6 +26,10 @@ export default function ApartmentCard({ apartment }) {
                 <img src={apartment.image || '/placeholder.jpg'} alt={apartment.title} />
                 {getAvailabilityBadge()}
                 {apartment.isFeatured && <span className="featured-badge">Featured</span>}
+                {apartment.tag && <span className="tag-badge">{apartment.tag}</span>}
+                {forceReveal && apartment.status && apartment.status !== 'approved' && (
+                    <span className={`status-badge ${apartment.status}`}>{apartment.status}</span>
+                )}
             </div>
 
             <div className="card-content">
@@ -33,7 +37,7 @@ export default function ApartmentCard({ apartment }) {
                 <p className="card-location">{apartment.location}</p>
 
                 <div className="card-details">
-                    <span className="rent">${apartment.rent}/month</span>
+                    <span className="rent">৳{apartment.rent}/month</span>
                     <span className="beds">{apartment.beds} bed{apartment.beds !== 1 ? 's' : ''}</span>
                     <span className="baths">{apartment.baths} bath{apartment.baths !== 1 ? 's' : ''}</span>
                     <span className="size">{apartment.size}</span>

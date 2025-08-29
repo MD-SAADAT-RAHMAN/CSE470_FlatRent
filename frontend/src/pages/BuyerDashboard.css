@@ -121,54 +121,54 @@
     transform: translateY(-1px);
 }
 
-/* Enhanced apartment card styles for seller dashboard */
-.seller-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 24px;
-    align-items: start;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 24px;
-    margin-bottom: 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-}
 
-.seller-row:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transform: translateY(-2px);
-}
 
-.seller-side {
-    display: flex;
-    flex-direction: column;
+
+
+.seller-apartment-list .seller-side {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
     gap: 20px;
-    min-width: 250px;
+    width: 100% !important;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 0 0 16px 16px;
+    border: 1px solid #e2e8f0;
+    border-top: none;
+}
+
+.seller-apartment-list .seller-controls-header {
+    grid-column: 1 / -1;
+    margin-bottom: 10px;
+}
+
+.seller-apartment-list .seller-controls-header h4 {
+    margin: 0;
+    color: #374151;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .mini-stats {
     background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-    padding: 20px;
+    padding: 16px;
     border-radius: 12px;
     border: 1px solid #e2e8f0;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .mini-stats div {
-    margin: 12px 0;
     font-size: 14px;
     color: #374151;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.mini-stats div:last-child {
-    border-bottom: none;
+    padding: 4px 0;
 }
 
 .mini-stats b {
@@ -178,24 +178,26 @@
 
 .stock-management {
     background: linear-gradient(135deg, #eff6ff, #dbeafe);
-    padding: 20px;
+    padding: 16px;
     border-radius: 12px;
     border: 1px solid #bfdbfe;
     box-shadow: 0 1px 3px rgba(59, 130, 246, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .stock-management label {
-    display: block;
-    margin-bottom: 12px;
     font-size: 14px;
     font-weight: 600;
     color: #1e40af;
+    margin: 0;
 }
 
 .stock-controls {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
 }
 
 .stock-controls input {
@@ -265,6 +267,18 @@
     color: white;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.seller-apartment-list .seller-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.seller-apartment-list .seller-actions .btn {
+    flex: 1;
+    max-width: 120px;
 }
 
 /* Enhanced booking card styles */
@@ -370,21 +384,28 @@
 }
 
 /* Responsive design for seller dashboard */
-@media (max-width: 1024px) {
-    .seller-row {
+@media (max-width: 768px) {
+    .seller-apartment-list .seller-side {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 12px;
     }
     
-    .seller-side {
-        min-width: auto;
-        order: -1;
+    .seller-apartment-list .seller-actions {
+        flex-direction: column;
+        align-items: stretch;
     }
     
-    .mini-stats, .stock-management {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 16px;
+    .seller-apartment-list .seller-actions .btn {
+        max-width: none;
+    }
+    
+    .seller-apartment-list .stock-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .seller-apartment-list .stock-controls input {
+        width: 100%;
     }
 }
 

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import {
     getAdminMetrics,
     getAdminRecentApartments,
+    getPendingApartments,
     featureApartment,
     unfeatureApartment,
     getFlags,
@@ -17,6 +18,7 @@ import api from '../services/api';
 export default function AdminDashboard() {
     const [metrics, setMetrics] = useState(null);
     const [recent, setRecent] = useState([]);
+    const [pending, setPending] = useState([]);
     const [loading, setLoading] = useState(true);
     const [flags, setFlags] = useState([]);
     const [actBusy, setActBusy] = useState(null); // apartment id while toggling
@@ -24,13 +26,15 @@ export default function AdminDashboard() {
     useEffect(() => {
         (async () => {
             try {
-                const [m, r, f] = await Promise.all([
+                const [m, r, p, f] = await Promise.all([
                     getAdminMetrics(),
                     getAdminRecentApartments(),
+                    getPendingApartments(),
                     getFlags().catch(() => ({ data: [] })),
                 ]);
                 setMetrics(m.data);
                 setRecent(r.data);
+                setPending(p.data);
                 setFlags(f.data || []);
             } finally {
                 setLoading(false);
@@ -64,6 +68,28 @@ export default function AdminDashboard() {
                 </div>
             )}
 
+            <h2 style={{ marginTop: '2rem' }}>Pending Approvals ({pending.length})</h2>
+            <div className="admin-apartments">
+                {pending.map((a) => (
+                    <div key={a._id} className="admin-row">
+                        <ApartmentCard forceReveal apartment={{ ...a, tag: 'PENDING' }} />
+                        <div className="admin-actions">
+                            <span className="badge" style={{ position: 'static', background: '#f59e0b' }}>Status: {a.status}</span>
+                            <button className="btn success" onClick={async () => {
+                                await setApartmentStatus(a._id, 'approved');
+                                setPending(list => list.filter(x => x._id !== a._id));
+                                setRecent(list => [a, ...list]);
+                            }}>Approve</button>
+                            <button className="btn danger" onClick={async () => {
+                                await setApartmentStatus(a._id, 'rejected');
+                                setPending(list => list.filter(x => x._id !== a._id));
+                            }}>Reject</button>
+                        </div>
+                    </div>
+                ))}
+                {pending.length === 0 && <p>No pending apartments to approve.</p>}
+            </div>
+
             <h2 style={{ marginTop: '2rem' }}>Recent Apartments</h2>
             <div className="admin-apartments">
                 {recent.map((a) => (
@@ -78,14 +104,18 @@ export default function AdminDashboard() {
                             >
                                 {a.isFeatured ? 'Unfeature' : 'Feature'}
                             </button>
-                            <button className="btn" onClick={async () => {
-                                await setApartmentStatus(a._id, 'approved');
-                                setRecent(list => list.map(x => x._id === a._id ? { ...x, status: 'approved', visible: true } : x));
-                            }}>Approve</button>
-                            <button className="btn ghost" onClick={async () => {
-                                await setApartmentStatus(a._id, 'rejected');
-                                setRecent(list => list.map(x => x._id === a._id ? { ...x, status: 'rejected' } : x));
-                            }}>Reject</button>
+                            {a.status === 'pending' && (
+                                <>
+                                    <button className="btn success" onClick={async () => {
+                                        await setApartmentStatus(a._id, 'approved');
+                                        setRecent(list => list.map(x => x._id === a._id ? { ...x, status: 'approved', visible: true } : x));
+                                    }}>Approve</button>
+                                    <button className="btn danger" onClick={async () => {
+                                        await setApartmentStatus(a._id, 'rejected');
+                                        setRecent(list => list.map(x => x._id === a._id ? { ...x, status: 'rejected' } : x));
+                                    }}>Reject</button>
+                                </>
+                            )}
                         </div>
                     </div>
                 ))}
