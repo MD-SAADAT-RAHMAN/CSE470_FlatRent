@@ -48,6 +48,8 @@ export default function AdminDashboard() {
             const call = apt.isFeatured ? unfeatureApartment : featureApartment;
             const { data: updated } = await call(apt._id);
             setRecent((list) => list.map(a => a._id === apt._id ? updated : a));
+        } catch (error) {
+            alert(error.response?.data?.message || 'Error toggling featured status');
         } finally {
             setActBusy(null);
         }
@@ -69,6 +71,10 @@ export default function AdminDashboard() {
             )}
 
             <h2 style={{ marginTop: '2rem' }}>Pending Approvals ({pending.length})</h2>
+            <p style={{ color: '#6b7280', marginBottom: '1rem' }}>
+                Review and approve new apartment listings before they become visible to buyers.
+                Only approved apartments can be featured and shown to the public.
+            </p>
             <div className="admin-apartments">
                 {pending.map((a) => (
                     <div key={a._id} className="admin-row">
@@ -77,8 +83,9 @@ export default function AdminDashboard() {
                             <span className="badge" style={{ position: 'static', background: '#f59e0b' }}>Status: {a.status}</span>
                             <button className="btn success" onClick={async () => {
                                 await setApartmentStatus(a._id, 'approved');
+                                const approvedApartment = { ...a, status: 'approved', visible: true };
                                 setPending(list => list.filter(x => x._id !== a._id));
-                                setRecent(list => [a, ...list]);
+                                setRecent(list => [approvedApartment, ...list]);
                             }}>Approve</button>
                             <button className="btn danger" onClick={async () => {
                                 await setApartmentStatus(a._id, 'rejected');
@@ -91,8 +98,11 @@ export default function AdminDashboard() {
             </div>
 
             <h2 style={{ marginTop: '2rem' }}>Recent Apartments</h2>
+            <p style={{ color: '#6b7280', marginBottom: '1rem' }}>
+                These are approved apartments that are visible to buyers. You can feature/unfeature them and manage their visibility.
+            </p>
             <div className="admin-apartments">
-                {recent.map((a) => (
+                {recent.filter(a => a.status === 'approved').map((a) => (
                     <div key={a._id} className="admin-row">
                         <ApartmentCard forceReveal apartment={{ ...a, tag: a.isFeatured ? 'FEATURED' : undefined }} />
                         <div className="admin-actions">
@@ -104,22 +114,10 @@ export default function AdminDashboard() {
                             >
                                 {a.isFeatured ? 'Unfeature' : 'Feature'}
                             </button>
-                            {a.status === 'pending' && (
-                                <>
-                                    <button className="btn success" onClick={async () => {
-                                        await setApartmentStatus(a._id, 'approved');
-                                        setRecent(list => list.map(x => x._id === a._id ? { ...x, status: 'approved', visible: true } : x));
-                                    }}>Approve</button>
-                                    <button className="btn danger" onClick={async () => {
-                                        await setApartmentStatus(a._id, 'rejected');
-                                        setRecent(list => list.map(x => x._id === a._id ? { ...x, status: 'rejected' } : x));
-                                    }}>Reject</button>
-                                </>
-                            )}
                         </div>
                     </div>
                 ))}
-                {recent.length === 0 && <p>No apartments yet.</p>}
+                {recent.filter(a => a.status === 'approved').length === 0 && <p>No approved apartments yet.</p>}
             </div>
 
             <h2 style={{ marginTop: '2rem' }}>Flags</h2>

@@ -58,17 +58,33 @@ router.get('/reviews/recent', async (req, res) => {
 });
 
 /* -------------------------- APARTMENT ACTIONS ------------------------ */
-// Feature / Unfeature
+// Feature / Unfeature - only approved apartments can be featured
 router.patch('/apartments/:id/feature', async (req, res) => {
-    const doc = await Apartment.findByIdAndUpdate(req.params.id, { isFeatured: true }, { new: true });
-    if (!doc) return res.status(404).json({ message: 'Not found' });
-    res.json(doc);
+    try {
+        const apartment = await Apartment.findById(req.params.id);
+        if (!apartment) {
+            return res.status(404).json({ message: 'Apartment not found' });
+        }
+
+        if (apartment.status !== 'approved') {
+            return res.status(400).json({ message: 'Only approved apartments can be featured' });
+        }
+
+        const doc = await Apartment.findByIdAndUpdate(req.params.id, { isFeatured: true }, { new: true });
+        res.json(doc);
+    } catch (error) {
+        res.status(500).json({ message: 'Error featuring apartment', error: error.message });
+    }
 });
 
 router.patch('/apartments/:id/unfeature', async (req, res) => {
-    const doc = await Apartment.findByIdAndUpdate(req.params.id, { isFeatured: false }, { new: true });
-    if (!doc) return res.status(404).json({ message: 'Not found' });
-    res.json(doc);
+    try {
+        const doc = await Apartment.findByIdAndUpdate(req.params.id, { isFeatured: false }, { new: true });
+        if (!doc) return res.status(404).json({ message: 'Not found' });
+        res.json(doc);
+    } catch (error) {
+        res.status(500).json({ message: 'Error unfeaturing apartment', error: error.message });
+    }
 });
 
 // Hide / Unhide (visibility)
