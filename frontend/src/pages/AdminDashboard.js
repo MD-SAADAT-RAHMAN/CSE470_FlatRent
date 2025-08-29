@@ -24,6 +24,7 @@ export default function AdminDashboard() {
     const [users, setUsers] = useState([]);
     const [reviews, setReviews] = useState([]);
     const [actBusy, setActBusy] = useState(null); // apartment id while toggling
+    const [deleteConfirm, setDeleteConfirm] = useState({ visible: false, reviewId: null, reviewTitle: '' });
 
     useEffect(() => {
         (async () => {
@@ -55,7 +56,8 @@ export default function AdminDashboard() {
             const { data: updated } = await call(apt._id);
             setRecent((list) => list.map(a => a._id === apt._id ? updated : a));
         } catch (error) {
-            alert(error.response?.data?.message || 'Error toggling featured status');
+            // TODO: Replace with Notification component
+            console.error('Error toggling featured status:', error.response?.data?.message || error.message);
         } finally {
             setActBusy(null);
         }
@@ -178,17 +180,11 @@ export default function AdminDashboard() {
                         <div className="review-actions">
                             <button
                                 className="btn danger"
-                                onClick={async () => {
-                                    if (confirm('Are you sure you want to delete this review?')) {
-                                        try {
-                                            await api.delete(`/admin/reviews/${review._id}`);
-                                            setReviews(prev => prev.filter(r => r._id !== review._id));
-                                            alert('Review deleted successfully');
-                                        } catch (error) {
-                                            alert('Error deleting review');
-                                        }
-                                    }
-                                }}
+                                onClick={() => setDeleteConfirm({
+                                    visible: true,
+                                    reviewId: review._id,
+                                    reviewTitle: review.comment?.slice(0, 50) + '...' || 'this review'
+                                })}
                             >
                                 Delete Review
                             </button>
@@ -229,6 +225,52 @@ export default function AdminDashboard() {
                 ))}
                 {flags.length === 0 && <p>No open flags.</p>}
             </ul>
+
+            {/* Delete Confirmation Modal */}
+            {deleteConfirm.visible && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <div className="modal-header">
+                            <h3>Confirm Deletion</h3>
+                            <button
+                                className="close-btn"
+                                onClick={() => setDeleteConfirm({ visible: false, reviewId: null, reviewTitle: '' })}
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <div className="modal-body">
+                            <p>Are you sure you want to delete <strong>{deleteConfirm.reviewTitle}</strong>?</p>
+                            <p>This action cannot be undone.</p>
+                        </div>
+                        <div className="modal-actions">
+                            <button
+                                className="btn secondary"
+                                onClick={() => setDeleteConfirm({ visible: false, reviewId: null, reviewTitle: '' })}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className="btn danger"
+                                onClick={async () => {
+                                    try {
+                                        await api.delete(`/admin/reviews/${deleteConfirm.reviewId}`);
+                                        setReviews(prev => prev.filter(r => r._id !== deleteConfirm.reviewId));
+                                        setDeleteConfirm({ visible: false, reviewId: null, reviewTitle: '' });
+                                        // TODO: Replace with Notification component
+                                        console.log('Review deleted successfully');
+                                    } catch (error) {
+                                        // TODO: Replace with Notification component
+                                        console.error('Error deleting review:', error);
+                                    }
+                                }}
+                            >
+                                Delete Review
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

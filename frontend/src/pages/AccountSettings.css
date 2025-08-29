@@ -1,7 +1,7 @@
-/* AccountSettings.css - Modern account settings page */
+/* AccountSettings.css - Modern account settings page with green theme */
 .account-settings-page {
     min-height: 100vh;
-    background: #f8fafc;
+    background: var(--paper);
     padding: 40px 0;
 }
 
@@ -13,13 +13,13 @@
 .settings-header h1 {
     font-size: 2.5rem;
     font-weight: 800;
-    color: #1f2937;
+    color: var(--ink-900);
     margin: 0 0 12px 0;
 }
 
 .settings-header p {
     font-size: 1.1rem;
-    color: #6b7280;
+    color: var(--ink-400);
     margin: 0;
 }
 
@@ -33,13 +33,17 @@
 
 /* Sidebar Navigation */
 .settings-sidebar {
-    background: white;
-    border-radius: 16px;
+    background: var(--paper-subtle);
+    border-radius: var(--radius-card);
     padding: 24px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-card);
     height: fit-content;
     position: sticky;
     top: 40px;
+    border: 1px solid var(--ring);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .settings-nav {
@@ -57,27 +61,105 @@
     background: none;
     border-radius: 12px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     text-align: left;
     font-size: 16px;
-    color: #6b7280;
+    color: var(--ink-400);
+    border: 1px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.settings-nav .nav-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(181, 201, 154, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.settings-nav .nav-item:hover::before {
+    left: 100%;
 }
 
 .settings-nav .nav-item:hover {
-    background: #f3f4f6;
-    color: #374151;
+    background: var(--paper);
+    color: var(--ink-700);
+    border-color: var(--ring);
+    transform: translateX(8px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
 }
 
 .settings-nav .nav-item.active {
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
     color: white;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 8px 25px rgba(181, 201, 154, 0.4);
+    border-color: var(--brand-600);
+    transform: translateX(8px);
+}
+
+.settings-nav .nav-item.active::after {
+    content: '';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
 }
 
 .nav-icon {
-    font-size: 20px;
+    font-size: 18px;
     width: 24px;
     text-align: center;
+    color: var(--brand-500);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-icon i {
+    font-style: normal;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.settings-nav .nav-item:hover .nav-icon {
+    color: var(--brand-600);
+    transform: scale(1.1);
+}
+
+.settings-nav .nav-item.active .nav-icon {
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Modern icon styles using CSS for clean, professional look */
+.icon-profile::before {
+    content: "👤";
+    font-size: 18px;
+}
+
+.icon-lock::before {
+    content: "🔒";
+    font-size: 18px;
+}
+
+.icon-gear::before {
+    content: "⚙";
+    font-size: 18px;
+}
+
+.icon-shield::before {
+    content: "🛡";
+    font-size: 18px;
 }
 
 .nav-label {
@@ -86,19 +168,20 @@
 
 /* Main Content */
 .settings-content {
-    background: white;
-    border-radius: 16px;
+    background: var(--paper-subtle);
+    border-radius: var(--radius-card);
     padding: 32px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--ring);
 }
 
 .settings-section h3 {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--ink-900);
     margin: 0 0 24px 0;
     padding-bottom: 12px;
-    border-bottom: 2px solid #f3f4f6;
+    border-bottom: 2px solid var(--ring);
 }
 
 /* Forms */
@@ -113,7 +196,7 @@
 .form-group label {
     display: block;
     font-weight: 600;
-    color: #374151;
+    color: var(--ink-700);
     margin-bottom: 8px;
     font-size: 14px;
 }
@@ -123,24 +206,41 @@
 .form-group select {
     width: 100%;
     padding: 12px 16px;
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--ring);
     border-radius: 8px;
     font-size: 16px;
     transition: all 0.2s ease;
-    background: white;
+    background: var(--paper);
+    color: var(--ink-900);
 }
 
 .form-group input:focus,
 .form-group textarea:focus,
 .form-group select:focus {
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 3px rgba(181, 201, 154, 0.1);
 }
 
 .form-group textarea {
     resize: vertical;
     min-height: 100px;
+}
+
+/* Disabled input styles */
+.form-group input:disabled {
+    background: var(--paper-subtle);
+    color: var(--ink-400);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.form-help {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-400);
+    margin-top: 4px;
+    font-style: italic;
 }
 
 /* Buttons */
@@ -159,25 +259,26 @@
 }
 
 .btn.primary {
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
     color: white;
 }
 
 .btn.primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #2563eb, #1e40af);
+    background: linear-gradient(135deg, var(--brand-600), var(--moss-green));
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 4px 12px rgba(181, 201, 154, 0.3);
 }
 
 .btn.secondary {
-    background: #f3f4f6;
-    color: #374151;
-    border: 1px solid #d1d5db;
+    background: var(--paper);
+    color: var(--ink-700);
+    border: 1px solid var(--ring);
 }
 
 .btn.secondary:hover {
-    background: #e5e7eb;
+    background: var(--tea-green);
     transform: translateY(-1px);
+    border-color: var(--brand-500);
 }
 
 .btn.danger {
@@ -215,21 +316,22 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px;
-    background: #f8fafc;
+    background: var(--paper);
     border-radius: 12px;
     margin-bottom: 16px;
+    border: 1px solid var(--ring);
 }
 
 .security-info h5 {
     font-size: 16px;
     font-weight: 600;
-    color: #1f2937;
+    color: var(--ink-900);
     margin: 0 0 4px 0;
 }
 
 .security-info p {
     font-size: 14px;
-    color: #6b7280;
+    color: var(--ink-400);
     margin: 0;
 }
 
@@ -250,21 +352,22 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px;
-    background: #f8fafc;
+    background: var(--paper);
     border-radius: 12px;
     margin-bottom: 16px;
+    border: 1px solid var(--ring);
 }
 
 .preference-info h5 {
     font-size: 16px;
     font-weight: 600;
-    color: #1f2937;
+    color: var(--ink-900);
     margin: 0 0 4px 0;
 }
 
 .preference-info p {
     font-size: 14px;
-    color: #6b7280;
+    color: var(--ink-400);
     margin: 0;
 }
 
@@ -307,7 +410,7 @@
 }
 
 input:checked + .slider {
-    background-color: #3b82f6;
+    background-color: var(--brand-500);
 }
 
 input:checked + .slider:before {
@@ -324,51 +427,235 @@ input:checked + .slider:before {
     justify-content: space-between;
     align-items: center;
     padding: 24px;
-    background: #f8fafc;
+    background: var(--paper);
     border-radius: 12px;
     margin-bottom: 16px;
+    border: 1px solid var(--ring);
 }
 
 .data-info h4 {
     font-size: 18px;
     font-weight: 600;
-    color: #1f2937;
+    color: var(--ink-900);
     margin: 0 0 8px 0;
 }
 
 .data-info p {
     font-size: 14px;
-    color: #6b7280;
+    color: var(--ink-400);
     margin: 0;
 }
 
 .privacy-info {
     padding: 24px;
-    background: #fef3c7;
+    background: var(--tea-green);
     border-radius: 12px;
-    border: 1px solid #fde68a;
+    border: 1px solid var(--brand-500);
 }
 
 .privacy-info h4 {
     font-size: 18px;
     font-weight: 600;
-    color: #92400e;
+    color: var(--reseda-green);
     margin: 0 0 12px 0;
 }
 
 .privacy-info p {
-    color: #92400e;
+    color: var(--reseda-green);
     margin: 0 0 16px 0;
 }
 
 .link {
-    color: #3b82f6;
+    color: var(--brand-600);
     text-decoration: none;
     font-weight: 600;
 }
 
 .link:hover {
     text-decoration: underline;
+    color: var(--moss-green);
+}
+
+/* Profile Display Styles */
+.profile-display {
+    background: var(--paper);
+    border-radius: 16px;
+    padding: 32px;
+    border: 1px solid var(--ring);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.profile-info {
+    margin-bottom: 32px;
+}
+
+.info-row {
+    display: flex;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--ring);
+    transition: all 0.2s ease;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row:hover {
+    background: var(--paper-subtle);
+    margin: 0 -16px;
+    padding: 16px;
+    border-radius: 8px;
+}
+
+.info-label {
+    font-weight: 600;
+    color: var(--ink-700);
+    min-width: 120px;
+    margin-right: 20px;
+}
+
+.info-value {
+    color: var(--ink-900);
+    flex: 1;
+}
+
+.edit-profile-btn {
+    width: 100%;
+    padding: 16px 24px;
+    font-size: 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+    box-shadow: 0 4px 12px rgba(181, 201, 154, 0.3);
+    transition: all 0.3s ease;
+}
+
+.edit-profile-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(181, 201, 154, 0.4);
+}
+
+/* Profile Edit Popup Styles */
+.profile-edit-overlay {
+    z-index: 1002;
+}
+
+.profile-edit-modal {
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.profile-edit-modal .modal-header {
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+    color: white;
+    border-radius: 16px 16px 0 0;
+}
+
+.profile-edit-modal .modal-header h3 {
+    color: white;
+}
+
+.profile-edit-modal .close-btn {
+    color: white;
+}
+
+.profile-edit-modal .close-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.profile-edit-modal .settings-form {
+    padding: 24px;
+}
+
+.profile-edit-modal .modal-actions {
+    padding: 24px;
+    background: var(--paper-subtle);
+    border-radius: 0 0 16px 16px;
+    border-top: 1px solid var(--ring);
+}
+
+/* Enhanced Hover Effects */
+.settings-sidebar:hover {
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15);
+    transform: translateY(-4px);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.settings-content:hover {
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Page entrance animations */
+.account-settings-page {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.settings-header {
+    animation: slideInDown 0.8s ease-out;
+}
+
+.settings-sidebar {
+    animation: slideInLeft 0.8s ease-out 0.2s both;
+}
+
+.settings-content {
+    animation: slideInRight 0.8s ease-out 0.4s both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Smooth transitions for all interactive elements */
+.settings-nav .nav-item,
+.form-group input,
+.form-group textarea,
+.form-group select,
+.btn {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Responsive Design */

@@ -73,10 +73,10 @@ export default function ApartmentDetails() {
       requestAnimationFrame(step);
     };
 
-    animate("beds", targets.beds, 700);
-    animate("baths", targets.baths, 800);
-    animate("size", targets.size, 1000);
-    animate("rent", targets.rent, 1100);
+    animate("beds", targets.beds, 2000);
+    animate("baths", targets.baths, 2200);
+    animate("size", targets.size, 2500);
+    animate("rent", targets.rent, 2800);
   }, [apartment]);
 
   useEffect(() => {

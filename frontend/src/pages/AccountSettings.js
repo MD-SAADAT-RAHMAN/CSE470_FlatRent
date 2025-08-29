@@ -1,14 +1,22 @@
 // frontend/src/pages/AccountSettings.js
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Notification from '../components/Notification';
 import './AccountSettings.css';
 
 export default function AccountSettings() {
-    const { user, token } = useAuth();
+    const { user } = useAuth();
     const [activeTab, setActiveTab] = useState('profile');
     const [loading, setLoading] = useState(false);
     const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
+    const [showEditPopup, setShowEditPopup] = useState(false);
+    const [editForm, setEditForm] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        bio: '',
+        location: ''
+    });
 
     // Profile form state
     const [profileForm, setProfileForm] = useState({
@@ -41,21 +49,7 @@ export default function AccountSettings() {
         }, 5000);
     };
 
-    const handleProfileUpdate = async (e) => {
-        e.preventDefault();
-        setLoading(true);
 
-        try {
-            // TODO: Implement API call to update profile
-            // await api.put('/users/profile', profileForm);
-
-            showNotification('Profile updated successfully!', 'success');
-        } catch (error) {
-            showNotification('Error updating profile. Please try again.', 'error');
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const handlePasswordChange = async (e) => {
         e.preventDefault();
@@ -90,69 +84,72 @@ export default function AccountSettings() {
         showNotification('Preference updated!', 'success');
     };
 
+    const openEditPopup = () => {
+        setEditForm({
+            name: user?.name || '',
+            email: user?.email || '',
+            phone: user?.phone || '',
+            bio: user?.bio || '',
+            location: user?.location || ''
+        });
+        setShowEditPopup(true);
+    };
+
+    const handleEditSubmit = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+
+        try {
+            // TODO: Implement API call to update profile
+            // await api.put('/users/profile', editForm);
+
+            // Update local state
+            setProfileForm(editForm);
+            setShowEditPopup(false);
+            showNotification('Profile updated successfully!', 'success');
+        } catch (error) {
+            showNotification('Error updating profile. Please try again.', 'error');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const renderProfileTab = () => (
         <div className="settings-section">
             <h3>Personal Information</h3>
-            <form onSubmit={handleProfileUpdate} className="settings-form">
-                <div className="form-group">
-                    <label htmlFor="name">Full Name</label>
-                    <input
-                        type="text"
-                        id="name"
-                        value={profileForm.name}
-                        onChange={(e) => setProfileForm(prev => ({ ...prev, name: e.target.value }))}
-                        placeholder="Enter your full name"
-                    />
+
+            <div className="profile-display">
+                <div className="profile-info">
+                    <div className="info-row">
+                        <span className="info-label">Full Name:</span>
+                        <span className="info-value">{profileForm.name || 'Not set'}</span>
+                    </div>
+                    <div className="info-row">
+                        <span className="info-label">Email:</span>
+                        <span className="info-value">{profileForm.email || 'Not set'}</span>
+                    </div>
+                    <div className="info-row">
+                        <span className="info-label">Phone:</span>
+                        <span className="info-value">{profileForm.phone || 'Not set'}</span>
+                    </div>
+                    <div className="info-row">
+                        <span className="info-label">Location:</span>
+                        <span className="info-value">{profileForm.location || 'Not set'}</span>
+                    </div>
+                    <div className="info-row">
+                        <span className="info-label">Bio:</span>
+                        <span className="info-value">{profileForm.bio || 'No bio added yet'}</span>
+                    </div>
                 </div>
 
-                <div className="form-group">
-                    <label htmlFor="email">Email Address</label>
-                    <input
-                        type="email"
-                        id="email"
-                        value={profileForm.email}
-                        onChange={(e) => setProfileForm(prev => ({ ...prev, email: e.target.value }))}
-                        placeholder="Enter your email"
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="phone">Phone Number</label>
-                    <input
-                        type="tel"
-                        id="phone"
-                        value={profileForm.phone}
-                        onChange={(e) => setProfileForm(prev => ({ ...prev, phone: e.target.value }))}
-                        placeholder="Enter your phone number"
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="location">Location</label>
-                    <input
-                        type="text"
-                        id="location"
-                        value={profileForm.location}
-                        onChange={(e) => setProfileForm(prev => ({ ...prev, location: e.target.value }))}
-                        placeholder="Enter your city/location"
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="bio">Bio</label>
-                    <textarea
-                        id="bio"
-                        value={profileForm.bio}
-                        onChange={(e) => setProfileForm(prev => ({ ...prev, bio: e.target.value }))}
-                        placeholder="Tell us about yourself..."
-                        rows="4"
-                    />
-                </div>
-
-                <button type="submit" className="btn primary" disabled={loading}>
-                    {loading ? 'Updating...' : 'Update Profile'}
+                <button
+                    type="button"
+                    className="btn primary edit-profile-btn"
+                    onClick={openEditPopup}
+                >
+                    Edit Profile
                 </button>
-            </form>
+            </div>
         </div>
     );
 
@@ -359,10 +356,10 @@ export default function AccountSettings() {
     );
 
     const tabs = [
-        { id: 'profile', label: 'Profile', icon: '👤' },
-        { id: 'security', label: 'Security', icon: '🔒' },
-        { id: 'preferences', label: 'Preferences', icon: '⚙️' },
-        { id: 'data', label: 'Data & Privacy', icon: '📊' }
+        { id: 'profile', label: 'Profile', icon: 'profile' },
+        { id: 'security', label: 'Security', icon: 'lock' },
+        { id: 'preferences', label: 'Preferences', icon: 'gear' },
+        { id: 'data', label: 'Data & Privacy', icon: 'shield' }
     ];
 
     return (
@@ -389,7 +386,9 @@ export default function AccountSettings() {
                                     className={`nav-item ${activeTab === tab.id ? 'active' : ''}`}
                                     onClick={() => setActiveTab(tab.id)}
                                 >
-                                    <span className="nav-icon">{tab.icon}</span>
+                                    <span className="nav-icon">
+                                        <i className={`icon-${tab.icon}`}></i>
+                                    </span>
                                     <span className="nav-label">{tab.label}</span>
                                 </button>
                             ))}
@@ -404,6 +403,96 @@ export default function AccountSettings() {
                     </div>
                 </div>
             </div>
+
+            {/* Profile Edit Popup */}
+            {showEditPopup && (
+                <div className="modal-overlay profile-edit-overlay">
+                    <div className="modal-content profile-edit-modal">
+                        <div className="modal-header">
+                            <h3>Edit Profile</h3>
+                            <button
+                                className="close-btn"
+                                onClick={() => setShowEditPopup(false)}
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleEditSubmit} className="settings-form">
+                            <div className="form-group">
+                                <label htmlFor="edit-name">Full Name</label>
+                                <input
+                                    type="text"
+                                    id="edit-name"
+                                    value={editForm.name}
+                                    onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
+                                    placeholder="Enter your full name"
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="edit-email">Email Address</label>
+                                <input
+                                    type="email"
+                                    id="edit-email"
+                                    value={editForm.email}
+                                    disabled
+                                    className="disabled-input"
+                                    placeholder="Email cannot be changed"
+                                />
+                                <small className="form-help">Email address cannot be changed for security reasons</small>
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="edit-phone">Phone Number</label>
+                                <input
+                                    type="tel"
+                                    id="edit-phone"
+                                    value={editForm.phone}
+                                    onChange={(e) => setEditForm(prev => ({ ...prev, phone: e.target.value }))}
+                                    placeholder="Enter your phone number"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="edit-location">Location</label>
+                                <input
+                                    type="text"
+                                    id="edit-location"
+                                    value={editForm.location}
+                                    onChange={(e) => setEditForm(prev => ({ ...prev, location: e.target.value }))}
+                                    placeholder="Enter your city/location"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="edit-bio">Bio</label>
+                                <textarea
+                                    id="edit-bio"
+                                    value={editForm.bio}
+                                    onChange={(e) => setEditForm(prev => ({ ...prev, bio: e.target.value }))}
+                                    placeholder="Tell us about yourself..."
+                                    rows="4"
+                                />
+                            </div>
+
+                            <div className="modal-actions">
+                                <button
+                                    type="button"
+                                    className="btn secondary"
+                                    onClick={() => setShowEditPopup(false)}
+                                >
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn primary" disabled={loading}>
+                                    {loading ? 'Updating...' : 'Update Profile'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

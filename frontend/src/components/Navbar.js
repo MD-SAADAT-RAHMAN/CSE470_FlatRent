@@ -60,7 +60,7 @@ function Navbar() {
                 <span className="nav-text">Messages</span>
               </NavLink>
             )}
-            {isAuthed && !isAdmin && (
+            {isAuthed && !isAdmin && !isSeller && (
               <NavLink to="/dashboard/buyer" onClick={() => setOpen(false)} className="nav-item">
                 <span className="nav-text">My Dashboard</span>
               </NavLink>
@@ -107,11 +107,11 @@ function Navbar() {
                   <span className="dropdown-title">Account</span>
                 </div>
                 <Link to="/settings" className="dropdown-item">
-                  <span className="dropdown-icon">⚙️</span>
+                  <span className="dropdown-icon">⚙</span>
                   <span>Settings</span>
                 </Link>
                 <button className="dropdown-item logout-btn" onClick={handleLogout}>
-                  <span className="dropdown-icon">🚪</span>
+                  <span className="dropdown-icon">→</span>
                   <span>Logout</span>
                 </button>
               </div>
