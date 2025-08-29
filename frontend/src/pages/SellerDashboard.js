@@ -60,9 +60,9 @@ export default function SellerDashboard() {
                     ? { ...apt, unitsAvailable: newStock }
                     : apt
             ));
-            alert('Stock availability updated successfully!');
+            showNotification('Stock availability updated successfully!', 'success');
         } catch (error) {
-            alert(error.response?.data?.message || 'Error updating stock availability');
+            showNotification(error.response?.data?.message || 'Error updating stock availability', 'error');
         } finally {
             setStockBusyId(null);
         }
@@ -77,9 +77,9 @@ export default function SellerDashboard() {
                     ? { ...b, status: newStatus }
                     : b
             ));
-            alert(`Booking ${newStatus} successfully!`);
+            showNotification(`Booking ${newStatus} successfully!`, 'success');
         } catch (error) {
-            alert(error.response?.data?.message || `Error ${newStatus} booking`);
+            showNotification(error.response?.data?.message || `Error ${newStatus} booking`, 'error');
         } finally {
             setBusyId(null);
         }
@@ -96,6 +96,26 @@ export default function SellerDashboard() {
                 onClose={() => setNotification({ ...notification, visible: false })}
             />
             <h1>Seller Dashboard</h1>
+
+            {/* Quick Stats */}
+            <div className="seller-stats">
+                <div className="stat-card">
+                    <div className="stat-value">{mine.length}</div>
+                    <div className="stat-label">Total Listings</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-value">{mine.filter(apt => apt.status === 'approved').length}</div>
+                    <div className="stat-label">Approved</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-value">{mine.filter(apt => apt.status === 'pending').length}</div>
+                    <div className="stat-label">Pending</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-value">{incoming.length}</div>
+                    <div className="stat-label">Viewing Requests</div>
+                </div>
+            </div>
 
             <div className="seller-toolbar">
                 <Link to="/add-apartment" className="btn primary">Add New Apartment</Link>

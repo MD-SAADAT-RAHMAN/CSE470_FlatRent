@@ -189,7 +189,7 @@ export default function ApartmentDetails() {
                   <span className="btn-text">Delete Apartment</span>
                 </button>
               )}
-              {isAuthed && user?._id !== apartment?.owner?._id && (
+              {isAuthed && user?._id !== apartment?.owner?._id && user?.role !== 'seller' && (
                 <button className="action-btn message-btn" onClick={async () => {
                   try {
                     const { data: thread } = await startThread(apartment._id);
@@ -211,11 +211,13 @@ export default function ApartmentDetails() {
         <div className="media-card">
           <div className="media-image-container">
             <img src={heroUrl} alt={apartment.title} className="media-img" />
-            <div className="image-overlay">
-              <div className="overlay-content">
-                <span className="overlay-text">Featured Property</span>
+            {apartment.isFeatured && (
+              <div className="image-overlay">
+                <div className="overlay-content">
+                  <span className="overlay-text">Featured Property</span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <div className="stats-bar">
             {stats.map((s, i) => (
@@ -239,7 +241,7 @@ export default function ApartmentDetails() {
 
       {/* ======= REVIEWS ======= */}
       {/* ======= BOOK A VIEWING ======= */}
-      {isAuthed && user?._id !== apartment?.owner?._id && (
+      {isAuthed && user?._id !== apartment?.owner?._id && user?.role !== 'seller' && (
         <section className="container booking-section">
           <div className="booking-container">
             <div className="booking-header">

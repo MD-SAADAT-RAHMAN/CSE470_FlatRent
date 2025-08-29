@@ -40,7 +40,7 @@ export default function ApartmentCard({ apartment, forceReveal = false }) {
                     <span className="rent">৳{apartment.rent}/month</span>
                     <span className="beds">{apartment.beds} bed{apartment.beds !== 1 ? 's' : ''}</span>
                     <span className="baths">{apartment.baths} bath{apartment.baths !== 1 ? 's' : ''}</span>
-                    <span className="size">{apartment.size}</span>
+                    <span className="size">{apartment.size} sq ft</span>
                 </div>
 
                 {apartment.avgRating > 0 && (

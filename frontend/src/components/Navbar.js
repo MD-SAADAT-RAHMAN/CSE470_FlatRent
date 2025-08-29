@@ -50,7 +50,7 @@ function Navbar() {
             <NavLink to="/apartments" onClick={() => setOpen(false)} className="nav-item">
               <span className="nav-text">Apartments</span>
             </NavLink>
-            {isAuthed && (
+            {isAuthed && !isAdmin && (
               <NavLink to="/favorites" onClick={() => setOpen(false)} className="nav-item">
                 <span className="nav-text">Favorites</span>
               </NavLink>
@@ -60,7 +60,7 @@ function Navbar() {
                 <span className="nav-text">Messages</span>
               </NavLink>
             )}
-            {isAuthed && (
+            {isAuthed && !isAdmin && (
               <NavLink to="/dashboard/buyer" onClick={() => setOpen(false)} className="nav-item">
                 <span className="nav-text">My Dashboard</span>
               </NavLink>
@@ -73,9 +73,9 @@ function Navbar() {
                 <span className="nav-text">Add Apartment</span>
               </NavLink>
             )}
-            {isSeller && (
+            {isSeller && !isAdmin && (
               <NavLink to="/dashboard/seller" onClick={() => setOpen(false)} className="nav-item">
-                <span className="nav-text">Seller</span>
+                <span className="nav-text">My Dashboard</span>
               </NavLink>
             )}
             {isAdmin && (

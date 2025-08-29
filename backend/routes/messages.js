@@ -9,14 +9,52 @@ const router = express.Router();
 
 /** GET my threads (buyer or seller) */
 router.get('/threads', authMiddleware, async (req, res) => {
-    const roleField = req.user.role === 'seller' || req.user.role === 'admin' ? 'seller' : 'buyer';
-    const q = {}; q[roleField] = req.user.userId;
-    const rows = await Thread.find(q)
-        .populate('apartment', 'title image')
-        .populate('buyer', 'name email')
-        .populate('seller', 'name email')
-        .sort({ lastMsgAt: -1 });
-    res.json(rows);
+    try {
+        let q = {};
+        if (req.user.role === 'admin') {
+            // Admin can only see threads they're involved in (admin conversations)
+            q = { $or: [{ admin: req.user.userId }, { type: 'admin' }] };
+        } else {
+            const roleField = req.user.role === 'seller' ? 'seller' : 'buyer';
+            q[roleField] = req.user.userId;
+        }
+
+        const rows = await Thread.find(q)
+            .populate('apartment', 'title image location rent')
+            .populate('buyer', 'name email')
+            .populate('seller', 'name email')
+            .populate('admin', 'name email')
+            .sort({ lastMsgAt: -1 });
+
+        // Add admin thread for non-admin users
+        if (req.user.role !== 'admin') {
+            const adminThread = await Thread.findOne({
+                type: 'admin',
+                $or: [{ buyer: req.user.userId }, { seller: req.user.userId }]
+            }).populate('admin', 'name email');
+
+            if (adminThread) {
+                rows.unshift(adminThread);
+            } else {
+                // Create default admin thread
+                const newAdminThread = new Thread({
+                    type: 'admin',
+                    admin: null, // Will be set when admin responds
+                    buyer: req.user.role === 'buyer' ? req.user.userId : null,
+                    seller: req.user.role === 'seller' ? req.user.userId : null,
+                    lastMsg: 'Message admin for support',
+                    lastMsgAt: new Date()
+                });
+                await newAdminThread.save();
+                rows.unshift(newAdminThread);
+            }
+        }
+
+        res.json(rows);
+    } catch (error) {
+        console.error('Error fetching threads:', error);
+        res.status(500).json({ message: 'Error fetching threads', error: error.message });
+    }
 });
 
 /** POST start or get thread for (apartment) */

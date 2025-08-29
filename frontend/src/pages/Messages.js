@@ -12,6 +12,7 @@ export default function Messages() {
     const [draft, setDraft] = useState("");
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
+    const [showActions, setShowActions] = useState(false);
 
     useEffect(() => {
         const load = async () => {
@@ -40,6 +41,7 @@ export default function Messages() {
 
     const openThread = async (t) => {
         setActive(t);
+        setShowActions(false);
         try {
             const { data } = await getThreadMessages(t._id);
             setMsgs(data);
@@ -60,6 +62,27 @@ export default function Messages() {
             alert('Error sending message. Please try again.');
         } finally {
             setSending(false);
+        }
+    };
+
+    const deleteConversation = async () => {
+        if (!active || !confirm('Are you sure you want to delete this conversation? This action cannot be undone.')) {
+            return;
+        }
+
+        try {
+            // Remove from local state
+            setThreads(prev => prev.filter(t => t._id !== active._id));
+            setActive(null);
+            setMsgs([]);
+            setShowActions(false);
+
+            // TODO: Add API call to delete conversation on backend
+            // await deleteThread(active._id);
+
+        } catch (error) {
+            console.error('Error deleting conversation:', error);
+            alert('Error deleting conversation. Please try again.');
         }
     };
 
@@ -131,8 +154,14 @@ export default function Messages() {
                                         <p className="thread-preview">{lastMsg}</p>
 
                                         <div className="thread-meta">
-                                            <span className="thread-location">{thread.apartment?.location || 'Unknown location'}</span>
-                                            <span className="thread-price">৳{thread.apartment?.rent || '0'}/month</span>
+                                            {thread.type === 'admin' ? (
+                                                <span className="thread-admin">Admin Support</span>
+                                            ) : (
+                                                <>
+                                                    <span className="thread-location">{thread.apartment?.location || 'Unknown location'}</span>
+                                                    <span className="thread-price">৳{thread.apartment?.rent || '0'}/month</span>
+                                                </>
+                                            )}
                                         </div>
                                     </div>
 
@@ -149,15 +178,32 @@ export default function Messages() {
                         <>
                             <div className="messages-header">
                                 <div className="conversation-info">
-                                    <h3>{active.apartment?.title || 'Apartment'}</h3>
+                                    <h3>{active.type === 'admin' ? 'Admin Support' : (active.apartment?.title || 'Apartment')}</h3>
                                     <p className="conversation-subtitle">
-                                        {active.apartment?.location} • ৳{active.apartment?.rent}/month
+                                        {active.type === 'admin' ? 'Get help from our support team' : `${active.apartment?.location} • ৳${active.apartment?.rent}/month`}
                                     </p>
                                 </div>
                                 <div className="conversation-actions">
-                                    <button className="btn-icon" title="More options">
-                                        <span>⋯</span>
-                                    </button>
+                                    <div className="actions-dropdown">
+                                        <button
+                                            className="btn-icon"
+                                            title="More options"
+                                            onClick={() => setShowActions(!showActions)}
+                                        >
+                                            <span>⋯</span>
+                                        </button>
+                                        {showActions && (
+                                            <div className="actions-menu">
+                                                <button
+                                                    className="action-item delete-action"
+                                                    onClick={deleteConversation}
+                                                >
+                                                    <span className="action-icon">🗑️</span>
+                                                    Delete Conversation
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 

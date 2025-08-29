@@ -21,21 +21,24 @@ export default function AdminDashboard() {
     const [pending, setPending] = useState([]);
     const [loading, setLoading] = useState(true);
     const [flags, setFlags] = useState([]);
+    const [users, setUsers] = useState([]);
     const [actBusy, setActBusy] = useState(null); // apartment id while toggling
 
     useEffect(() => {
         (async () => {
             try {
-                const [m, r, p, f] = await Promise.all([
+                const [m, r, p, f, u] = await Promise.all([
                     getAdminMetrics(),
                     getAdminRecentApartments(),
                     getPendingApartments(),
                     getFlags().catch(() => ({ data: [] })),
+                    api.get('/admin/users').catch(() => ({ data: [] })),
                 ]);
                 setMetrics(m.data);
                 setRecent(r.data);
                 setPending(p.data);
                 setFlags(f.data || []);
+                setUsers(u.data || []);
             } finally {
                 setLoading(false);
             }
@@ -106,7 +109,7 @@ export default function AdminDashboard() {
                     <div key={a._id} className="admin-row">
                         <ApartmentCard forceReveal apartment={{ ...a, tag: a.isFeatured ? 'FEATURED' : undefined }} />
                         <div className="admin-actions">
-                            <span className="badge" style={{ position: 'static', background: '#374151' }}>Status: {a.status || '—'}</span>
+                            <span className="badge" style={{ position: 'static', background: '#b5c99aff' }}>Status: {a.status || '—'}</span>
                             <button
                                 className="btn"
                                 disabled={actBusy === a._id}
@@ -120,7 +123,40 @@ export default function AdminDashboard() {
                 {recent.filter(a => a.status === 'approved').length === 0 && <p>No approved apartments yet.</p>}
             </div>
 
+            <h2 style={{ marginTop: '2rem' }}>User Conversations</h2>
+            <p style={{ color: '#6b7280', marginBottom: '1rem' }}>
+                Start conversations with users to provide support or address concerns.
+                Click on any user to begin messaging them.
+            </p>
+            <div className="admin-users-list">
+                {users.map((user) => (
+                    <div key={user._id} className="admin-user-card">
+                        <div className="user-info">
+                            <div className="user-avatar">
+                                {user.name?.slice(0, 1).toUpperCase() || user.email?.slice(0, 1).toUpperCase() || '?'}
+                            </div>
+                            <div className="user-details">
+                                <h4>{user.name || user.email}</h4>
+                                <span className="user-role">{user.role}</span>
+                                <span className="user-email">{user.email}</span>
+                            </div>
+                        </div>
+                        <button
+                            className="btn primary"
+                            onClick={() => window.open(`/messages?admin=${user._id}`, '_blank')}
+                        >
+                            Message User
+                        </button>
+                    </div>
+                ))}
+                {users.length === 0 && <p>No users found.</p>}
+            </div>
+
             <h2 style={{ marginTop: '2rem' }}>Flags</h2>
+            <p style={{ color: '#6b7280', marginBottom: '1rem' }}>
+                Flags are reports from users about inappropriate content, spam, or violations.
+                Review and take action on flagged items to maintain platform quality.
+            </p>
             <ul className="flags-list">
                 {flags.map((fl) => (
                     <li key={fl._id} className="flag-row">

@@ -5,6 +5,8 @@ const Apartment = require('../models/Apartment');
 const Review = require('../models/Review');
 const User = require('../models/User');
 const Favorite = require('../models/Favorite');
+const Message = require('../models/Message');
+const MessageThread = require('../models/MessageThread');
 
 // If you created a Flag model, keep this require;
 // otherwise you can comment out Flag-related routes.
@@ -141,6 +143,89 @@ router.get('/users', async (req, res) => {
         res.json(rows);
     } catch (e) {
         res.status(500).json({ message: 'Error fetching users', error: e });
+    }
+});
+
+/* ----------------------------- ADMIN MESSAGING ----------------------- */
+// Get all user conversations for admin
+router.get('/conversations', async (req, res) => {
+    try {
+        const threads = await MessageThread.find({ type: 'apartment' })
+            .populate('buyer', 'name email role')
+            .populate('seller', 'name email role')
+            .populate('apartment', 'title location rent')
+            .sort({ lastMsgAt: -1 });
+        res.json(threads);
+    } catch (error) {
+        res.status(500).json({ message: 'Error fetching conversations', error: error.message });
+    }
+});
+
+// Get admin conversation with a specific user
+router.get('/conversations/:userId', async (req, res) => {
+    try {
+        const { userId } = req.params;
+        let thread = await MessageThread.findOne({
+            type: 'admin',
+            $or: [{ buyer: userId }, { seller: userId }]
+        });
+
+        if (!thread) {
+            // Create new admin conversation thread
+            thread = new MessageThread({
+                type: 'admin',
+                admin: req.user.userId,
+                buyer: userId,
+                lastMsg: 'Admin conversation started',
+                lastMsgAt: new Date()
+            });
+            await thread.save();
+        }
+
+        res.json(thread);
+    } catch (error) {
+        res.status(500).json({ message: 'Error fetching admin conversation', error: error.message });
+    }
+});
+
+// Send admin message
+router.post('/conversations/:userId/message', async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { body } = req.body;
+
+        let thread = await MessageThread.findOne({
+            type: 'admin',
+            $or: [{ buyer: userId }, { seller: userId }]
+        });
+
+        if (!thread) {
+            thread = new MessageThread({
+                type: 'admin',
+                admin: req.user.userId,
+                buyer: userId,
+                lastMsg: body,
+                lastMsgAt: new Date()
+            });
+            await thread.save();
+        } else {
+            thread.lastMsg = body;
+            thread.lastMsgAt = new Date();
+            await thread.save();
+        }
+
+        // Create message record
+        const message = new Message({
+            thread: thread._id,
+            from: req.user.userId,
+            to: userId,
+            body: body
+        });
+        await message.save();
+
+        res.json({ message: 'Message sent successfully', thread });
+    } catch (error) {
+        res.status(500).json({ message: 'Error sending message', error: error.message });
     }
 });
 

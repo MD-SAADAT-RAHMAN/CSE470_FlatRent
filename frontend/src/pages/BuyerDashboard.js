@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { getMyFavorites, getMyReviews, getMyBookings, cancelBooking, getBookingConfirmation } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
+import Notification from '../components/Notification';
 import './BuyerDashboard.css';
 
 export default function BuyerDashboard() {
@@ -11,6 +12,7 @@ export default function BuyerDashboard() {
     const [loading, setLoading] = useState(true);
     const [selectedBooking, setSelectedBooking] = useState(null);
     const [showConfirmation, setShowConfirmation] = useState(false);
+    const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
 
     useEffect(() => {
         (async () => {
@@ -29,15 +31,22 @@ export default function BuyerDashboard() {
         })();
     }, []);
 
+    const showNotification = (message, type = 'info') => {
+        setNotification({ visible: true, message, type });
+        setTimeout(() => {
+            setNotification(prev => ({ ...prev, visible: false }));
+        }, 5000);
+    };
+
     const handleCancelBooking = async (bookingId) => {
         if (!window.confirm('Are you sure you want to cancel this booking?')) return;
 
         try {
             await cancelBooking(bookingId);
             setBookings(bookings.filter(b => b._id !== bookingId));
-            alert('Booking cancelled successfully');
+            showNotification('Booking cancelled successfully', 'success');
         } catch (error) {
-            alert(error.response?.data?.message || 'Error cancelling booking');
+            showNotification(error.response?.data?.message || 'Error cancelling booking', 'error');
         }
     };
 
@@ -47,8 +56,13 @@ export default function BuyerDashboard() {
             setSelectedBooking(response.data);
             setShowConfirmation(true);
         } catch (error) {
-            alert('Error loading booking confirmation');
+            showNotification('Error loading booking confirmation', 'error');
         }
+    };
+
+    const closeConfirmation = () => {
+        setShowConfirmation(false);
+        setSelectedBooking(null);
     };
 
     const handlePrintConfirmation = () => {
@@ -118,6 +132,12 @@ export default function BuyerDashboard() {
 
     return (
         <div className="container">
+            <Notification
+                visible={notification.visible}
+                message={notification.message}
+                type={notification.type}
+                onClose={() => setNotification({ ...notification, visible: false })}
+            />
             <h1>My Dashboard</h1>
 
             <h2 style={{ marginTop: '1rem' }}>My Favorites</h2>
