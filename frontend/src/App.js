@@ -17,6 +17,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import SellerDashboard from "./pages/SellerDashboard";
 import BuyerDashboard from "./pages/BuyerDashboard";
 import Messages from "./pages/Messages";
+import AccountSettings from "./pages/AccountSettings";
 
 import "./App.css";
 
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/settings" element={<PrivateRoute><AccountSettings /></PrivateRoute>} />
         </Routes>
         <Routes>
           {/* existing routes... */}

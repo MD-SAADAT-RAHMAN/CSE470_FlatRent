@@ -22,23 +22,26 @@ export default function AdminDashboard() {
     const [loading, setLoading] = useState(true);
     const [flags, setFlags] = useState([]);
     const [users, setUsers] = useState([]);
+    const [reviews, setReviews] = useState([]);
     const [actBusy, setActBusy] = useState(null); // apartment id while toggling
 
     useEffect(() => {
         (async () => {
             try {
-                const [m, r, p, f, u] = await Promise.all([
+                const [m, r, p, f, u, rev] = await Promise.all([
                     getAdminMetrics(),
                     getAdminRecentApartments(),
                     getPendingApartments(),
                     getFlags().catch(() => ({ data: [] })),
                     api.get('/admin/users').catch(() => ({ data: [] })),
+                    api.get('/admin/reviews/recent').catch(() => ({ data: [] })),
                 ]);
                 setMetrics(m.data);
                 setRecent(r.data);
                 setPending(p.data);
                 setFlags(f.data || []);
                 setUsers(u.data || []);
+                setReviews(rev.data || []);
             } finally {
                 setLoading(false);
             }
@@ -150,6 +153,49 @@ export default function AdminDashboard() {
                     </div>
                 ))}
                 {users.length === 0 && <p>No users found.</p>}
+            </div>
+
+            <h2 style={{ marginTop: '2rem' }}>Recent Reviews</h2>
+            <p style={{ color: '#6b7280', marginBottom: '1rem' }}>
+                Monitor and manage user reviews. You can delete inappropriate or spam reviews.
+            </p>
+            <div className="admin-reviews-list">
+                {reviews.map((review) => (
+                    <div key={review._id} className="admin-review-card">
+                        <div className="review-header">
+                            <div className="reviewer-info">
+                                <span className="reviewer-name">{review.user?.name || review.user?.email || 'Anonymous'}</span>
+                                <span className="review-rating">★ {review.rating}/5</span>
+                            </div>
+                            <span className="review-date">
+                                {new Date(review.createdAt).toLocaleDateString()}
+                            </span>
+                        </div>
+                        <div className="review-content">
+                            <p className="review-text">{review.comment}</p>
+                            <p className="review-apartment">Apartment: {review.apartment?.title || 'Unknown'}</p>
+                        </div>
+                        <div className="review-actions">
+                            <button
+                                className="btn danger"
+                                onClick={async () => {
+                                    if (confirm('Are you sure you want to delete this review?')) {
+                                        try {
+                                            await api.delete(`/admin/reviews/${review._id}`);
+                                            setReviews(prev => prev.filter(r => r._id !== review._id));
+                                            alert('Review deleted successfully');
+                                        } catch (error) {
+                                            alert('Error deleting review');
+                                        }
+                                    }
+                                }}
+                            >
+                                Delete Review
+                            </button>
+                        </div>
+                    </div>
+                ))}
+                {reviews.length === 0 && <p>No reviews found.</p>}
             </div>
 
             <h2 style={{ marginTop: '2rem' }}>Flags</h2>

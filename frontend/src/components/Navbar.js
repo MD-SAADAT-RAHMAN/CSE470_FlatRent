@@ -106,6 +106,10 @@ function Navbar() {
                 <div className="dropdown-header">
                   <span className="dropdown-title">Account</span>
                 </div>
+                <Link to="/settings" className="dropdown-item">
+                  <span className="dropdown-icon">⚙️</span>
+                  <span>Settings</span>
+                </Link>
                 <button className="dropdown-item logout-btn" onClick={handleLogout}>
                   <span className="dropdown-icon">🚪</span>
                   <span>Logout</span>
