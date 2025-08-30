@@ -1,6 +1,7 @@
 // frontend/src/pages/Messages.js
 import React, { useEffect, useState } from "react";
 import { getMyThreads, getThreadMessages, sendThreadMessage } from "../services/api";
+import Notification from "../components/Notification";
 import './Messages.css';
 import { useSearchParams } from "react-router-dom";
 
@@ -13,6 +14,8 @@ export default function Messages() {
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
     const [showActions, setShowActions] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
 
     useEffect(() => {
         const load = async () => {
@@ -59,16 +62,14 @@ export default function Messages() {
             setDraft("");
         } catch (error) {
             console.error('Error sending message:', error);
-            alert('Error sending message. Please try again.');
+            showNotification('Error sending message. Please try again.', 'error');
         } finally {
             setSending(false);
         }
     };
 
     const deleteConversation = async () => {
-        if (!active || !confirm('Are you sure you want to delete this conversation? This action cannot be undone.')) {
-            return;
-        }
+        if (!active) return;
 
         try {
             // Remove from local state
@@ -76,14 +77,26 @@ export default function Messages() {
             setActive(null);
             setMsgs([]);
             setShowActions(false);
+            setShowDeleteConfirm(false);
 
             // TODO: Add API call to delete conversation on backend
             // await deleteThread(active._id);
 
         } catch (error) {
             console.error('Error deleting conversation:', error);
-            alert('Error deleting conversation. Please try again.');
+            showNotification('Error deleting conversation. Please try again.', 'error');
         }
+    };
+
+    const confirmDelete = () => {
+        setShowDeleteConfirm(true);
+    };
+
+    const showNotification = (message, type = 'info') => {
+        setNotification({ visible: true, message, type });
+        setTimeout(() => {
+            setNotification(prev => ({ ...prev, visible: false }));
+        }, 5000);
     };
 
     // removed unused recipient/recipName to satisfy eslint
@@ -101,6 +114,12 @@ export default function Messages() {
 
     return (
         <div className="messages-container">
+            <Notification
+                visible={notification.visible}
+                message={notification.message}
+                type={notification.type}
+                onClose={() => setNotification({ ...notification, visible: false })}
+            />
             <div className="messages-header">
                 <h1>Messages</h1>
                 <div className="messages-stats">
@@ -196,7 +215,7 @@ export default function Messages() {
                                             <div className="actions-menu">
                                                 <button
                                                     className="action-item delete-action"
-                                                    onClick={deleteConversation}
+                                                    onClick={confirmDelete}
                                                 >
                                                     <span className="action-icon">🗑️</span>
                                                     Delete Conversation
@@ -272,6 +291,34 @@ export default function Messages() {
                     )}
                 </div>
             </div>
+
+            {/* Delete Confirmation Modal */}
+            {showDeleteConfirm && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <div className="modal-header">
+                            <h3>Delete Conversation</h3>
+                        </div>
+                        <div className="modal-body">
+                            <p>Are you sure you want to delete this conversation? This action cannot be undone.</p>
+                        </div>
+                        <div className="modal-actions">
+                            <button
+                                className="btn secondary"
+                                onClick={() => setShowDeleteConfirm(false)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className="btn danger"
+                                onClick={deleteConversation}
+                            >
+                                Delete Conversation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

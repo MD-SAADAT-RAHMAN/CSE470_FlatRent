@@ -106,7 +106,7 @@ export default function HomePage() {
         <div className="container">
           <p className="kicker reveal">Our Features</p>
           <h2 className="section-title reveal">
-            <span class="white-text">Apartment tailored to your</span> <span>highest standards</span>
+            <span className="white-text">Apartment tailored to your</span> <span>highest standards</span>
           </h2>
 
           <div className="feat-grid">

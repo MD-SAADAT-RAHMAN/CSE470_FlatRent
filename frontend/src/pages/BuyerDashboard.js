@@ -88,21 +88,21 @@ export default function BuyerDashboard() {
                     </style>
                 </head>
                 <body>
-                    <div class="header">
+                    <div className="header">
                         <h1>Booking Confirmation</h1>
                         <p>Reference: ${selectedBooking.bookingReference}</p>
                     </div>
                     
-                    <div class="booking-details">
+                    <div className="booking-details">
                         <h2>Booking Information</h2>
-                        <p><strong>Status:</strong> <span class="status ${selectedBooking.status}">${selectedBooking.status}</span></p>
+                        <p><strong>Status:</strong> <span className="status ${selectedBooking.status}">${selectedBooking.status}</span></p>
                         <p><strong>Date:</strong> ${new Date(selectedBooking.startsAt).toLocaleDateString()}</p>
                         <p><strong>Time:</strong> ${new Date(selectedBooking.startsAt).toLocaleTimeString()}</p>
                         <p><strong>Type:</strong> ${selectedBooking.bookingType}</p>
                         ${selectedBooking.note ? `<p><strong>Note:</strong> ${selectedBooking.note}</p>` : ''}
                     </div>
                     
-                    <div class="apartment-details">
+                    <div className="apartment-details">
                         <h2>Apartment Details</h2>
                         <p><strong>Title:</strong> ${selectedBooking.apartment?.title}</p>
                         <p><strong>Location:</strong> ${selectedBooking.apartment?.location}</p>
@@ -111,13 +111,13 @@ export default function BuyerDashboard() {
                         <p><strong>Baths:</strong> ${selectedBooking.apartment?.baths}</p>
                     </div>
                     
-                    <div class="contact-details">
+                    <div className="contact-details">
                         <h2>Contact Information</h2>
                         <p><strong>Seller:</strong> ${selectedBooking.seller?.name} (${selectedBooking.seller?.email})</p>
                         <p><strong>Your Contact:</strong> ${selectedBooking.buyer?.name} (${selectedBooking.buyer?.email})</p>
                     </div>
                     
-                    <div class="footer">
+                    <div className="footer">
                         <p>Thank you for using FlatFinder!</p>
                         <p>Generated on ${new Date().toLocaleString()}</p>
                     </div>
