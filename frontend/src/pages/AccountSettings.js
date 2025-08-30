@@ -2,10 +2,11 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Notification from '../components/Notification';
+import { updateProfile, changePassword } from '../services/api';
 import './AccountSettings.css';
 
 export default function AccountSettings() {
-    const { user } = useAuth();
+    const { user, login } = useAuth();
     const [activeTab, setActiveTab] = useState('profile');
     const [loading, setLoading] = useState(false);
     const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
@@ -67,13 +68,15 @@ export default function AccountSettings() {
         setLoading(true);
 
         try {
-            // TODO: Implement API call to change password
-            // await api.put('/users/password', securityForm);
+            await changePassword({
+                currentPassword: securityForm.currentPassword,
+                newPassword: securityForm.newPassword
+            });
 
             setSecurityForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
             showNotification('Password changed successfully!', 'success');
         } catch (error) {
-            showNotification('Error changing password. Please try again.', 'error');
+            showNotification(error.response?.data?.message || 'Error changing password. Please try again.', 'error');
         } finally {
             setLoading(false);
         }
@@ -100,15 +103,15 @@ export default function AccountSettings() {
         setLoading(true);
 
         try {
-            // TODO: Implement API call to update profile
-            // await api.put('/users/profile', editForm);
+            const updatedUser = await updateProfile(editForm);
 
-            // Update local state
+            // Update local state and auth context
             setProfileForm(editForm);
+            login({ user: updatedUser.data, token: localStorage.getItem('token') });
             setShowEditPopup(false);
             showNotification('Profile updated successfully!', 'success');
         } catch (error) {
-            showNotification('Error updating profile. Please try again.', 'error');
+            showNotification(error.response?.data?.message || 'Error updating profile. Please try again.', 'error');
         } finally {
             setLoading(false);
         }

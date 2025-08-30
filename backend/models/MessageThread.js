@@ -11,8 +11,11 @@ const messageThreadSchema = new mongoose.Schema({
   lastMsg: { type: String }, // for fast listing
 }, { timestamps: true });
 
-// Compound indexes for different conversation types
-messageThreadSchema.index({ buyer: 1, seller: 1, apartment: 1 }, { unique: true, sparse: true });
-messageThreadSchema.index({ admin: 1, buyer: 1 }, { unique: true, sparse: true });
-messageThreadSchema.index({ admin: 1, seller: 1 }, { unique: true, sparse: true });
+// Only create the apartment thread unique index - only for apartment threads
+messageThreadSchema.index({ buyer: 1, seller: 1, apartment: 1 }, {
+  unique: true,
+  sparse: true,
+  partialFilterExpression: { type: 'apartment' }
+});
+
 module.exports = mongoose.model('MessageThread', messageThreadSchema);

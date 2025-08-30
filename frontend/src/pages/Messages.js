@@ -4,8 +4,10 @@ import { getMyThreads, getThreadMessages, sendThreadMessage } from "../services/
 import Notification from "../components/Notification";
 import './Messages.css';
 import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export default function Messages() {
+    const { user } = useAuth();
     const [search] = useSearchParams();
     const [threads, setThreads] = useState([]);
     const [active, setActive] = useState(null);
@@ -23,7 +25,13 @@ export default function Messages() {
             try {
                 const r = await getMyThreads();
                 const list = r.data || [];
-                setThreads(list);
+
+                // Remove duplicate threads by _id
+                const uniqueThreads = list.filter((thread, index, self) =>
+                    index === self.findIndex(t => t._id === thread._id)
+                );
+
+                setThreads(uniqueThreads);
                 const open = search.get('open');
                 if (open) {
                     const t = list.find(x => x._id === open);
@@ -158,13 +166,23 @@ export default function Messages() {
                                 >
                                     <div className="thread-avatar">
                                         <span className="avatar-text">
-                                            {(thread.apartment?.title || 'A').slice(0, 1).toUpperCase()}
+                                            {thread.type === 'admin'
+                                                ? (user?.role === 'admin' ? 'U' : 'A')
+                                                : (thread.apartment?.title || 'A').slice(0, 1).toUpperCase()
+                                            }
                                         </span>
                                     </div>
 
                                     <div className="thread-content">
                                         <div className="thread-header">
-                                            <h4 className="thread-title">{thread.apartment?.title || 'Apartment'}</h4>
+                                            <h4 className="thread-title">
+                                                {thread.type === 'admin'
+                                                    ? (user?.role === 'admin'
+                                                        ? `${thread.buyer?.name || thread.seller?.name || 'User'}`
+                                                        : 'Admin Support')
+                                                    : (thread.apartment?.title || 'Apartment')
+                                                }
+                                            </h4>
                                             {lastMsgTime && (
                                                 <span className="thread-time">{lastMsgTime}</span>
                                             )}
@@ -174,11 +192,22 @@ export default function Messages() {
 
                                         <div className="thread-meta">
                                             {thread.type === 'admin' ? (
-                                                <span className="thread-admin">Admin Support</span>
+                                                <span className="thread-admin">
+                                                    {user?.role === 'admin'
+                                                        ? `${thread.buyer?.email || thread.seller?.email || 'User'}`
+                                                        : 'Get help from our support team'
+                                                    }
+                                                </span>
                                             ) : (
                                                 <>
                                                     <span className="thread-location">{thread.apartment?.location || 'Unknown location'}</span>
                                                     <span className="thread-price">৳{thread.apartment?.rent || '0'}/month</span>
+                                                    <span className="thread-recipient">
+                                                        {user?.role === 'buyer'
+                                                            ? `Seller: ${thread.seller?.name || thread.seller?.email || 'Unknown'}`
+                                                            : `Buyer: ${thread.buyer?.name || thread.buyer?.email || 'Unknown'}`
+                                                        }
+                                                    </span>
                                                 </>
                                             )}
                                         </div>
@@ -197,9 +226,21 @@ export default function Messages() {
                         <>
                             <div className="messages-header">
                                 <div className="conversation-info">
-                                    <h3>{active.type === 'admin' ? 'Admin Support' : (active.apartment?.title || 'Apartment')}</h3>
+                                    <h3>
+                                        {active.type === 'admin'
+                                            ? (user?.role === 'admin'
+                                                ? `${active.buyer?.name || active.seller?.name || 'User'}`
+                                                : 'Admin Support')
+                                            : (active.apartment?.title || 'Apartment')
+                                        }
+                                    </h3>
                                     <p className="conversation-subtitle">
-                                        {active.type === 'admin' ? 'Get help from our support team' : `${active.apartment?.location} • ৳${active.apartment?.rent}/month`}
+                                        {active.type === 'admin'
+                                            ? (user?.role === 'admin'
+                                                ? `${active.buyer?.email || active.seller?.email || 'User'}`
+                                                : 'Get help from our support team')
+                                            : `${active.apartment?.location} • ৳${active.apartment?.rent}/month`
+                                        }
                                     </p>
                                 </div>
                                 <div className="conversation-actions">
@@ -235,7 +276,7 @@ export default function Messages() {
                                     </div>
                                 ) : (
                                     msgs.map((msg, index) => {
-                                        const isOwn = msg.from === active.buyer?._id;
+                                        const isOwn = msg.from?._id === user?._id || msg.from === user?._id;
                                         const msgTime = msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString() : '';
 
                                         return (

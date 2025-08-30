@@ -60,10 +60,7 @@ export default function BuyerDashboard() {
         }
     };
 
-    const closeConfirmation = () => {
-        setShowConfirmation(false);
-        setSelectedBooking(null);
-    };
+
 
     const handlePrintConfirmation = () => {
         if (!selectedBooking) return;

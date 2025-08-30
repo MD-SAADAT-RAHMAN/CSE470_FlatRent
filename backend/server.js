@@ -123,6 +123,7 @@ app.use('/api/seller', require('./routes/seller'));
 app.use('/api/buyer', require('./routes/buyer'));
 
 app.use('/api/messages', require('./routes/messages')); // -> /api/messages/threads, /api/messages/threads/:threadId/messages
+app.use('/api/users', require('./routes/users')); // -> /api/users/profile, /api/users/password
 
 
 // 404 fallback (optional but useful)

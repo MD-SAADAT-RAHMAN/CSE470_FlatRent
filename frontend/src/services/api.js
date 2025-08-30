@@ -69,6 +69,7 @@ export const unfeatureApartment = (id) => api.patch(`/admin/apartments/${id}/unf
 // messages
 export const getMyThreads = () => api.get('/messages/threads');
 export const startThread = (apartmentId) => api.post('/messages/threads', { apartmentId });
+export const startAdminThread = (userId) => api.post('/messages/threads', { userId });
 export const getThreadMessages = (threadId) => api.get(`/messages/threads/${threadId}/messages`);
 export const sendThreadMessage = (threadId, payload) => api.post(`/messages/threads/${threadId}/messages`, payload);
 
@@ -89,5 +90,10 @@ export const getFlags = () => api.get('/admin/flags');
 export const setApartmentVisibility = (id, visible) => api.patch(`/admin/apartments/${id}/visibility`, { visible });
 export const setUserActive = (id, active) => api.patch(`/admin/users/${id}/active`, { active });
 export const setApartmentStatus = (id, status) => api.patch(`/admin/apartments/${id}/status`, { status });
+
+// user management
+export const updateProfile = (userData) => api.put('/users/profile', userData);
+export const changePassword = (passwordData) => api.put('/users/password', passwordData);
+export const getCurrentUser = () => api.get('/users/me');
 
 

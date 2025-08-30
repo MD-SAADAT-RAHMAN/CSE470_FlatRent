@@ -1,5 +1,6 @@
 // frontend/src/pages/AdminDashboard.js
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     getAdminMetrics,
     getAdminRecentApartments,
@@ -10,12 +11,14 @@ import {
     setApartmentVisibility,
     setUserActive,
     setApartmentStatus,
+    startAdminThread,
 } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
 import './AdminDashboard.css';
 import api from '../services/api';
 
 export default function AdminDashboard() {
+    const navigate = useNavigate();
     const [metrics, setMetrics] = useState(null);
     const [recent, setRecent] = useState([]);
     const [pending, setPending] = useState([]);
@@ -148,7 +151,15 @@ export default function AdminDashboard() {
                         </div>
                         <button
                             className="btn primary"
-                            onClick={() => window.open(`/messages?admin=${user._id}`, '_blank')}
+                            onClick={async () => {
+                                try {
+                                    const { data: thread } = await startAdminThread(user._id);
+                                    navigate(`/messages?open=${thread._id}`);
+                                } catch (error) {
+                                    console.error('Error creating admin thread:', error);
+                                    alert('Error starting conversation. Please try again.');
+                                }
+                            }}
                         >
                             Message User
                         </button>
