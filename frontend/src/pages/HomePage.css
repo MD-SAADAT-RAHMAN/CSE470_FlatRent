@@ -136,6 +136,54 @@
   .card-grid { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 480px) {
+  .hero {
+    min-height: clamp(400px, 60vh, 600px);
+  }
+  
+  .hero__title {
+    font-size: clamp(28px, 4vw, 48px);
+  }
+  
+  .hero__cta {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .btn {
+    height: 44px;
+    font-size: 16px;
+  }
+  
+  .lifestyles {
+    padding: 50px 0;
+  }
+  
+  .features {
+    padding: 60px 0;
+  }
+  
+  .amenities {
+    padding: 50px 0;
+  }
+  
+  .section-title {
+    font-size: clamp(22px, 2.5vw, 32px);
+  }
+  
+  .life-card img {
+    height: 200px;
+  }
+  
+  .feat {
+    padding: 16px;
+  }
+  
+  .amen-card {
+    padding: 16px;
+  }
+}
+
 .life-card {
   position: relative;
   display: block;

@@ -99,3 +99,102 @@
 @media (max-width:520px){
   .login-submit{ height:52px; }
 }
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: 20px 12px;
+    gap: 1.5rem;
+  }
+  
+  .login-panel {
+    width: 95vw;
+    padding: 20px 20px 0;
+    border-radius: 16px;
+  }
+  
+  .login-form {
+    gap: 16px;
+  }
+  
+  .login-input {
+    height: 48px;
+    font-size: 16px; /* Prevents zoom on iOS */
+    padding: 0 16px;
+  }
+  
+  .login-submit {
+    height: 52px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  
+  .login-logo-svg {
+    height: 48px;
+  }
+  
+  .brand-fallback {
+    font-size: 1.2rem;
+  }
+  
+  .login-links {
+    font-size: 0.9rem;
+    gap: 8px;
+  }
+  
+  .login-label {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .login-page {
+    padding: 16px 8px;
+  }
+  
+  .login-panel {
+    padding: 16px 16px 0;
+    width: 98vw;
+  }
+  
+  .login-form {
+    gap: 14px;
+  }
+  
+  .login-input {
+    height: 46px;
+    padding: 0 14px;
+  }
+  
+  .login-submit {
+    height: 48px;
+    font-size: 15px;
+  }
+  
+  .login-logo-svg {
+    height: 44px;
+  }
+  
+  .brand-fallback {
+    font-size: 1.1rem;
+  }
+}
+
+/* Landscape orientation fixes */
+@media (max-width: 768px) and (orientation: landscape) {
+  .login-page {
+    padding: 16px;
+    gap: 1rem;
+  }
+  
+  .login-panel {
+    padding: 16px 16px 0;
+  }
+  
+  .login-logo-svg {
+    height: 40px;
+  }
+  
+  .brand-fallback {
+    font-size: 1.1rem;
+  }
+}

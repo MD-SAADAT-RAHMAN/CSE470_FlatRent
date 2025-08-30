@@ -118,3 +118,118 @@
 @media (max-width:520px){
   .register-submit{ height:50px; }
 }
+
+@media (max-width: 480px) {
+  .register-page {
+    padding: 20px 12px;
+    gap: 1.5rem;
+  }
+  
+  .register-panel {
+    width: 95vw;
+    padding: 20px 20px 0;
+    border-radius: 16px;
+  }
+  
+  .register-form {
+    gap: 16px;
+  }
+  
+  .reg-input, .reg-select {
+    height: 48px;
+    font-size: 16px; /* Prevents zoom on iOS */
+    padding: 0 16px;
+  }
+  
+  .role-btn {
+    height: 48px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  
+  .register-submit {
+    height: 52px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  
+  .register-logo-svg {
+    height: 48px;
+  }
+  
+  .brand-fallback {
+    font-size: 1.2rem;
+  }
+  
+  .register-links {
+    font-size: 0.9rem;
+    gap: 8px;
+  }
+  
+  .reg-label {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .register-page {
+    padding: 16px 8px;
+  }
+  
+  .register-panel {
+    padding: 16px 16px 0;
+    width: 98vw;
+  }
+  
+  .register-form {
+    gap: 14px;
+  }
+  
+  .reg-input, .reg-select {
+    height: 46px;
+    padding: 0 14px;
+  }
+  
+  .role-btn {
+    height: 46px;
+    font-size: 15px;
+  }
+  
+  .register-submit {
+    height: 48px;
+    font-size: 15px;
+  }
+  
+  .register-logo-svg {
+    height: 44px;
+  }
+  
+  .brand-fallback {
+    font-size: 1.1rem;
+  }
+  
+  .role-toggle {
+    gap: 4px;
+    padding: 4px;
+  }
+}
+
+/* Landscape orientation fixes */
+@media (max-width: 768px) and (orientation: landscape) {
+  .register-page {
+    padding: 16px;
+    gap: 1rem;
+  }
+  
+  .register-panel {
+    padding: 16px 16px 0;
+  }
+  
+  .register-logo-svg {
+    height: 40px;
+  }
+  
+  .brand-fallback {
+    font-size: 1.1rem;
+  }
+}

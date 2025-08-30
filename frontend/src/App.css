@@ -70,3 +70,86 @@ html, body, #root { height: 100%; }
   }
 }
 
+/* Enhanced responsive utilities */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+  
+  .stats-bar {
+    gap: 0.75rem;
+  }
+  
+  .stat {
+    min-width: 100px;
+    padding: 0.75rem;
+  }
+  
+  .stat-value {
+    font-size: 1.2rem;
+  }
+  
+  .stat-label {
+    font-size: 0.75rem;
+  }
+  
+  .admin-row, .seller-row {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  
+  .admin-actions, .seller-side {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  /* Improved button handling for mobile */
+  .btn {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 12px 20px;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 12px;
+  }
+  
+  .stats-bar {
+    gap: 0.5rem;
+  }
+  
+  .stat {
+    min-width: 80px;
+    padding: 0.5rem;
+  }
+  
+  .stat-value {
+    font-size: 1.1rem;
+  }
+  
+  .stat-label {
+    font-size: 0.7rem;
+  }
+  
+  .admin-actions, .seller-side {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .admin-actions .btn, .seller-side .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  /* Enhanced button handling for very small screens */
+  .btn {
+    min-height: 44px;
+    font-size: 15px;
+    padding: 10px 16px;
+  }
+}
+
