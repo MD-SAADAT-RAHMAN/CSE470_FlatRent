@@ -35,7 +35,7 @@ html, body, #root { height: 100%; }
   color: #61dafb;
 }
 
-.stats-bar { display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem; }
+.stats-bar { display:flex; gap:1rem; flex-wrap:nowrap; justify-content: space-evenly;}
 .stat { background:#1113; border:1px solid #ffffff22; padding:1rem; border-radius:12px; min-width:120px; text-align:center; }
 .stat-value { font-size:1.35rem; font-weight:700; }
 .stat-label { font-size:.8rem; opacity:.8; }

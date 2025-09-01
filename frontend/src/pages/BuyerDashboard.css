@@ -473,6 +473,12 @@
     font-size: 20px;
     font-weight: 600;
     color: #1f2937;
+    margin: 20px 0;
+    text-transform: capitalize;
+    text-align: center;
+    width: 100%;
+    text-wrap: balance;
+    margin-bottom: 0;
 }
 
 .status-badge {

@@ -34,7 +34,7 @@ router.get('/mine', authMiddleware, async (req, res) => {
 /** Seller: requests for my apartments */
 router.get('/incoming', authMiddleware, async (req, res) => {
   const rows = await Booking.find({ seller: req.user.userId })
-    .populate('apartment', 'title image')
+    .populate('apartment', 'title image location rent')
     .populate('buyer', 'name email')
     .sort({ createdAt: -1 });
   res.json(rows);

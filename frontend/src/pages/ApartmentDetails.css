@@ -85,7 +85,10 @@
 
 .owner-name {
   font-weight: 600;
-  color: var(--buy);
+  color: var(--ink-700-2);
+  text-wrap: balance;
+  margin-left: .5rem;
+  font-size: 1.5rem;  
 }
 
 .hero-actions {
@@ -94,6 +97,8 @@
   align-items: center;
   flex-wrap: wrap;
   animation: slideInUp 0.8s ease 0.2s both;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
 }
 
 .action-group {
@@ -521,7 +526,7 @@
 .delete-review-btn:hover{ transform: translateY(-1px); box-shadow:0 10px 22px rgba(231,76,60,.33); }
 
 /* Review form modern styles */
-.review-form{ margin-top:16px; background: var(--paper); border:1px solid var(--ring); border-radius:16px; padding:16px; box-shadow: var(--shadow-card); }
+.review-form{ margin-top:16px; background: var(--paper); border:1px solid var(--brand-500); border-radius:16px; padding:16px; box-shadow: var(--shadow-card); margin-bottom:2rem;  }
 .review-form .form-row{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
 .review-form label{ font-weight:700; font-size:.9rem; color: var(--ink-800); }
 .rating-dropdown{ padding:8px 10px; border:1px solid var(--ring); border-radius:10px; background: var(--paper); }

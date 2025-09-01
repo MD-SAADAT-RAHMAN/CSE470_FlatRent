@@ -34,6 +34,13 @@ export default function SellerDashboard() {
                 setStats(s.data); // [{_id,title,views,favorites,reviews}]
                 setIncoming(inc.data || []);
 
+                // Debug logging for incoming bookings
+                console.log('Incoming bookings data:', inc.data);
+                if (inc.data && inc.data.length > 0) {
+                    console.log('First booking apartment data:', inc.data[0].apartment);
+                    console.log('Apartment fields available:', Object.keys(inc.data[0].apartment || {}));
+                }
+
                 // Show notification for pending apartments
                 const pendingCount = a.data.filter(apt => apt.status === 'pending').length;
                 if (pendingCount > 0) {
@@ -42,6 +49,9 @@ export default function SellerDashboard() {
                         'warning'
                     );
                 }
+            } catch (error) {
+                console.error('Error fetching dashboard data:', error);
+                showNotification('Error loading dashboard data', 'error');
             } finally {
                 setLoading(false);
             }
