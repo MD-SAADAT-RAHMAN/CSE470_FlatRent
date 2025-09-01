@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const User = require('../models/User');
 
 class AuthService {
@@ -77,6 +78,75 @@ class AuthService {
                 token,
                 user: { _id: user._id, name: user.name, email: user.email, role: user.role }
             };
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    static async forgotPassword(email) {
+        try {
+            // Check if user exists
+            const user = await User.findOne({ email });
+            if (!user) {
+                throw new Error('User not found');
+            }
+
+            // Generate reset token
+            const resetToken = crypto.randomBytes(32).toString('hex');
+            const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour from now
+
+            // Save reset token to user
+            user.resetPasswordToken = resetToken;
+            user.resetPasswordExpires = resetTokenExpiry;
+            await user.save();
+
+            // For now, just return success message
+            // In production, you would send an email here with the reset link
+            return {
+                message: 'Password reset instructions have been sent to your email',
+                resetToken: resetToken, // Remove this in production
+                resetLink: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/reset-password/${resetToken}`
+            };
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    static async validateResetToken(token) {
+        try {
+            const user = await User.findOne({
+                resetPasswordToken: token,
+                resetPasswordExpires: { $gt: Date.now() }
+            });
+
+            if (!user) {
+                throw new Error('Invalid or expired token');
+            }
+
+            return { message: 'Token is valid' };
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    static async resetPassword(token, newPassword) {
+        try {
+            const user = await User.findOne({
+                resetPasswordToken: token,
+                resetPasswordExpires: { $gt: Date.now() }
+            });
+
+            if (!user) {
+                throw new Error('Invalid or expired token');
+            }
+
+            // Update password and clear reset token
+            user.password = newPassword;
+            user.resetPasswordToken = undefined;
+            user.resetPasswordExpires = undefined;
+            await user.save();
+
+            return { message: 'Password has been reset successfully' };
         } catch (error) {
             throw error;
         }

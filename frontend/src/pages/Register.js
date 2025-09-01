@@ -4,12 +4,10 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
 import './Register.css';
-// Optional: show your logo above the form
 import { ReactComponent as Logo } from '../assets/logo.svg';
 
 export default function Register() {
     const nav = useNavigate();
-
     const [form, setForm] = useState({
         name: '',
         email: '',
@@ -17,9 +15,9 @@ export default function Register() {
         confirmPassword: '',
         role: 'buyer',
     });
-
     const [err, setErr] = useState('');
     const [adminAvailable, setAdminAvailable] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         (async () => {
@@ -35,21 +33,22 @@ export default function Register() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErr('');
-
         if (form.password !== form.confirmPassword) {
             setErr('Passwords do not match!');
             return;
         }
-
         try {
+            setLoading(true);
             await api.post('/auth/register', form);
             nav('/login');
         } catch (error) {
             setErr(error.response?.data?.message || 'Error registering user!');
+        } finally {
+            setLoading(false);
         }
     };
 
-    // --- Role segmented control wiring (drives the animated pill via CSS vars) ---
+    // role segmented control (drives animated pill via CSS vars)
     const roles = adminAvailable ? ['buyer', 'seller', 'admin'] : ['buyer', 'seller'];
     const idx = roles.indexOf(form.role);
     const count = roles.length;
@@ -69,17 +68,11 @@ export default function Register() {
                 <span className="brand-fallback">FLATFINDER</span>
             </div>
 
-            <section className="register-panel card">
-                {err && (
-                    <div className="register-error" role="alert">
-                        {err}
-                    </div>
-                )}
+            <section className="register-panel">
+                {err && <div className="register-error" role="alert">{err}</div>}
 
                 <form className="register-form" onSubmit={handleSubmit} noValidate>
-                    <label className="reg-label" htmlFor="name">
-                        NAME
-                    </label>
+                    <label className="reg-label" htmlFor="name">NAME</label>
                     <input
                         id="name"
                         className="reg-input"
@@ -89,9 +82,7 @@ export default function Register() {
                         required
                     />
 
-                    <label className="reg-label" htmlFor="email">
-                        EMAIL
-                    </label>
+                    <label className="reg-label" htmlFor="email">EMAIL</label>
                     <input
                         id="email"
                         type="email"
@@ -102,9 +93,7 @@ export default function Register() {
                         required
                     />
 
-                    <label className="reg-label" htmlFor="password">
-                        PASSWORD
-                    </label>
+                    <label className="reg-label" htmlFor="password">PASSWORD</label>
                     <input
                         id="password"
                         type="password"
@@ -115,9 +104,7 @@ export default function Register() {
                         required
                     />
 
-                    <label className="reg-label" htmlFor="confirm">
-                        CONFIRM PASSWORD
-                    </label>
+                    <label className="reg-label" htmlFor="confirm">CONFIRM PASSWORD</label>
                     <input
                         id="confirm"
                         type="password"
@@ -134,7 +121,6 @@ export default function Register() {
                         role="radiogroup"
                         aria-label="Select role"
                         onKeyDown={handleKeyDown}
-                        // these drive the pill width & position (pure CSS animation)
                         style={{ ['--count']: count, ['--idx']: idx }}
                     >
                         {roles.includes('buyer') && (
@@ -175,11 +161,10 @@ export default function Register() {
                         )}
                     </div>
 
-                    {/* Keep a hidden input so the value still posts if you ever serialize the form */}
                     <input type="hidden" name="role" value={form.role} />
 
-                    <button type="submit" className="register-submit">
-                        CREATE ACCOUNT
+                    <button type="submit" className="register-submit" disabled={loading}>
+                        {loading ? 'CREATING…' : 'CREATE ACCOUNT'}
                     </button>
                 </form>
             </section>

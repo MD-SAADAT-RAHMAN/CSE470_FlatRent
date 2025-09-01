@@ -40,6 +40,57 @@ class AuthController {
             }
         }
     }
+
+    // Forgot Password
+    static async forgotPassword(req, res) {
+        try {
+            const { email } = req.body;
+            if (!email) {
+                return res.status(400).json({ message: 'Email is required' });
+            }
+
+            const result = await AuthService.forgotPassword(email);
+            res.json(result);
+        } catch (error) {
+            if (error.message === 'User not found') {
+                res.status(404).json({ message: error.message });
+            } else {
+                res.status(500).json({ message: 'Error processing forgot password request', error: error.message });
+            }
+        }
+    }
+
+    // Validate Reset Token
+    static async validateResetToken(req, res) {
+        try {
+            const { token } = req.params;
+            const result = await AuthService.validateResetToken(token);
+            res.json(result);
+        } catch (error) {
+            res.status(400).json({ message: error.message });
+        }
+    }
+
+    // Reset Password
+    static async resetPassword(req, res) {
+        try {
+            const { token } = req.params;
+            const { password } = req.body;
+
+            if (!password) {
+                return res.status(400).json({ message: 'Password is required' });
+            }
+
+            const result = await AuthService.resetPassword(token, password);
+            res.json(result);
+        } catch (error) {
+            if (error.message === 'Invalid or expired token') {
+                res.status(400).json({ message: error.message });
+            } else {
+                res.status(500).json({ message: 'Error resetting password', error: error.message });
+            }
+        }
+    }
 }
 
 module.exports = AuthController;

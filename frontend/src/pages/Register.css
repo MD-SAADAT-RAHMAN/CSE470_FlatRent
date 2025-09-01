@@ -1,10 +1,27 @@
 /* frontend/src/pages/Register.css */
-
-/* ===== pull brand tokens ===== */
 @import '../styles/color.css';
 @import '../styles/tokens.css';
 
-/* ===== Full-page background (same look as login) ===== */
+/* ================= Glass tokens ================= */
+:root {
+  --glass-blur: 18px;
+  --glass-sat: 130%;
+  --glass-alpha: .48;
+  --glass-tint: 255 255 255;
+  --glass-ring: rgba(255,255,255,.45);
+  --glass-shadow: 0 22px 60px rgba(0,0,0,.30);
+  --glass-inset: inset 0 1px 0 rgba(255,255,255,.35);
+
+}
+:root.dark {
+  --glass-alpha: .38;
+  --glass-tint: 16 22 16;
+  --glass-ring: rgba(255,255,255,.12);
+  --glass-shadow: 0 24px 70px rgba(0,0,0,.45);
+  --glass-inset: inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+/* ===== Full-page background ===== */
 .register-page{
   min-height:100vh;
   display:flex; flex-direction:column;
@@ -35,44 +52,76 @@
 .register-logo-svg{ height:56px; width:auto; filter:drop-shadow(0 4px 14px rgba(255, 255, 255, 0.18)); margin-bottom:.5rem; }
 .brand-fallback{
   font-weight:700; font-size:1.5rem; letter-spacing:.05em; color:#ffffff;
-  text-shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 16px rgba(0,0,0,.18); text-transform:uppercase; letter-spacing:.05em;
+  text-shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 16px rgba(0,0,0,.18);
+  text-transform:uppercase; letter-spacing:.05em;
 }
 
-/* ===== Glass card ===== */
+/* ===== Glass card (shared style) ===== */
 .register-panel{
   width:min(var(--auth-card-max), 92vw);
   padding:22px 22px 0;
-  border-radius:18px;
-  background: linear-gradient(180deg, rgba(233,245,219,.55), rgba(207,225,185,.42));
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  border: 1px solid color-mix(in oklab, var(--ring) 70%, transparent);
-  box-shadow: 0 18px 44px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25);
-  overflow:hidden;
+  border-radius:22px;
+  background:
+    radial-gradient(120% 160% at 50% -20%, rgba(255,255,255,.18), transparent 60%),
+    rgba(var(--glass-tint) / var(--glass-alpha));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid color-mix(in oklab, var(--ring) 30%, var(--glass-ring) 70%);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+.register-panel::before{
+  content:""; position:absolute; inset:0; z-index:0;
+  background-size: 220px 220px;
+  opacity:.35; pointer-events:none;
+  mix-blend-mode: overlay;
+}
+.register-panel::after{
+  content:""; position:absolute; inset:-30% -20% auto -20%; height:60%;
+  background: conic-gradient(from 210deg at 50% 50%,
+    rgba(255,255,255,.26) 0deg,
+    rgba(255,255,255,.08) 40deg,
+    rgba(255,255,255,0) 110deg);
+  filter: blur(18px);
+  transform: translateY(-10%) rotate(-3deg);
+  z-index: 1; pointer-events:none; opacity:.65;
+}
+@media (hover:hover) {
+  .register-panel:hover { transform: translateY(-2px);
+    box-shadow: 0 26px 80px rgba(0,0,0,.34), var(--glass-inset);
+    transition: transform .18s ease, box-shadow .24s ease;
+  }
+}
+@supports not ((backdrop-filter: blur(1px))) {
+  .register-panel { background: linear-gradient(180deg, rgba(255,255,255,.65), rgba(230,240,225,.65)); }
 }
 
 /* ===== Form + inputs ===== */
-.register-form{ display:grid; gap:12px; }
+.register-form{ display:grid; gap:12px; position:relative; z-index:2; }
 .reg-label{ font-size:.82rem; font-weight:800; letter-spacing:.06em; color:var(--ink-700); }
 
 .reg-input, .reg-select{
   height:46px; padding:0 12px; font-size:.95rem;
-  background:#fff; color:#000;
+  background: rgba(255,255,255,.82); color:#000;
   border:1px solid var(--ring); border-radius:12px; outline:none;
+  box-shadow: 0 1px 0 rgba(255,255,255,.35);
   transition:border-color .16s, box-shadow .16s, background .16s;
 }
 .reg-input::placeholder{ color:#666; }
 .reg-input:focus, .reg-select:focus{
   background:#fff;
   border-color:var(--brand-500);
-  box-shadow:0 0 0 3px color-mix(in oklab, var(--brand-500) 28%, transparent);
+  box-shadow:0 0 0 3px color-mix(in oklab, var(--brand-500) 28%, transparent), 0 1px 0 rgba(255,255,255,.3);
+}
+:root.dark .reg-input, :root.dark .reg-select{
+  background: rgba(16,16,16,.55);
+  color: var(--ink-900);
+  border-color: color-mix(in oklab, var(--ring) 55%, transparent);
 }
 
-/* ==========================================================================
-   Role segmented control (Enhanced: animated pill, brand colors, dark mode)
-   ========================================================================== */
-
-/* container */
+/* ===== Role segmented control (animated) ===== */
 .role-toggle {
   --count: 3;                  /* overridden inline from React (2 or 3) */
   --idx: 0;                    /* overridden inline from React (0-based) */
@@ -94,8 +143,6 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(15,23,42,.06);
   isolation: isolate;
 }
-
-/* animated pill */
 .role-toggle::before {
   content: "";
   position: absolute;
@@ -104,20 +151,13 @@
   width: calc((100% - 12px) / var(--count));
   transform: translateX(calc(var(--idx) * 100%));
   border-radius: 22px;
-  background: linear-gradient(
-    80deg,
-    var(--pill),
-    color-mix(in oklab, var(--pill) 62%, rgb(0, 0, 0))
-  );
+  background: linear-gradient(80deg, var(--pill), color-mix(in oklab, var(--pill) 62%, rgb(0, 0, 0)));
   box-shadow:
     inset 0 0 0 1px color-mix(in oklab, black 10%, transparent),
+    inset 0 6px 18px rgba(255,255,255,.18),
     0 10px 24px rgba(0,0,0,.18);
-  transition:
-    transform .35s cubic-bezier(.22, 1, .36, 1),
-    width .2s ease;
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1), width .2s ease;
 }
-
-/* buttons */
 .role-btn {
   appearance: none;
   position: relative;
@@ -127,13 +167,10 @@
   color: var(--text);
   font-weight: 700;
   font-size: .95rem;
-  /* letter-spacing: .02em; */
   border-radius: 10px;
   cursor: pointer;
   user-select: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center;
   gap: .5rem;
   outline: none;
   transition: transform .06s ease, color .2s ease, opacity .2s ease;
@@ -144,8 +181,6 @@
 .role-btn:hover { transform: translateY(-1px); }
 .role-btn:active { transform: translateY(0); }
 .role-btn.is-active { color: var(--text-active); text-shadow: 0 1px 0 rgba(0,0,0,.15); }
-
-/* subtle separators (when not active) */
 .role-btn:not(.is-active)::after {
   content: "";
   position: absolute; right: -1px; top: 25%; bottom: 25%;
@@ -153,36 +188,9 @@
   background: color-mix(in oklab, var(--ring) 45%, transparent);
 }
 .role-btn:last-child::after { display: none; }
-
-/* keyboard focus */
 .role-btn:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-500) 35%, transparent);
   border-radius: 12px;
-}
-
-/* reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .role-toggle::before { transition: none; }
-  .role-btn { transition: none; }
-}
-
-/* dark mode tuning */
-:root.dark .role-toggle {
-  --track: color-mix(in oklab, var(--paper-subtle) 78%, black);
-  border-color: color-mix(in oklab, var(--ring) 40%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 22px rgba(0,0,0,.35);
-}
-:root.dark .role-toggle::before {
-  background: linear-gradient(180deg, var(--pill-dark), color-mix(in oklab, var(--pill-dark) 70%, black));
-}
-:root.dark .role-btn { color: var(--ink-700); }
-:root.dark .role-btn.is-active { color: var(--ink-900); }
-
-/* tiny size tweaks on mobile */
-@media (max-width: 480px) {
-  .role-toggle { height: 48px; padding: 5px; border-radius: 14px; }
-  .role-toggle::before { border-radius: 10px; }
-  .role-btn { font-size: 16px; border-radius: 10px; }
 }
 
 /* ===== Error banner ===== */
@@ -193,18 +201,31 @@
   padding:.6rem .8rem; border-radius:10px; font-size:.9rem;
 }
 
-/* ===== Submit: olive strip ===== */
+/* ===== Submit: glassy olive ===== */
 .register-submit{
   width: calc(100% + 44px);
   margin:16px -22px 0 -22px;
-  height:56px; border:0; border-radius:0 0 18px 18px;
+  height:56px; border:0; border-radius:0 0 22px 22px;
   font-weight:900; letter-spacing:.12em; color:#fff; cursor:pointer;
-  background: linear-gradient(80deg, var(--fern-green), color-mix(in oklab, var(--reseda-green) 85%, black));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, black 10%, transparent);
+  background:
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--reseda-green) 88%, white),
+      color-mix(in oklab, var(--moss-green) 88%, black));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    0 14px 30px rgba(0,0,0,.25);
+  backdrop-filter: blur(2px) saturate(120%);
+  -webkit-backdrop-filter: blur(2px) saturate(120%);
 }
 .register-submit:hover{
-  background: linear-gradient(280deg, color-mix(in oklab, var(--sage) 92%, black), var(--hunter-green));
+  background: linear-gradient(180deg, color-mix(in oklab, var(--reseda-green) 92%, black), var(--moss-green));
   transform: translateY(-1px);
+}
+:root.dark .register-submit{
+  background:
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--reseda-green) 70%, black),
+      color-mix(in oklab, var(--moss-green) 82%, black));
 }
 
 /* ===== Links below the card ===== */
@@ -220,19 +241,17 @@
 @media (max-width:520px){
   .register-submit{ height:50px; }
 }
-
 @media (max-width: 480px) {
   .register-page { padding: 20px 12px; gap: 1.5rem; }
-  .register-panel { width: 95vw; padding: 20px 20px 0; border-radius: 16px; }
+  .register-panel { width: 95vw; padding: 20px 20px 0; border-radius: 18px; }
   .register-form { gap: 16px; }
-  .reg-input, .reg-select { height: 48px; font-size: 16px; padding: 0 16px; } /* Prevents iOS zoom */
+  .reg-input, .reg-select { height: 48px; font-size: 16px; padding: 0 16px; }
   .register-submit { height: 52px; font-size: 16px; font-weight: 500; letter-spacing:.12em; }
   .register-logo-svg { height: 48px; }
   .brand-fallback { font-size: 1.2rem; }
   .register-links { font-size: 0.9rem; gap: 8px; }
   .reg-label { font-size: 0.9rem; }
 }
-
 @media (max-width: 360px) {
   .register-page { padding: 16px 8px; }
   .register-panel { padding: 16px 16px 0; width: 98vw; }
@@ -243,8 +262,6 @@
   .brand-fallback { font-size: 1.1rem; }
   .role-toggle { gap: 4px; padding: 4px; }
 }
-
-/* Landscape orientation fixes */
 @media (max-width: 768px) and (orientation: landscape) {
   .register-page { padding: 16px; gap: 1rem; }
   .register-panel { padding: 16px 16px 0; }

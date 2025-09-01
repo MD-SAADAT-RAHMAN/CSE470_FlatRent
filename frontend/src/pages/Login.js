@@ -1,61 +1,53 @@
 // frontend/src/pages/Login.js
+
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import Notification from '../components/Notification';
 import './Login.css';
+// Optional logo
 import { ReactComponent as Logo } from '../assets/logo.svg';
 
 export default function Login() {
+    const nav = useNavigate();
     const { login } = useAuth();
-    const navigate = useNavigate();
     const [form, setForm] = useState({ email: '', password: '' });
     const [err, setErr] = useState('');
-    const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = async (e) => {
+    const submit = async (e) => {
         e.preventDefault();
         setErr('');
         try {
-            const res = await api.post('/auth/login', form);
-            const { token, user } = res.data;
-            login({ token, user });
-            window.dispatchEvent(new Event('authChange'));
+            setLoading(true);
+            const { data } = await api.post('/auth/login', form);
 
-            // Show beautiful success notification
-            setNotification({
-                visible: true,
-                message: `Welcome back, ${user.name || user.email}! 🎉`,
-                type: 'success'
-            });
-
-            // Navigate after a short delay to show the notification
-            setTimeout(() => {
-                navigate('/apartments');
-            }, 1500);
+            if (data?.token) {
+                // Update the authentication context
+                login(data);
+                // Navigate to home page
+                nav('/');
+            } else {
+                setErr('Login failed: No token received');
+            }
         } catch (error) {
-            console.error('Error logging in:', error);
-            setErr(error.response?.data?.message || 'Invalid credentials!');
+            setErr(error.response?.data?.message || 'Invalid email or password.');
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
         <div className="login-page">
-            <Notification
-                visible={notification.visible}
-                message={notification.message}
-                type={notification.type}
-                onClose={() => setNotification({ ...notification, visible: false })}
-            />
-            {/* Top logo (use your SVG if available, otherwise text fallback) */}
             <div className="login-logo">
                 <Logo className="login-logo-svg" />
                 <span className="brand-fallback">FLATFINDER</span>
             </div>
 
-            <section className="login-panel card">
-                <form className="login-form" onSubmit={handleSubmit} noValidate>
+            <section className="login-panel">
+                {err && <div className="login-error" role="alert">{err}</div>}
+
+                <form className="login-form" onSubmit={submit} noValidate>
                     <label className="login-label" htmlFor="email">EMAIL</label>
                     <input
                         id="email"
@@ -69,7 +61,7 @@ export default function Login() {
 
                     <div className="login-row">
                         <label className="login-label" htmlFor="password">PASSWORD</label>
-                        <Link to="/forgot" className="login-forgot">FORGOT?</Link>
+                        <Link className="login-forgot" to="/forgot-password">Forgot?</Link>
                     </div>
                     <input
                         id="password"
@@ -81,17 +73,17 @@ export default function Login() {
                         required
                     />
 
-                    {err && <div className="login-error" role="alert">{err}</div>}
-
-                    <button type="submit" className="login-submit">LOG IN</button>
+                    <button type="submit" className="login-submit" disabled={loading}>
+                        {loading ? 'SIGNING IN…' : 'SIGN IN'}
+                    </button>
                 </form>
-
-
             </section>
+
             <div className="login-links">
-                <Link to="/register">CREATE AN ACCOUNT</Link>
+                <span>New here?</span>
+                <Link to="/register">Create an account</Link>
                 <span className="dot">•</span>
-                <Link to="/help">TROUBLE LOGGING IN?</Link>
+                <Link to="/">Back to Home</Link>
             </div>
         </div>
     );
