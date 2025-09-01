@@ -1,5 +1,5 @@
 // src/components/Navbar.js
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Navbar.css";
@@ -9,10 +9,31 @@ function Navbar() {
   const { isAuthed, user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const handleLogout = () => {
     logout();
+    setDropdownOpen(false);
     navigate("/login");
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const toggleDropdown = () => {
+    setDropdownOpen(!dropdownOpen);
   };
 
   const isSeller = user?.role === "seller" || user?.role === "admin";
@@ -89,8 +110,8 @@ function Navbar() {
         {/* Right: user */}
         <div className="nav-right">
           {isAuthed ? (
-            <details className="user-menu">
-              <summary className="user-summary">
+            <div className="user-menu" ref={dropdownRef}>
+              <button className="user-summary" onClick={toggleDropdown}>
                 <div className="user-info">
                   <span className="avatar">
                     {(user?.name || user?.email || "?").slice(0, 1).toUpperCase()}
@@ -100,13 +121,13 @@ function Navbar() {
                     <span className="role-badge">{user?.role}</span>
                   </div>
                 </div>
-                <span className="dropdown-arrow">▼</span>
-              </summary>
-              <div className="dropdown">
+                <span className={`dropdown-arrow ${dropdownOpen ? 'open' : ''}`}>▼</span>
+              </button>
+              <div className={`dropdown ${dropdownOpen ? 'open' : ''}`}>
                 <div className="dropdown-header">
                   <span className="dropdown-title">Account</span>
                 </div>
-                <Link to="/settings" className="dropdown-item">
+                <Link to="/settings" className="dropdown-item" onClick={() => setDropdownOpen(false)}>
                   <span className="dropdown-icon">⚙</span>
                   <span>Settings</span>
                 </Link>
@@ -115,7 +136,7 @@ function Navbar() {
                   <span>Logout</span>
                 </button>
               </div>
-            </details>
+            </div>
           ) : (
             <div className="auth-links">
               <NavLink to="/login" className="auth-link login-link">
