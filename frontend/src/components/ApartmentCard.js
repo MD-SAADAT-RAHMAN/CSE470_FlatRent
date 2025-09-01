@@ -27,7 +27,7 @@ export default function ApartmentCard({ apartment, forceReveal = false }) {
                 {getAvailabilityBadge()}
                 {apartment.isFeatured && <span className="featured-badge">Featured</span>}
                 {apartment.tag && <span className="tag-badge">{apartment.tag}</span>}
-                {forceReveal && apartment.status && apartment.status !== 'approved' && (
+                {forceReveal && apartment.status && (
                     <span className={`status-badge ${apartment.status}`}>{apartment.status}</span>
                 )}
             </div>

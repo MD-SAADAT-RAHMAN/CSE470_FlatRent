@@ -129,7 +129,7 @@ export default function SellerDashboard() {
                     return (
                         <div key={a._id} className="seller-row">
                             <div className="seller-card-container">
-                                <ApartmentCard apartment={a} />
+                                <ApartmentCard apartment={a} forceReveal={true} />
                             </div>
                             <div className="seller-side">
                                 <div className="seller-controls-header">
@@ -140,11 +140,7 @@ export default function SellerDashboard() {
                                     <div><b>Favorites:</b> {s.favorites ?? 0}</div>
                                     <div><b>Reviews:</b> {s.reviews ?? a.ratingsCount ?? 0}</div>
                                     <div><b>Stock:</b> {a.unitsAvailable ?? 1} units</div>
-                                    <div><b>Status:</b>
-                                        <span className={`status-badge ${a.status || 'pending'}`}>
-                                            {a.status || 'pending'}
-                                        </span>
-                                    </div>
+                                    <div><b>Status:</b> {a.status || 'pending'}</div>
                                 </div>
 
                                 {/* Stock Management */}

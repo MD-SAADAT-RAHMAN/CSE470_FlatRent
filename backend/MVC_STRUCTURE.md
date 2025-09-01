@@ -7,10 +7,10 @@ This project now follows the **Model-View-Controller (MVC)** pattern for better 
 ```
 backend/
 ├── models/          # Data models (MongoDB schemas)
-├── views/           # API responses (JSON)
-├── controllers/     # Request handlers
-├── services/        # Business logic
-├── routes/          # Route definitions
+├── views/           # Response formatting and API views
+├── controllers/     # Request handlers (HTTP concerns only)
+├── services/        # Business logic and data processing
+├── routes/          # Route definitions and middleware
 ├── middleware/      # Custom middleware
 └── config/          # Configuration files
 ```
@@ -25,14 +25,14 @@ backend/
 
 ### **Views (V)**
 
-- **Location**: `backend/routes/` (API endpoints)
-- **Purpose**: Handle HTTP requests and format responses
-- **Examples**: JSON responses, status codes
+- **Location**: `backend/views/` (Response formatting)
+- **Purpose**: Standardize API response format and structure
+- **Examples**: `responseFormatter.js`, consistent JSON structure
 
 ### **Controllers (C)**
 
 - **Location**: `backend/controllers/`
-- **Purpose**: Handle HTTP requests, call services, send responses
+- **Purpose**: Handle HTTP requests/responses, call services, minimal business logic
 - **Examples**: `authController.js`, `apartmentController.js`
 
 ## 🔧 **Additional Layers**
@@ -40,8 +40,8 @@ backend/
 ### **Services**
 
 - **Location**: `backend/services/`
-- **Purpose**: Contain business logic, data processing, external API calls
-- **Examples**: `authService.js` handles authentication business rules
+- **Purpose**: Contain business logic, data processing, validation, external API calls
+- **Examples**: `authService.js`, `apartmentService.js`, `reviewService.js`
 
 ### **Routes**
 
@@ -50,6 +50,19 @@ backend/
 - **Examples**: `auth.js`, `apartments.js`
 
 ## 📝 **Usage Examples**
+
+### **Available Services**
+
+The following services are now available for use:
+
+- **`authService.js`** - User authentication and authorization
+- **`apartmentService.js`** - Apartment management and operations
+- **`favoriteService.js`** - User favorites management
+- **`reviewService.js`** - Review management and operations
+- **`userService.js`** - User management and operations
+- **`bookingService.js`** - Booking management and operations
+- **`messageService.js`** - Messaging system operations
+- **`adminService.js`** - Administrative operations and analytics
 
 ### **Creating a New Controller**
 
@@ -113,14 +126,18 @@ module.exports = router;
 3. **Testability**: Services and controllers can be tested independently
 4. **Reusability**: Services can be used by multiple controllers
 5. **Scalability**: Easy to add new features following the same pattern
+6. **Consistency**: Standardized response format across all endpoints
+7. **Security**: Business logic validation centralized in services
 
 ## 🚀 **Best Practices**
 
 1. **Controllers**: Keep thin, only handle HTTP concerns
-2. **Services**: Put business logic here
-3. **Models**: Keep focused on data structure
+2. **Services**: Put business logic, validation, and data processing here
+3. **Models**: Keep focused on data structure and database operations
 4. **Routes**: Only define endpoints and middleware
-5. **Error Handling**: Use try-catch in controllers, throw errors in services
+5. **Views**: Standardize response format and structure
+6. **Error Handling**: Use try-catch in controllers, throw errors in services
+7. **Validation**: Handle input validation in services, not controllers
 
 ## 📁 **File Naming Convention**
 
@@ -128,12 +145,14 @@ module.exports = router;
 - **Services**: `*Service.js` (e.g., `authService.js`)
 - **Models**: PascalCase (e.g., `User.js`)
 - **Routes**: lowercase (e.g., `auth.js`)
+- **Views**: `*Formatter.js` or descriptive names (e.g., `responseFormatter.js`)
 
 ## 🔄 **Migration from Old Structure**
 
-The old structure had business logic mixed in routes. Now:
+The old structure had business logic mixed in routes and controllers. Now:
 
-- **Routes** → Only endpoint definitions
-- **Controllers** → HTTP request/response handling
-- **Services** → Business logic
-- **Models** → Data structure (unchanged)
+- **Routes** → Only endpoint definitions and middleware
+- **Controllers** → HTTP request/response handling (thin layer)
+- **Services** → Business logic, validation, and data processing
+- **Models** → Data structure and database operations
+- **Views** → Response formatting and standardization
