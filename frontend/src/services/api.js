@@ -117,5 +117,6 @@ export const setApartmentStatus = (id, status) => api.patch(`/admin/apartments/$
 export const updateProfile = (userData) => api.put('/users/profile', userData);
 export const changePassword = (passwordData) => api.put('/users/password', passwordData);
 export const getCurrentUser = () => api.get('/users/me');
+export const deleteAccount = (currentPassword) => api.delete('/users/me', { data: { currentPassword } });
 
 

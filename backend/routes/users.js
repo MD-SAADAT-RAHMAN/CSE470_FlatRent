@@ -93,7 +93,6 @@ router.put('/password', authMiddleware, async (req, res) => {
     }
 });
 
-module.exports = router;
 /** DELETE delete my account (requires current password) */
 router.delete('/me', authMiddleware, async (req, res) => {
     try {
@@ -119,3 +118,5 @@ router.delete('/me', authMiddleware, async (req, res) => {
         res.status(500).json({ message: 'Error deleting account', error: error.message });
     }
 });
+
+module.exports = router;

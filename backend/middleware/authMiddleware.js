@@ -6,7 +6,8 @@ const authMiddleware = (req, res, next) => {
   const token = req.header('Authorization')?.replace('Bearer ', '');
   if (!token) return res.status(401).json({ message: 'Log in to ADD Favourite Appartments.' });
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const jwtSecret = process.env.JWT_SECRET || 'fallback-jwt-secret-for-development-only';
+    const decoded = jwt.verify(token, jwtSecret);
     req.user = { userId: decoded.userId, role: decoded.role };
     next();
   } catch {
@@ -18,7 +19,8 @@ const optionalAuthMiddleware = (req, res, next) => {
   const token = req.header('Authorization')?.replace('Bearer ', '');
   if (token) {
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const jwtSecret = process.env.JWT_SECRET || 'fallback-jwt-secret-for-development-only';
+      const decoded = jwt.verify(token, jwtSecret);
       req.user = { userId: decoded.userId, role: decoded.role };
     } catch {
       // Invalid token, but don't fail the request

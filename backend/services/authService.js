@@ -5,9 +5,10 @@ const User = require('../models/User');
 
 class AuthService {
     static signToken(user) {
+        const jwtSecret = process.env.JWT_SECRET || 'fallback-jwt-secret-for-development-only';
         return jwt.sign(
             { userId: user._id.toString(), role: user.role },
-            process.env.JWT_SECRET,
+            jwtSecret,
             { expiresIn: '7d' }
         );
     }

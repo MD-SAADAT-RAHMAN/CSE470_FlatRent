@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Notification from '../components/Notification';
-import { updateProfile, changePassword } from '../services/api';
+import { updateProfile, changePassword, deleteAccount } from '../services/api';
 import './AccountSettings.css';
 
 export default function AccountSettings() {
@@ -114,24 +114,12 @@ export default function AccountSettings() {
         if (!deletePassword) return;
         setLoading(true);
         try {
-            await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5001/api'}/users/me`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
-                },
-                body: JSON.stringify({ currentPassword: deletePassword }),
-            }).then(async (r) => {
-                if (!r.ok) {
-                    const data = await r.json().catch(() => ({}));
-                    throw new Error(data.message || 'Failed to delete account');
-                }
-            });
+            await deleteAccount(deletePassword);
             showNotification('Account deleted. Redirecting to home...', 'success');
             localStorage.removeItem('token');
             window.location.href = '/';
         } catch (err) {
-            showNotification(err.message || 'Error deleting account', 'error');
+            showNotification(err.response?.data?.message || err.message || 'Error deleting account', 'error');
         } finally {
             setLoading(false);
             setDeletePassword('');
