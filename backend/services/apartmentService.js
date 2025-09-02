@@ -255,10 +255,14 @@ class ApartmentService {
 
     static async updateStockAvailability(apartmentId, stockData, userId, userRole) {
         try {
+            console.log('ApartmentService.updateStockAvailability called with:', { apartmentId, stockData, userId, userRole });
+
             const apartment = await Apartment.findById(apartmentId);
             if (!apartment) {
                 throw new Error('Apartment not found');
             }
+
+            console.log('Found apartment:', { id: apartment._id, owner: apartment.owner, currentStock: { availableRentalUnits: apartment.availableRentalUnits, viewingSlots: apartment.viewingSlots } });
 
             // Check ownership or admin role
             if (apartment.owner.toString() !== userId && userRole !== 'admin') {

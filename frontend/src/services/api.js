@@ -28,7 +28,12 @@ const api = axios.create({
 // Add token if exists
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+    console.log('Adding token to request:', token.substring(0, 20) + '...');
+  } else {
+    console.log('No token found in localStorage');
+  }
   return config;
 });
 
@@ -97,7 +102,7 @@ export const cancelBooking = (id) => api.post(`/bookings/${id}/cancel`);
 export const getBookingConfirmation = (id) => api.get(`/bookings/${id}/confirmation`);
 
 // stock availability
-export const updateStockAvailability = (apartmentId, unitsAvailable) => api.patch(`/apartments/${apartmentId}/stock`, { unitsAvailable });
+export const updateStockAvailability = (apartmentId, stockData) => api.patch(`/apartments/${apartmentId}/stock`, stockData);
 export const getApartmentsByAvailability = (status) => api.get(`/apartments/availability?status=${status}`);
 
 // admin

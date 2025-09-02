@@ -143,6 +143,11 @@ class ApartmentController {
     // Update apartment stock availability
     static async updateStockAvailability(req, res) {
         try {
+            console.log('Stock update request received');
+            console.log('Request params:', req.params);
+            console.log('Request body:', req.body);
+            console.log('Request user:', req.user);
+
             const { unitsAvailable, availableRentalUnits, totalRentalUnits, viewingSlots } = req.body;
 
             // Support both legacy and new field names
@@ -156,10 +161,11 @@ class ApartmentController {
             }
 
             if (availableRentalUnits !== undefined) {
-                if (typeof availableRentalUnits !== 'number' || availableRentalUnits < 0) {
+                const numValue = parseInt(availableRentalUnits);
+                if (isNaN(numValue) || numValue < 0) {
                     return res.status(400).json({ message: 'availableRentalUnits must be a non-negative number' });
                 }
-                stockData.availableRentalUnits = availableRentalUnits;
+                stockData.availableRentalUnits = numValue;
             }
 
             if (totalRentalUnits !== undefined) {
@@ -170,11 +176,14 @@ class ApartmentController {
             }
 
             if (viewingSlots !== undefined) {
-                if (typeof viewingSlots !== 'number' || viewingSlots < 0) {
+                const numValue = parseInt(viewingSlots);
+                if (isNaN(numValue) || numValue < 0) {
                     return res.status(400).json({ message: 'viewingSlots must be a non-negative number' });
                 }
-                stockData.viewingSlots = viewingSlots;
+                stockData.viewingSlots = numValue;
             }
+
+            console.log('Final stockData to send to service:', stockData);
 
             const updatedApartment = await ApartmentService.updateStockAvailability(
                 req.params.id,
@@ -209,6 +218,24 @@ class ApartmentController {
         } catch (error) {
             console.error('Error in getPendingApartments:', error);
             res.status(500).json({ message: 'Error fetching pending apartments', error: error.message });
+        }
+    }
+
+    // Increment apartment view count
+    static async incrementView(req, res) {
+        try {
+            const apartment = await Apartment.findById(req.params.id);
+            if (!apartment) {
+                return res.status(404).json({ message: 'Apartment not found' });
+            }
+
+            apartment.views = (apartment.views || 0) + 1;
+            await apartment.save();
+
+            res.json({ message: 'View count incremented' });
+        } catch (error) {
+            console.error('Error in incrementView:', error);
+            res.status(500).json({ message: 'Error incrementing view count' });
         }
     }
 }

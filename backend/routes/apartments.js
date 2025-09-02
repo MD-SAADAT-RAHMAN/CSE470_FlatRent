@@ -38,6 +38,9 @@ router.put('/:id', authMiddleware, ApartmentController.updateApartment);
 /* ----------------- UPDATE STOCK AVAILABILITY (owner/admin) ----------------- */
 router.patch('/:id/stock', authMiddleware, ApartmentController.updateStockAvailability);
 
+/* ----------------- INCREMENT VIEW COUNT ----------------- */
+router.patch('/:id/view', ApartmentController.incrementView);
+
 /* ----------------- DELETE (owner/admin) ----------------- */
 router.delete('/:id', authMiddleware, ApartmentController.deleteApartment);
 

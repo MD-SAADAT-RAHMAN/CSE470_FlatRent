@@ -1,6 +1,7 @@
 // frontend/src/pages/SellerDashboard.js
 import React, { useEffect, useState } from 'react';
 import { getMyApartments, getMyApartmentStats, getIncomingViewingRequests, getIncomingRentalApplications, setBookingStatus, updateStockAvailability } from '../services/api';
+import api from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
 import Notification from '../components/Notification';
 import './SellerDashboard.css';
@@ -15,6 +16,24 @@ export default function SellerDashboard() {
     const [busyId, setBusyId] = useState(null);
     const [stockBusyId, setStockBusyId] = useState(null);
     const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
+
+    // Edit apartment modal state
+    const [editingApartment, setEditingApartment] = useState(null);
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [editForm, setEditForm] = useState({
+        title: '',
+        description: '',
+        location: '',
+        rent: '',
+        beds: '',
+        baths: '',
+        size: '',
+        availableRentalUnits: '',
+        totalRentalUnits: '',
+        viewingSlots: '',
+        viewingHours: '',
+        amenities: []
+    });
 
     const showNotification = (message, type = 'info') => {
         setNotification({ visible: true, message, type });
@@ -40,6 +59,7 @@ export default function SellerDashboard() {
                 // Debug logging for incoming bookings
                 console.log('Incoming viewing requests:', v.data);
                 console.log('Incoming rental applications:', r.data);
+                console.log('Apartment stats:', s.data);
 
                 // Show notification for pending apartments
                 const pendingCount = a.data.filter(apt => apt.status === 'pending').length;
@@ -60,10 +80,59 @@ export default function SellerDashboard() {
 
     const byId = Object.fromEntries(stats.map(s => [s._id || s.id, s]));
 
+    const handleEditApartment = (apartment) => {
+        setEditingApartment(apartment);
+        setEditForm({
+            title: apartment.title || '',
+            description: apartment.description || '',
+            location: apartment.location || '',
+            rent: apartment.rent || '',
+            beds: apartment.beds || '',
+            baths: apartment.baths || '',
+            size: apartment.size || '',
+            availableRentalUnits: apartment.availableRentalUnits || 0,
+            totalRentalUnits: apartment.totalRentalUnits || 1,
+            viewingSlots: apartment.viewingSlots || 5,
+            viewingHours: apartment.viewingHours || '9 AM - 6 PM',
+            amenities: apartment.amenities || []
+        });
+        setShowEditModal(true);
+    };
+
+    const handleSaveEdit = async () => {
+        if (!editingApartment) return;
+
+        setStockBusyId(editingApartment._id);
+        try {
+            // Update apartment details using the API service
+            const response = await api.put(`/apartments/${editingApartment._id}`, editForm);
+
+            // Update local state
+            setMine(prev => prev.map(apt =>
+                apt._id === editingApartment._id
+                    ? { ...apt, ...editForm }
+                    : apt
+            ));
+
+            showNotification('Apartment updated successfully!', 'success');
+            setShowEditModal(false);
+            setEditingApartment(null);
+        } catch (error) {
+            showNotification('Error updating apartment: ' + (error.response?.data?.message || error.message), 'error');
+        } finally {
+            setStockBusyId(null);
+        }
+    };
+
     const handleUpdateRentalUnits = async (apartmentId, newUnits) => {
         setStockBusyId(apartmentId);
         try {
-            await updateStockAvailability(apartmentId, { availableRentalUnits: newUnits });
+            console.log('Updating rental units:', { apartmentId, newUnits });
+            const stockData = { availableRentalUnits: newUnits };
+            console.log('Sending stock data:', stockData);
+
+            await updateStockAvailability(apartmentId, stockData);
+
             // Update local state
             setMine(prev => prev.map(apt =>
                 apt._id === apartmentId
@@ -72,6 +141,8 @@ export default function SellerDashboard() {
             ));
             showNotification('Rental units updated successfully!', 'success');
         } catch (error) {
+            console.error('Error updating rental units:', error);
+            console.error('Error response:', error.response?.data);
             showNotification(error.response?.data?.message || 'Error updating rental units', 'error');
         } finally {
             setStockBusyId(null);
@@ -81,7 +152,12 @@ export default function SellerDashboard() {
     const handleUpdateViewingSlots = async (apartmentId, newSlots) => {
         setStockBusyId(apartmentId);
         try {
-            await updateStockAvailability(apartmentId, { viewingSlots: newSlots });
+            console.log('Updating viewing slots:', { apartmentId, newSlots });
+            const stockData = { viewingSlots: newSlots };
+            console.log('Sending stock data:', stockData);
+
+            await updateStockAvailability(apartmentId, stockData);
+
             // Update local state
             setMine(prev => prev.map(apt =>
                 apt._id === apartmentId
@@ -90,6 +166,8 @@ export default function SellerDashboard() {
             ));
             showNotification('Viewing slots updated successfully!', 'success');
         } catch (error) {
+            console.error('Error updating viewing slots:', error);
+            console.error('Error response:', error.response?.data);
             showNotification(error.response?.data?.message || 'Error updating viewing slots', 'error');
         } finally {
             setStockBusyId(null);
@@ -178,46 +256,52 @@ export default function SellerDashboard() {
 
             <h2>My Apartments</h2>
             <div className="apartments-grid">
-                {mine.map(apt => (
-                    <div key={apt._id} className="apartment-card">
-                        <ApartmentCard apartment={apt} />
-                        <div className="apartment-actions">
-                            <Link to={`/add-apartment?edit=${apt._id}`} className="btn secondary">
-                                Edit
-                            </Link>
-                            <div className="stock-controls">
-                                <div className="stock-row">
-                                    <label>Rental Units:</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        value={apt.availableRentalUnits || 0}
-                                        onChange={(e) => handleUpdateRentalUnits(apt._id, parseInt(e.target.value))}
-                                        disabled={stockBusyId === apt._id}
-                                        className="stock-input"
-                                    />
+                {mine.map(apt => {
+                    const apartmentStats = byId[apt._id] || {};
+                    return (
+                        <div key={apt._id} className="apartment-card">
+                            <ApartmentCard apartment={apt} />
+                            <div className="apartment-actions">
+                                <button
+                                    className="btn secondary"
+                                    onClick={() => handleEditApartment(apt)}
+                                >
+                                    Edit
+                                </button>
+                                <div className="stock-controls">
+                                    <div className="stock-row">
+                                        <label>Rental Units:</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            value={apt.availableRentalUnits || 0}
+                                            onChange={(e) => handleUpdateRentalUnits(apt._id, parseInt(e.target.value))}
+                                            disabled={stockBusyId === apt._id}
+                                            className="stock-input"
+                                        />
+                                    </div>
+                                    <div className="stock-row">
+                                        <label>Viewing Slots:</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            value={apt.viewingSlots || 0}
+                                            onChange={(e) => handleUpdateViewingSlots(apt._id, parseInt(e.target.value))}
+                                            disabled={stockBusyId === apt._id}
+                                            className="stock-input"
+                                        />
+                                    </div>
+                                    {stockBusyId === apt._id && <span className="loading">Updating...</span>}
                                 </div>
-                                <div className="stock-row">
-                                    <label>Viewing Slots:</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        value={apt.viewingSlots || 0}
-                                        onChange={(e) => handleUpdateViewingSlots(apt._id, parseInt(e.target.value))}
-                                        disabled={stockBusyId === apt._id}
-                                        className="stock-input"
-                                    />
-                                </div>
-                                {stockBusyId === apt._id && <span className="loading">Updating...</span>}
+                            </div>
+                            <div className="apartment-stats">
+                                <span>👁️ {apartmentStats.views || apt.views || 0} views</span>
+                                <span>❤️ {apartmentStats.favorites || apt.favorites || 0} favorites</span>
+                                <span>⭐ {apartmentStats.reviews || apt.ratingsCount || 0} reviews</span>
                             </div>
                         </div>
-                        <div className="apartment-stats">
-                            <span>👁️ {byId[apt._id]?.views || 0} views</span>
-                            <span>❤️ {byId[apt._id]?.favorites || 0} favorites</span>
-                            <span>⭐ {byId[apt._id]?.reviews || 0} reviews</span>
-                        </div>
-                    </div>
-                ))}
+                    );
+                })}
                 {mine.length === 0 && <p>No apartments yet. <Link to="/add-apartment">Add your first apartment</Link></p>}
             </div>
 
@@ -402,6 +486,153 @@ export default function SellerDashboard() {
                 })}
                 {rentalApplications.length === 0 && <p>No rental applications yet.</p>}
             </div>
+
+            {/* Edit Apartment Modal */}
+            {showEditModal && editingApartment && (
+                <div className="modal-overlay" onClick={() => setShowEditModal(false)}>
+                    <div className="modal-content" onClick={e => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h2>Edit Apartment</h2>
+                            <button
+                                className="close-btn"
+                                onClick={() => setShowEditModal(false)}
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="modal-body">
+                            <div className="form-group">
+                                <label>Title</label>
+                                <input
+                                    type="text"
+                                    value={editForm.title}
+                                    onChange={(e) => setEditForm(prev => ({ ...prev, title: e.target.value }))}
+                                    className="form-input"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>Description</label>
+                                <textarea
+                                    value={editForm.description}
+                                    onChange={(e) => setEditForm(prev => ({ ...prev, description: e.target.value }))}
+                                    className="form-input"
+                                    rows="3"
+                                />
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Location</label>
+                                    <input
+                                        type="text"
+                                        value={editForm.location}
+                                        onChange={(e) => setEditForm(prev => ({ ...prev, location: e.target.value }))}
+                                        className="form-input"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Rent (৳)</label>
+                                    <input
+                                        type="number"
+                                        value={editForm.rent}
+                                        onChange={(e) => setEditForm(prev => ({ ...prev, rent: e.target.value }))}
+                                        className="form-input"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Bedrooms</label>
+                                    <input
+                                        type="number"
+                                        value={editForm.beds}
+                                        onChange={(e) => setEditForm(prev => ({ ...prev, beds: e.target.value }))}
+                                        className="form-input"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Bathrooms</label>
+                                    <input
+                                        type="number"
+                                        value={editForm.baths}
+                                        onChange={(e) => setEditForm(prev => ({ ...prev, baths: e.target.value }))}
+                                        className="form-input"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Size (sq ft)</label>
+                                    <input
+                                        type="number"
+                                        value={editForm.size}
+                                        onChange={(e) => setEditForm(prev => ({ ...prev, size: e.target.value }))}
+                                        className="form-input"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Total Rental Units</label>
+                                    <input
+                                        type="number"
+                                        value={editForm.totalRentalUnits}
+                                        onChange={(e) => setEditForm(prev => ({ ...prev, totalRentalUnits: e.target.value }))}
+                                        className="form-input"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Available Rental Units</label>
+                                    <input
+                                        type="number"
+                                        value={editForm.availableRentalUnits}
+                                        onChange={(e) => setEditForm(prev => ({ ...prev, availableRentalUnits: e.target.value }))}
+                                        className="form-input"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Viewing Slots</label>
+                                    <input
+                                        type="number"
+                                        value={editForm.viewingSlots}
+                                        onChange={(e) => setEditForm(prev => ({ ...prev, viewingSlots: e.target.value }))}
+                                        className="form-input"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-group">
+                                <label>Viewing Hours</label>
+                                <input
+                                    type="text"
+                                    value={editForm.viewingHours}
+                                    onChange={(e) => setEditForm(prev => ({ ...prev, viewingHours: e.target.value }))}
+                                    className="form-input"
+                                    placeholder="e.g., 9 AM - 6 PM"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="modal-actions">
+                            <button
+                                className="btn primary"
+                                onClick={handleSaveEdit}
+                                disabled={stockBusyId === editingApartment._id}
+                            >
+                                {stockBusyId === editingApartment._id ? 'Saving...' : 'Save Changes'}
+                            </button>
+                            <button
+                                className="btn secondary"
+                                onClick={() => setShowEditModal(false)}
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
