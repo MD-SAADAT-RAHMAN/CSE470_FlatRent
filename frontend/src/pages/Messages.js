@@ -112,9 +112,25 @@ export default function Messages() {
     if (loading) {
         return (
             <div className="messages-container">
-                <div className="loading-spinner">
-                    <div className="spinner"></div>
-                    <p>Loading messages...</p>
+                <div className="messages-header">
+                    <h1>Messages</h1>
+                </div>
+                <div className="messages-layout">
+                    <div className="threads-panel">
+                        <div className="threads-header">
+                            <h3>Conversations</h3>
+                        </div>
+                        <div className="threads-list">
+                            <p>Loading messages...</p>
+                        </div>
+                    </div>
+                    <div className="messages-panel">
+                        <div className="no-conversation">
+                            <div className="no-conversation-icon">💬</div>
+                            <h3>Loading...</h3>
+                            <p>Please wait while we load your messages</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         );

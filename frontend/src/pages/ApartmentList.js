@@ -13,7 +13,8 @@ function ApartmentList() {
     minSize: '',
     maxSize: '',
     minBeds: '',
-    minBaths: ''
+    minBaths: '',
+    hideOutOfStock: false
   });
   const [loading, setLoading] = useState(true); // Track loading state
   const [error, setError] = useState(null); // Store error message
@@ -71,7 +72,16 @@ function ApartmentList() {
     const minBathsVal = filter.minBaths ? parseInt(filter.minBaths) : 0;
     const bathsMatch = apartment.baths >= minBathsVal;
 
-    return locationMatch && rentMatch && sizeMatch && bedsMatch && bathsMatch;
+    // Check if apartment is out of stock
+    const rentalUnits = typeof apartment.availableRentalUnits === 'number'
+      ? apartment.availableRentalUnits
+      : (typeof apartment.unitsAvailable === 'number' ? apartment.unitsAvailable : 0);
+    const isOutOfStock = rentalUnits <= 0;
+
+    // If hideOutOfStock is true, filter out out-of-stock apartments
+    const stockMatch = filter.hideOutOfStock ? !isOutOfStock : true;
+
+    return locationMatch && rentMatch && sizeMatch && bedsMatch && bathsMatch && stockMatch;
   });
 
   // Sort apartments based on sortBy criteria

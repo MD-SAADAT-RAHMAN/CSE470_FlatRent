@@ -97,6 +97,8 @@
   background: #fff;
 }
 
+
+
 /* Reset button — same size, modern style */
 .filter-reset-btn{
   display:inline-flex;
@@ -182,4 +184,42 @@
   .filter-reset-btn {
     padding: 0.6rem 0.8rem;
   }
+}
+
+/* Filter Checkbox */
+.filter-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.8rem;
+  margin-left: 1rem;
+  background: color-mix(in oklab, #ffffff 85%, #E9F5DB);
+  border: 1px solid color-mix(in oklab, var(--ring, #cfd8cc) 65%, transparent);
+  border-radius: 10px;
+  transition: border-color .18s ease, background .18s ease;
+  cursor: pointer;
+}
+
+.filter-checkbox:hover {
+  border-color: var(--brand-600, #718355);
+  background: #f7fff2;
+}
+
+.filter-checkbox input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--brand-500, #97A97C);
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  min-width: auto;
+  box-shadow: none;
+}
+
+.filter-checkbox label {
+  font-size: 0.95rem;
+  color: var(--ink-700, #5a6a55);
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
 }

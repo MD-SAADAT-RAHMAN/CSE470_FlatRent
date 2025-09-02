@@ -17,6 +17,7 @@ function FilterBar({ filter, setFilter, sortBy, setSortBy }) {
         maxRent: "",
         minSize: "",
         maxSize: "",
+        hideOutOfStock: false,   // <-- NEW
     };
 
 
@@ -107,8 +108,22 @@ function FilterBar({ filter, setFilter, sortBy, setSortBy }) {
                 <option value="size-low">Size: Small to Large</option>
                 <option value="size-high">Size: Large to Small</option>
                 <option value="rating">Rating: High to Low</option>
-                <option value="newest">Newest First</option>
+                <option value="newest">Latest</option>
             </select>
+
+            {/* Hide Out of Stock Checkbox */}
+            <div className="filter-checkbox">
+                <input
+                    type="checkbox"
+                    id="hideOutOfStock"
+                    name="hideOutOfStock"
+                    checked={filter.hideOutOfStock || false}
+                    onChange={(e) =>
+                        setFilter({ ...filter, hideOutOfStock: e.target.checked })
+                    }
+                />
+                <label htmlFor="hideOutOfStock">In stock</label>
+            </div>
 
             {/* Reset Button */}
             <button
@@ -124,3 +139,5 @@ function FilterBar({ filter, setFilter, sortBy, setSortBy }) {
 }
 
 export default FilterBar;
+
+
