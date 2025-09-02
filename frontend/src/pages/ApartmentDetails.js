@@ -5,6 +5,7 @@ import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "./ApartmentDetails.css";
 import FavoriteButton from "../components/FavoriteButton";
+import Notification from "../components/Notification";
 import { incrementApartmentView, startThread, createViewingBooking, createRentalBooking } from "../services/api";
 
 
@@ -37,6 +38,13 @@ export default function ApartmentDetails() {
   const [rentalNote, setRentalNote] = useState("");
   // animated values for the little counter effect
   const [anim, setAnim] = useState({ beds: 0, baths: 0, size: 0, rent: 0 });
+  const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
+  const [deleteReviewTarget, setDeleteReviewTarget] = useState(null);
+
+  const showNotification = (message, type = 'info') => {
+    setNotification({ visible: true, message, type });
+    setTimeout(() => setNotification(prev => ({ ...prev, visible: false })), 4000);
+  };
 
   // Removed immediate increment to avoid double-counting
 
@@ -176,6 +184,12 @@ export default function ApartmentDetails() {
 
   return (
     <div className="apt-details-page">
+      <Notification
+        visible={notification.visible}
+        message={notification.message}
+        type={notification.type}
+        onClose={() => setNotification({ ...notification, visible: false })}
+      />
       {/* ======= HERO ======= */}
       <section
         className="details-hero"
@@ -275,15 +289,7 @@ export default function ApartmentDetails() {
               const canDelete = isAuthed && r.user?._id === user?._id;
 
               const handleDelete = async () => {
-                if (!window.confirm("Delete your review?")) return;
-                try {
-                  await api.delete(`/reviews/${r._id}`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                  });
-                  setReviews((list) => list.filter((x) => x._id !== r._id));
-                } catch (e) {
-                  alert(e.response?.data?.message || "Error deleting review");
-                }
+                setDeleteReviewTarget(r._id);
               };
 
               return (
@@ -468,11 +474,11 @@ export default function ApartmentDetails() {
                                     viewingDuration,
                                     viewingNote
                                   );
-                                  alert("Viewing request sent!");
+                                  showNotification("Viewing request sent!", 'success');
                                   setViewingDate("");
                                   setViewingNote("");
                                 } catch (e) {
-                                  alert(e.response?.data?.message || "Error creating booking");
+                                  showNotification(e.response?.data?.message || "Error creating booking", 'error');
                                 } finally {
                                   setBookingBusy(false);
                                 }
@@ -573,14 +579,14 @@ export default function ApartmentDetails() {
                                     monthlyRent ? parseFloat(monthlyRent) : undefined,
                                     rentalNote
                                   );
-                                  alert("Rental application sent!");
+                                  showNotification("Rental application sent!", 'success');
                                   setUnitNumber("");
                                   setMoveInDate("");
                                   setRentalNote("");
                                   setDepositAmount("");
                                   setMonthlyRent("");
                                 } catch (e) {
-                                  alert(e.response?.data?.message || "Error creating rental application");
+                                  showNotification(e.response?.data?.message || "Error creating rental application", 'error');
                                 } finally {
                                   setBookingBusy(false);
                                 }
@@ -599,6 +605,38 @@ export default function ApartmentDetails() {
           </section>
         </aside>
       </section>
+      {/* Delete Review Confirmation Modal */}
+      {deleteReviewTarget && (
+        <div className="modal-overlay" onClick={() => setDeleteReviewTarget(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Delete your review?</h3>
+              <button className="close-btn" onClick={() => setDeleteReviewTarget(null)}>×</button>
+            </div>
+            <div className="modal-body">
+              <p>Are you sure you want to delete this review?</p>
+            </div>
+            <div className="modal-actions">
+              <button className="btn secondary" onClick={() => setDeleteReviewTarget(null)}>Keep</button>
+              <button
+                className="btn danger"
+                onClick={async () => {
+                  try {
+                    await api.delete(`/reviews/${deleteReviewTarget}`, { headers: { Authorization: `Bearer ${token}` } });
+                    setReviews((list) => list.filter((x) => x._id !== deleteReviewTarget));
+                    setDeleteReviewTarget(null);
+                    showNotification('Review deleted', 'success');
+                  } catch (e) {
+                    showNotification(e.response?.data?.message || 'Error deleting review', 'error');
+                  }
+                }}
+              >
+                Delete Review
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

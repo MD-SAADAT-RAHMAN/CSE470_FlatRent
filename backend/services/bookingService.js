@@ -205,7 +205,8 @@ class BookingService {
         try {
             return await Booking.find({
                 seller: ownerId,
-                bookingType: 'viewing'
+                bookingType: 'viewing',
+                status: { $ne: 'canceled' }
             })
                 .populate('apartment', 'title location rent image')
                 .populate('buyer', 'name email')
@@ -220,7 +221,8 @@ class BookingService {
         try {
             return await Booking.find({
                 seller: ownerId,
-                bookingType: 'rental'
+                bookingType: 'rental',
+                status: { $ne: 'canceled' }
             })
                 .populate('apartment', 'title location rent image')
                 .populate('buyer', 'name email')
@@ -446,6 +448,25 @@ class BookingService {
             ]);
 
             return updatedBooking;
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    // Hard delete a booking (seller or admin only)
+    static async hardDeleteBooking(bookingId, userId, userRole) {
+        try {
+            const booking = await Booking.findById(bookingId).populate('apartment', 'owner');
+            if (!booking) throw new Error('Booking not found');
+
+            // Only seller of the booking or admin can hard delete
+            const isSeller = booking.seller.toString() === userId;
+            if (!isSeller && userRole !== 'admin') {
+                throw new Error('Not authorized to delete this booking');
+            }
+
+            await Booking.findByIdAndDelete(bookingId);
+            return { message: 'Booking deleted successfully' };
         } catch (error) {
             throw error;
         }

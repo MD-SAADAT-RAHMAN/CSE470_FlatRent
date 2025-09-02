@@ -159,4 +159,15 @@ router.post('/:id/cancel', authMiddleware, async (req, res) => {
   }
 });
 
+/** Seller hard-deletes a booking (declined ones) */
+router.delete('/:id', authMiddleware, async (req, res) => {
+  try {
+    const BookingService = require('../services/bookingService');
+    const result = await BookingService.hardDeleteBooking(req.params.id, req.user.userId, req.user.role);
+    res.json(result);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
 module.exports = router;

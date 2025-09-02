@@ -14,6 +14,8 @@ export default function BuyerDashboard() {
     const [selectedBooking, setSelectedBooking] = useState(null);
     const [showConfirmation, setShowConfirmation] = useState(false);
     const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
+    const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+    const [pendingCancel, setPendingCancel] = useState({ id: null, type: null });
 
     useEffect(() => {
         (async () => {
@@ -47,9 +49,14 @@ export default function BuyerDashboard() {
         }, 5000);
     };
 
-    const handleCancelBooking = async (bookingId, bookingType) => {
-        if (!window.confirm('Are you sure you want to cancel this booking?')) return;
+    const requestCancelBooking = (bookingId, bookingType) => {
+        setPendingCancel({ id: bookingId, type: bookingType });
+        setShowCancelConfirm(true);
+    };
 
+    const confirmCancelBooking = async () => {
+        const { id: bookingId, type: bookingType } = pendingCancel;
+        if (!bookingId) return;
         try {
             await cancelBooking(bookingId);
             if (bookingType === 'viewing') {
@@ -60,6 +67,9 @@ export default function BuyerDashboard() {
             showNotification('Booking cancelled successfully', 'success');
         } catch (error) {
             showNotification(error.response?.data?.message || 'Error cancelling booking', 'error');
+        } finally {
+            setShowCancelConfirm(false);
+            setPendingCancel({ id: null, type: null });
         }
     };
 
@@ -218,7 +228,7 @@ export default function BuyerDashboard() {
                                 <span className="booking-type-badge viewing">Viewing</span>
                                 <span
                                     className="status-badge"
-                                    style={{ backgroundColor: getStatusColor(bk.status) }}
+                                    // style={{ backgroundColor: getStatusColor(bk.status) }}
                                 >
                                     {bk.status || 'pending'}
                                 </span>
@@ -244,7 +254,7 @@ export default function BuyerDashboard() {
                                 {['pending', 'approved'].includes(bk.status) && (
                                     <button
                                         className="btn danger"
-                                        onClick={() => handleCancelBooking(bk._id, 'viewing')}
+                                        onClick={() => requestCancelBooking(bk._id, 'viewing')}
                                     >
                                         Cancel Booking
                                     </button>
@@ -267,7 +277,7 @@ export default function BuyerDashboard() {
                                 <span className="booking-type-badge rental">Rental</span>
                                 <span
                                     className="status-badge"
-                                    style={{ backgroundColor: getStatusColor(bk.status) }}
+                                    // style={{ backgroundColor: getStatusColor(bk.status) }}
                                 >
                                     {bk.status || 'pending'}
                                 </span>
@@ -295,7 +305,7 @@ export default function BuyerDashboard() {
                                 {['pending', 'approved'].includes(bk.status) && (
                                     <button
                                         className="btn danger"
-                                        onClick={() => handleCancelBooking(bk._id, 'rental')}
+                                        onClick={() => requestCancelBooking(bk._id, 'rental')}
                                     >
                                         Cancel Application
                                     </button>
@@ -388,6 +398,24 @@ export default function BuyerDashboard() {
                             <button className="btn secondary" onClick={() => setShowConfirmation(false)}>
                                 Close
                             </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {/* Cancel Confirmation Modal */}
+            {showCancelConfirm && (
+                <div className="modal-overlay" onClick={() => setShowCancelConfirm(false)}>
+                    <div className="modal-content" onClick={e => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h2>Cancel Confirmation</h2>
+                            <button className="close-btn" onClick={() => setShowCancelConfirm(false)}>×</button>
+                        </div>
+                        <div className="modal-body">
+                            <p>Are you sure you want to cancel this {pendingCancel.type === 'rental' ? 'application' : 'booking'}?</p>
+                        </div>
+                        <div className="modal-actions">
+                            <button className="btn secondary" onClick={() => setShowCancelConfirm(false)}>Keep</button>
+                            <button className="btn danger" onClick={confirmCancelBooking}>Cancel {pendingCancel.type === 'rental' ? 'Application' : 'Booking'}</button>
                         </div>
                     </div>
                 </div>

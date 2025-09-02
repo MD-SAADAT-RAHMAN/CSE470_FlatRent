@@ -1,6 +1,6 @@
 // frontend/src/pages/SellerDashboard.js
 import React, { useEffect, useState } from 'react';
-import { getMyApartments, getMyApartmentStats, getIncomingViewingRequests, getIncomingRentalApplications, setBookingStatus, updateStockAvailability } from '../services/api';
+import { getMyApartments, getMyApartmentStats, getIncomingViewingRequests, getIncomingRentalApplications, setBookingStatus, updateStockAvailability, hardDeleteBooking } from '../services/api';
 import api from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
 import Notification from '../components/Notification';
@@ -396,6 +396,21 @@ export default function SellerDashboard() {
                                         >
                                             Approve
                                         </button>
+                                        <button
+                                            className="btn danger"
+                                            onClick={async () => {
+                                                try {
+                                                    await hardDeleteBooking(bk._id);
+                                                    setViewingRequests(prev => prev.filter(b => b._id !== bk._id));
+                                                    showNotification('Request removed', 'success');
+                                                } catch (e) {
+                                                    showNotification(e.response?.data?.message || 'Error removing request', 'error');
+                                                }
+                                            }}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Delete
+                                        </button>
                                     </>
                                 )}
                             </div>
@@ -487,6 +502,21 @@ export default function SellerDashboard() {
                                             disabled={busyId === bk._id}
                                         >
                                             Approve
+                                        </button>
+                                        <button
+                                            className="btn danger"
+                                            onClick={async () => {
+                                                try {
+                                                    await hardDeleteBooking(bk._id);
+                                                    setRentalApplications(prev => prev.filter(b => b._id !== bk._id));
+                                                    showNotification('Application removed', 'success');
+                                                } catch (e) {
+                                                    showNotification(e.response?.data?.message || 'Error removing application', 'error');
+                                                }
+                                            }}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Delete
                                         </button>
                                     </>
                                 )}
