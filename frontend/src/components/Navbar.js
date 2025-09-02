@@ -71,11 +71,7 @@ function Navbar() {
             <NavLink to="/apartments" onClick={() => setOpen(false)} className="nav-item">
               <span className="nav-text">Apartments</span>
             </NavLink>
-            {isAuthed && !isAdmin && (
-              <NavLink to="/favorites" onClick={() => setOpen(false)} className="nav-item">
-                <span className="nav-text">Favorites</span>
-              </NavLink>
-            )}
+
             {isAuthed && (
               <NavLink to="/messages" onClick={() => setOpen(false)} className="nav-item">
                 <span className="nav-text">Messages</span>

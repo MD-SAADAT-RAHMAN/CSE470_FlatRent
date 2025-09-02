@@ -132,15 +132,30 @@ class MessageService {
             }
 
             // Check if user is part of this thread
-            if (!thread.participants.includes(userId)) {
+            const isParticipant = thread.buyer?.toString() === userId ||
+                thread.seller?.toString() === userId ||
+                thread.admin?.toString() === userId;
+
+            if (!isParticipant) {
                 throw new Error('Not authorized to delete this thread');
             }
 
-            // Delete all messages in the thread
-            await Message.deleteMany({ thread: threadId });
+            // Check if user has already deleted this thread
+            const alreadyDeleted = thread.deletedBy.some(deletion =>
+                deletion.user.toString() === userId
+            );
 
-            // Delete the thread
-            await thread.deleteOne();
+            if (alreadyDeleted) {
+                throw new Error('Thread already deleted by this user');
+            }
+
+            // Add user to deletedBy array (soft delete for this user)
+            thread.deletedBy.push({
+                user: userId,
+                deletedAt: new Date()
+            });
+
+            await thread.save();
 
             return { message: 'Thread deleted successfully' };
         } catch (error) {

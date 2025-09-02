@@ -143,15 +143,42 @@ class ApartmentController {
     // Update apartment stock availability
     static async updateStockAvailability(req, res) {
         try {
-            const { unitsAvailable } = req.body;
+            const { unitsAvailable, availableRentalUnits, totalRentalUnits, viewingSlots } = req.body;
 
-            if (typeof unitsAvailable !== 'number' || unitsAvailable < 0) {
-                return res.status(400).json({ message: 'unitsAvailable must be a non-negative number' });
+            // Support both legacy and new field names
+            const stockData = {};
+
+            if (unitsAvailable !== undefined) {
+                if (typeof unitsAvailable !== 'number' || unitsAvailable < 0) {
+                    return res.status(400).json({ message: 'unitsAvailable must be a non-negative number' });
+                }
+                stockData.unitsAvailable = unitsAvailable;
+            }
+
+            if (availableRentalUnits !== undefined) {
+                if (typeof availableRentalUnits !== 'number' || availableRentalUnits < 0) {
+                    return res.status(400).json({ message: 'availableRentalUnits must be a non-negative number' });
+                }
+                stockData.availableRentalUnits = availableRentalUnits;
+            }
+
+            if (totalRentalUnits !== undefined) {
+                if (typeof totalRentalUnits !== 'number' || totalRentalUnits < 0) {
+                    return res.status(400).json({ message: 'totalRentalUnits must be a non-negative number' });
+                }
+                stockData.totalRentalUnits = totalRentalUnits;
+            }
+
+            if (viewingSlots !== undefined) {
+                if (typeof viewingSlots !== 'number' || viewingSlots < 0) {
+                    return res.status(400).json({ message: 'viewingSlots must be a non-negative number' });
+                }
+                stockData.viewingSlots = viewingSlots;
             }
 
             const updatedApartment = await ApartmentService.updateStockAvailability(
                 req.params.id,
-                { unitsAvailable },
+                stockData,
                 req.user.userId,
                 req.user.role
             );

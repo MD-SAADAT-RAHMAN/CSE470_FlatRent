@@ -9,7 +9,7 @@ import HomePage from "./pages/HomePage";
 import ApartmentList from "./pages/ApartmentList";
 import ApartmentDetails from "./pages/ApartmentDetails";
 import AddApartment from "./pages/AddApartment";
-import Favorites from "./pages/Favorites";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -43,7 +43,7 @@ export default function App() {
               </PrivateRoute>
             }
           />
-          <Route path="/favorites" element={<Favorites />} />
+
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

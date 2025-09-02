@@ -73,10 +73,25 @@ export const startAdminThread = (userId) => api.post('/messages/threads', { user
 export const getThreadMessages = (threadId) => api.get(`/messages/threads/${threadId}/messages`);
 export const sendThreadMessage = (threadId, payload) => api.post(`/messages/threads/${threadId}/messages`, payload);
 
-// bookings
+// bookings - new viewing/rental system
+export const createViewingBooking = (apartmentId, viewingDate, viewingDuration, viewingNote) =>
+  api.post('/bookings/viewing', { apartmentId, viewingDate, viewingDuration, viewingNote });
+
+export const createRentalBooking = (apartmentId, unitNumber, moveInDate, leaseDuration, depositAmount, monthlyRent, rentalNote) =>
+  api.post('/bookings/rental', { apartmentId, unitNumber, moveInDate, leaseDuration, depositAmount, monthlyRent, rentalNote });
+
+// Get bookings by type
+export const getMyViewingBookings = () => api.get('/bookings/viewing/mine');
+export const getMyRentalBookings = () => api.get('/bookings/rental/mine');
+export const getIncomingViewingRequests = () => api.get('/bookings/viewing/incoming');
+export const getIncomingRentalApplications = () => api.get('/bookings/rental/incoming');
+
+// Legacy booking methods (for backward compatibility)
 export const createBooking = (apartmentId, startsAt, note) => api.post('/bookings', { apartmentId, startsAt, note });
 export const getMyBookings = () => api.get('/bookings/mine');
 export const getIncomingBookings = () => api.get('/bookings/incoming');
+
+// Common booking operations
 export const setBookingStatus = (id, status) => api.patch(`/bookings/${id}`, { status });
 export const cancelBooking = (id) => api.post(`/bookings/${id}/cancel`);
 export const getBookingConfirmation = (id) => api.get(`/bookings/${id}/confirmation`);

@@ -5,7 +5,7 @@ import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "./ApartmentDetails.css";
 import FavoriteButton from "../components/FavoriteButton";
-import { incrementApartmentView, startThread, createBooking } from "../services/api";
+import { incrementApartmentView, startThread, createViewingBooking, createRentalBooking } from "../services/api";
 
 
 export default function ApartmentDetails() {
@@ -19,9 +19,22 @@ export default function ApartmentDetails() {
   const [reviewText, setReviewText] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [bookingAt, setBookingAt] = useState("");
-  const [bookingNote, setBookingNote] = useState("");
+  // Booking state
+  const [bookingType, setBookingType] = useState("viewing"); // "viewing" or "rental"
   const [bookingBusy, setBookingBusy] = useState(false);
+
+  // Viewing booking state
+  const [viewingDate, setViewingDate] = useState("");
+  const [viewingDuration, setViewingDuration] = useState(1);
+  const [viewingNote, setViewingNote] = useState("");
+
+  // Rental booking state
+  const [unitNumber, setUnitNumber] = useState("");
+  const [moveInDate, setMoveInDate] = useState("");
+  const [leaseDuration, setLeaseDuration] = useState(12);
+  const [depositAmount, setDepositAmount] = useState("");
+  const [monthlyRent, setMonthlyRent] = useState("");
+  const [rentalNote, setRentalNote] = useState("");
   // animated values for the little counter effect
   const [anim, setAnim] = useState({ beds: 0, baths: 0, size: 0, rent: 0 });
 
@@ -245,20 +258,33 @@ export default function ApartmentDetails() {
         <section className="container booking-section">
           <div className="booking-container">
             <div className="booking-header">
-              <h2 className="section-title">Request a Viewing</h2>
-              <div className="availability-badge">
-                {apartment?.unitsAvailable <= 0 ? (
-                  <span className="badge out-of-stock">Out of Stock</span>
-                ) : apartment?.unitsAvailable <= 2 ? (
-                  <span className="badge limited">Limited ({apartment.unitsAvailable} left)</span>
-                ) : (
-                  <span className="badge available">Available</span>
-                )}
+              <h2 className="section-title">Book This Apartment</h2>
+              <div className="availability-badges">
+                <div className="availability-badge">
+                  <span className="badge-label">Viewing Slots:</span>
+                  {apartment?.viewingSlots <= 0 ? (
+                    <span className="badge out-of-stock">No Slots</span>
+                  ) : apartment?.viewingSlots <= 2 ? (
+                    <span className="badge limited">Limited ({apartment.viewingSlots} left)</span>
+                  ) : (
+                    <span className="badge available">Available ({apartment.viewingSlots} slots)</span>
+                  )}
+                </div>
+                <div className="availability-badge">
+                  <span className="badge-label">Rental Units:</span>
+                  {apartment?.availableRentalUnits <= 0 ? (
+                    <span className="badge out-of-stock">No Units</span>
+                  ) : apartment?.availableRentalUnits <= 2 ? (
+                    <span className="badge limited">Limited ({apartment.availableRentalUnits} left)</span>
+                  ) : (
+                    <span className="badge available">Available ({apartment.availableRentalUnits} units)</span>
+                  )}
+                </div>
               </div>
             </div>
 
             {/* Stock Availability Check */}
-            {apartment?.unitsAvailable <= 0 ? (
+            {apartment?.viewingSlots <= 0 && apartment?.availableRentalUnits <= 0 ? (
               <div className="out-of-stock-message">
                 <div className="alert alert-warning">
                   <div className="alert-icon">⚠️</div>
@@ -270,75 +296,243 @@ export default function ApartmentDetails() {
               </div>
             ) : (
               <div className="booking-form">
+                {/* Booking Type Selection */}
                 <div className="form-row">
                   <div className="form-group">
-                    <label className="form-label">Preferred Date & Time</label>
-                    <input
-                      type="datetime-local"
-                      value={bookingAt}
-                      onChange={(e) => setBookingAt(e.target.value)}
-                      className="form-input"
-                      placeholder="Select date and time"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Additional Notes</label>
-                    <input
-                      placeholder="Add a short note (optional)"
-                      value={bookingNote}
-                      onChange={(e) => setBookingNote(e.target.value)}
-                      className="form-input"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">&nbsp;</label>
-                    <button
-                      className="request-btn"
-                      disabled={!bookingAt || bookingBusy}
-                      onClick={async () => {
-                        if (!bookingAt) return;
-                        setBookingBusy(true);
-                        try {
-                          await createBooking(id, new Date(bookingAt).toISOString(), bookingNote);
-                          alert("Viewing request sent!");
-                          setBookingAt("");
-                          setBookingNote("");
-                        } catch (e) {
-                          alert(e.response?.data?.message || "Error creating booking");
-                        } finally {
-                          setBookingBusy(false);
-                        }
-                      }}
-                    >
-                      {bookingBusy ? (
-                        <span className="loading-spinner"></span>
-                      ) : (
-                        <>Request Viewing</>
-                      )}
-                    </button>
+                    <label className="form-label">What would you like to do?</label>
+                    <div className="booking-type-selector">
+                      <button
+                        type="button"
+                        className={`booking-type-btn ${bookingType === 'viewing' ? 'active' : ''}`}
+                        onClick={() => setBookingType('viewing')}
+                      >
+                        📅 Book Viewing
+                      </button>
+                      <button
+                        type="button"
+                        className={`booking-type-btn ${bookingType === 'rental' ? 'active' : ''}`}
+                        onClick={() => setBookingType('rental')}
+                      >
+                        🏠 Apply to Rent
+                      </button>
+                    </div>
                   </div>
                 </div>
+
+                {/* Viewing Booking Form */}
+                {bookingType === 'viewing' && (
+                  <>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label className="form-label">Preferred Date & Time</label>
+                        <input
+                          type="datetime-local"
+                          value={viewingDate}
+                          onChange={(e) => setViewingDate(e.target.value)}
+                          className="form-input"
+                          placeholder="Select date and time"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Duration (hours)</label>
+                        <select
+                          value={viewingDuration}
+                          onChange={(e) => setViewingDuration(parseInt(e.target.value))}
+                          className="form-input"
+                        >
+                          <option value={1}>1 hour</option>
+                          <option value={2}>2 hours</option>
+                          <option value={3}>3 hours</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label className="form-label">Additional Notes</label>
+                        <input
+                          placeholder="Any special requests for the viewing?"
+                          value={viewingNote}
+                          onChange={(e) => setViewingNote(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">&nbsp;</label>
+                        <button
+                          className="request-btn"
+                          disabled={!viewingDate || bookingBusy}
+                          onClick={async () => {
+                            if (!viewingDate) return;
+                            setBookingBusy(true);
+                            try {
+                              await createViewingBooking(id, new Date(viewingDate).toISOString(), viewingDuration, viewingNote);
+                              alert("Viewing request sent!");
+                              setViewingDate("");
+                              setViewingNote("");
+                            } catch (e) {
+                              alert(e.response?.data?.message || "Error creating booking");
+                            } finally {
+                              setBookingBusy(false);
+                            }
+                          }}
+                        >
+                          {bookingBusy ? (
+                            <span className="loading-spinner"></span>
+                          ) : (
+                            <>Request Viewing</>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* Rental Booking Form */}
+                {bookingType === 'rental' && (
+                  <>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label className="form-label">Unit Number (if specific)</label>
+                        <input
+                          type="text"
+                          value={unitNumber}
+                          onChange={(e) => setUnitNumber(e.target.value)}
+                          className="form-input"
+                          placeholder="e.g., A-101 (optional)"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Move-in Date</label>
+                        <input
+                          type="date"
+                          value={moveInDate}
+                          onChange={(e) => setMoveInDate(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                    </div>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label className="form-label">Lease Duration (months)</label>
+                        <select
+                          value={leaseDuration}
+                          onChange={(e) => setLeaseDuration(parseInt(e.target.value))}
+                          className="form-input"
+                        >
+                          <option value={6}>6 months</option>
+                          <option value={12}>12 months</option>
+                          <option value={18}>18 months</option>
+                          <option value={24}>24 months</option>
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Monthly Rent (৳)</label>
+                        <input
+                          type="number"
+                          value={monthlyRent}
+                          onChange={(e) => setMonthlyRent(e.target.value)}
+                          className="form-input"
+                          placeholder="Expected monthly rent"
+                        />
+                      </div>
+                    </div>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label className="form-label">Security Deposit (৳)</label>
+                        <input
+                          type="number"
+                          value={depositAmount}
+                          onChange={(e) => setDepositAmount(e.target.value)}
+                          className="form-input"
+                          placeholder="Security deposit amount"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Additional Notes</label>
+                        <input
+                          placeholder="Any special requirements or questions?"
+                          value={rentalNote}
+                          onChange={(e) => setRentalNote(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                    </div>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label className="form-label">&nbsp;</label>
+                        <button
+                          className="request-btn rental-btn"
+                          disabled={!moveInDate || bookingBusy}
+                          onClick={async () => {
+                            if (!moveInDate) return;
+                            setBookingBusy(true);
+                            try {
+                              await createRentalBooking(
+                                id,
+                                unitNumber || undefined,
+                                new Date(moveInDate).toISOString(),
+                                leaseDuration,
+                                depositAmount ? parseFloat(depositAmount) : undefined,
+                                monthlyRent ? parseFloat(monthlyRent) : undefined,
+                                rentalNote
+                              );
+                              alert("Rental application sent!");
+                              setUnitNumber("");
+                              setMoveInDate("");
+                              setRentalNote("");
+                              setDepositAmount("");
+                              setMonthlyRent("");
+                            } catch (e) {
+                              alert(e.response?.data?.message || "Error creating rental application");
+                            } finally {
+                              setBookingBusy(false);
+                            }
+                          }}
+                        >
+                          {bookingBusy ? "Sending..." : "Submit Rental Application"}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
             {/* Stock Information */}
-            {apartment?.unitsAvailable !== undefined && (
-              <div className="stock-info">
-                <div className="stock-header">
-                  <span className="stock-icon">📊</span>
-                  <strong>Availability Status</strong>
-                </div>
-                <div className="stock-details">
-                  {apartment.unitsAvailable <= 0 ? (
-                    <span className="stock-status out-of-stock">Out of Stock</span>
-                  ) : apartment.unitsAvailable <= 2 ? (
-                    <span className="stock-status limited">Limited ({apartment.unitsAvailable} unit{apartment.unitsAvailable !== 1 ? 's' : ''} available)</span>
+            <div className="stock-info">
+              <div className="stock-header">
+                <span className="stock-icon">📊</span>
+                <strong>Availability Status</strong>
+              </div>
+              <div className="stock-details">
+                <div className="stock-row">
+                  <span className="stock-label">Viewing Slots:</span>
+                  {apartment?.viewingSlots <= 0 ? (
+                    <span className="stock-status out-of-stock">No slots available</span>
+                  ) : apartment?.viewingSlots <= 2 ? (
+                    <span className="stock-status limited">Limited ({apartment.viewingSlots} slots)</span>
                   ) : (
-                    <span className="stock-status available">Available ({apartment.unitsAvailable} units)</span>
+                    <span className="stock-status available">{apartment.viewingSlots} slots available</span>
                   )}
                 </div>
+                <div className="stock-row">
+                  <span className="stock-label">Rental Units:</span>
+                  {apartment?.availableRentalUnits <= 0 ? (
+                    <span className="stock-status out-of-stock">No units available</span>
+                  ) : apartment?.availableRentalUnits <= 2 ? (
+                    <span className="stock-status limited">Limited ({apartment.availableRentalUnits} units)</span>
+                  ) : (
+                    <span className="stock-status available">{apartment.availableRentalUnits} units available</span>
+                  )}
+                </div>
+                {apartment?.totalRentalUnits && (
+                  <div className="stock-row">
+                    <span className="stock-label">Total Units:</span>
+                    <span className="stock-status info">{apartment.totalRentalUnits} units</span>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </section>
       )}

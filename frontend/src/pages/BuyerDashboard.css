@@ -213,12 +213,13 @@
     text-align: center;
     background: white;
     transition: all 0.2s ease;
+    color: #1f6db1;
 }
 
 .stock-controls input:focus {
     outline: none;
     border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    box-shadow: 0 0 0 3px rgba(96, 133, 192, 0.1);
 }
 
 .stock-controls input:disabled {
@@ -489,6 +490,7 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    color: #000000;
 }
 
 .status-badge.pending {
@@ -594,6 +596,404 @@
     
     .stock-controls input {
         width: 100%;
+    }
+}
+
+/* Buyer Dashboard Styles */
+.buyer-dashboard {
+    padding: 2rem 0;
+}
+
+.buyer-dashboard h1 {
+    color: var(--ink-900);
+    margin-bottom: 2rem;
+    font-size: 2.5rem;
+    font-weight: 800;
+}
+
+.buyer-dashboard h2 {
+    color: var(--ink-800);
+    margin: 2rem 0 1rem 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    border-bottom: 2px solid var(--ring);
+    padding-bottom: 0.5rem;
+}
+
+/* Favorites Grid */
+.favorites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* Bookings Grid */
+.bookings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* Booking Cards */
+.booking-card {
+    background: var(--paper);
+    border: 1px solid var(--ring);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.booking-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.booking-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    border-color: var(--primary-light);
+}
+
+.booking-card:hover::before {
+    opacity: 1;
+}
+
+/* Viewing vs Rental specific styles */
+.viewing-booking::before {
+    background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+}
+
+.rental-booking::before {
+    background: linear-gradient(90deg, var(--success), var(--success-dark));
+}
+
+/* Booking Header */
+.booking-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.booking-header h3 {
+    margin: 0;
+    color: var(--ink-900);
+    font-size: 1.2rem;
+    font-weight: 700;
+    flex: 1;
+}
+
+/* Booking Type Badges */
+.booking-type-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: white;
+}
+
+.booking-type-badge.viewing {
+    background: var(--primary);
+    color: #000000;
+}
+
+.booking-type-badge.rental {
+    background: var(--success);
+    color: #000000;
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: white;
+    min-width: 80px;
+    text-align: center;
+    color: #000000;
+}
+
+/* Booking Details */
+.booking-details {
+    margin-bottom: 1.5rem;
+}
+
+.booking-details p {
+    margin: 0.5rem 0;
+    color: var(--ink-700);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.booking-details strong {
+    color: var(--ink-900);
+    font-weight: 600;
+}
+
+/* Booking Actions */
+.booking-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.booking-actions .btn {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn.primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn.primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.btn.secondary {
+    background: var(--ink-100);
+    color: var(--ink-700);
+    border: 1px solid var(--ring);
+}
+
+.btn.secondary:hover {
+    background: var(--ink-200);
+    border-color: var(--ink-300);
+}
+
+.btn.danger {
+    background: var(--error);
+    color: white;
+}
+
+.btn.danger:hover {
+    background: var(--error-dark);
+    transform: translateY(-1px);
+}
+
+.btn.success {
+    background: var(--success);
+    color: white;
+}
+
+.btn.success:hover {
+    background: var(--success-dark);
+    transform: translateY(-1px);
+}
+
+/* Reviews Section */
+.review-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.review-card {
+    background: var(--paper);
+    border: 1px solid var(--ring);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.review-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.review-head strong {
+    color: var(--ink-900);
+    font-size: 1.1rem;
+}
+
+.rating-pill {
+    background: var(--primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.review-body {
+    color: var(--ink-700);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.review-foot {
+    color: var(--ink-500);
+    font-size: 0.85rem;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.modal-content {
+    background: var(--paper);
+    border-radius: 16px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--ring);
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: var(--ink-900);
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--ink-500);
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+    background: var(--ink-100);
+    color: var(--ink-700);
+}
+
+.confirmation-details {
+    padding: 1.5rem;
+}
+
+.confirmation-section {
+    margin-bottom: 2rem;
+}
+
+.confirmation-section h3 {
+    color: var(--ink-800);
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--ring);
+    padding-bottom: 0.5rem;
+}
+
+.confirmation-section p {
+    margin: 0.5rem 0;
+    color: var(--ink-700);
+    line-height: 1.5;
+}
+
+.reference {
+    font-family: monospace;
+    background: var(--ink-100);
+    padding: 0.5rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.modal-actions {
+    padding: 1.5rem;
+    border-top: 1px solid var(--ring);
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .bookings-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .favorites-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    }
+    
+    .booking-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .booking-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .booking-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .buyer-dashboard {
+        padding: 1rem 0;
+    }
+    
+    .buyer-dashboard h1 {
+        font-size: 2rem;
+    }
+    
+    .booking-card {
+        padding: 1rem;
+    }
+    
+    .modal-content {
+        margin: 1rem;
+        max-height: calc(100vh - 2rem);
     }
 }
 

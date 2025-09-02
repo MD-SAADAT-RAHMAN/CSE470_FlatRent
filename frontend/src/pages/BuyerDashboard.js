@@ -1,6 +1,6 @@
 // frontend/src/pages/BuyerDashboard.js
 import React, { useEffect, useState } from 'react';
-import { getMyFavorites, getMyReviews, getMyBookings, cancelBooking, getBookingConfirmation } from '../services/api';
+import { getMyFavorites, getMyReviews, getMyViewingBookings, getMyRentalBookings, cancelBooking, getBookingConfirmation } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
 import Notification from '../components/Notification';
 import './BuyerDashboard.css';
@@ -8,7 +8,8 @@ import './BuyerDashboard.css';
 export default function BuyerDashboard() {
     const [favs, setFavs] = useState([]);
     const [reviews, setReviews] = useState([]);
-    const [bookings, setBookings] = useState([]);
+    const [viewingBookings, setViewingBookings] = useState([]);
+    const [rentalBookings, setRentalBookings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedBooking, setSelectedBooking] = useState(null);
     const [showConfirmation, setShowConfirmation] = useState(false);
@@ -17,14 +18,16 @@ export default function BuyerDashboard() {
     useEffect(() => {
         (async () => {
             try {
-                const [f, r, b] = await Promise.all([
+                const [f, r, v, rent] = await Promise.all([
                     getMyFavorites(),
                     getMyReviews(),
-                    getMyBookings()
+                    getMyViewingBookings(),
+                    getMyRentalBookings()
                 ]);
                 setFavs(f.data || []);
                 setReviews(r.data || []);
-                setBookings(b.data || []);
+                setViewingBookings(v.data || []);
+                setRentalBookings(rent.data || []);
             } finally {
                 setLoading(false);
             }
@@ -38,12 +41,16 @@ export default function BuyerDashboard() {
         }, 5000);
     };
 
-    const handleCancelBooking = async (bookingId) => {
+    const handleCancelBooking = async (bookingId, bookingType) => {
         if (!window.confirm('Are you sure you want to cancel this booking?')) return;
 
         try {
             await cancelBooking(bookingId);
-            setBookings(bookings.filter(b => b._id !== bookingId));
+            if (bookingType === 'viewing') {
+                setViewingBookings(prev => prev.filter(b => b._id !== bookingId));
+            } else {
+                setRentalBookings(prev => prev.filter(b => b._id !== bookingId));
+            }
             showNotification('Booking cancelled successfully', 'success');
         } catch (error) {
             showNotification(error.response?.data?.message || 'Error cancelling booking', 'error');
@@ -60,7 +67,49 @@ export default function BuyerDashboard() {
         }
     };
 
+    const formatBookingDate = (booking) => {
+        if (booking.bookingType === 'viewing') {
+            return booking.viewingDate ? new Date(booking.viewingDate).toLocaleDateString() : '—';
+        } else {
+            return booking.moveInDate ? new Date(booking.moveInDate).toLocaleDateString() : '—';
+        }
+    };
 
+    const formatBookingTime = (booking) => {
+        if (booking.bookingType === 'viewing') {
+            return booking.viewingDate ? new Date(booking.viewingDate).toLocaleTimeString() : '—';
+        } else {
+            return '—';
+        }
+    };
+
+    const formatBookingDetails = (booking) => {
+        if (booking.bookingType === 'viewing') {
+            return {
+                date: formatBookingDate(booking),
+                time: formatBookingTime(booking),
+                duration: booking.viewingDuration ? `${booking.viewingDuration} hour(s)` : '—',
+                note: booking.viewingNote
+            };
+        } else {
+            return {
+                date: formatBookingDate(booking),
+                time: '—',
+                duration: booking.leaseDuration ? `${booking.leaseDuration} months` : '—',
+                note: booking.rentalNote
+            };
+        }
+    };
+
+    const getStatusColor = (status) => {
+        const colors = {
+            'pending': 'var(--warning)',
+            'approved': 'var(--success)',
+            'declined': 'var(--error)',
+            'canceled': 'var(--ink-400)'
+        };
+        return colors[status] || colors.pending;
+    };
 
     const handlePrintConfirmation = () => {
         if (!selectedBooking) return;
@@ -69,7 +118,7 @@ export default function BuyerDashboard() {
         printWindow.document.write(`
             <html>
                 <head>
-                    <title>Booking Confirmation - ${selectedBooking.bookingReference}</title>
+                    <title>Booking Confirmation - ${selectedBooking._id}</title>
                     <style>
                         body { font-family: Arial, sans-serif; margin: 20px; }
                         .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
@@ -82,39 +131,50 @@ export default function BuyerDashboard() {
                         .status.approved { background: #10b981; }
                         .status.declined { background: #ef4444; }
                         .status.canceled { background: #6b7280; }
+                        .booking-type { padding: 5px 10px; border-radius: 4px; color: white; font-weight: bold; }
+                        .booking-type.viewing { background: #3b82f6; }
+                        .booking-type.rental { background: #10b981; }
                     </style>
                 </head>
                 <body>
-                    <div className="header">
+                    <div class="header">
                         <h1>Booking Confirmation</h1>
-                        <p>Reference: ${selectedBooking.bookingReference}</p>
+                        <p>Reference: ${selectedBooking._id}</p>
                     </div>
                     
-                    <div className="booking-details">
+                    <div class="booking-details">
                         <h2>Booking Information</h2>
-                        <p><strong>Status:</strong> <span className="status ${selectedBooking.status}">${selectedBooking.status}</span></p>
-                        <p><strong>Date:</strong> ${new Date(selectedBooking.startsAt).toLocaleDateString()}</p>
-                        <p><strong>Time:</strong> ${new Date(selectedBooking.startsAt).toLocaleTimeString()}</p>
-                        <p><strong>Type:</strong> ${selectedBooking.bookingType}</p>
-                        ${selectedBooking.note ? `<p><strong>Note:</strong> ${selectedBooking.note}</p>` : ''}
+                        <p><strong>Type:</strong> <span class="booking-type ${selectedBooking.bookingType}">${selectedBooking.bookingType}</span></p>
+                        <p><strong>Status:</strong> <span class="status ${selectedBooking.status}">${selectedBooking.status}</span></p>
+                        ${selectedBooking.bookingType === 'viewing' ? `
+                            <p><strong>Viewing Date:</strong> ${selectedBooking.viewingDate ? new Date(selectedBooking.viewingDate).toLocaleDateString() : '—'}</p>
+                            <p><strong>Viewing Time:</strong> ${selectedBooking.viewingDate ? new Date(selectedBooking.viewingDate).toLocaleTimeString() : '—'}</p>
+                            <p><strong>Duration:</strong> ${selectedBooking.viewingDuration} hour(s)</p>
+                            ${selectedBooking.viewingNote ? `<p><strong>Note:</strong> ${selectedBooking.viewingNote}</p>` : ''}
+                        ` : `
+                            <p><strong>Move-in Date:</strong> ${selectedBooking.moveInDate ? new Date(selectedBooking.moveInDate).toLocaleDateString() : '—'}</p>
+                            <p><strong>Lease Duration:</strong> ${selectedBooking.leaseDuration} months</p>
+                            ${selectedBooking.unitNumber ? `<p><strong>Unit Number:</strong> ${selectedBooking.unitNumber}</p>` : ''}
+                            ${selectedBooking.monthlyRent ? `<p><strong>Monthly Rent:</strong> ৳${selectedBooking.monthlyRent}</p>` : ''}
+                            ${selectedBooking.depositAmount ? `<p><strong>Deposit:</strong> ৳${selectedBooking.depositAmount}</p>` : ''}
+                            ${selectedBooking.rentalNote ? `<p><strong>Note:</strong> ${selectedBooking.rentalNote}</p>` : ''}
+                        `}
                     </div>
                     
-                    <div className="apartment-details">
+                    <div class="apartment-details">
                         <h2>Apartment Details</h2>
                         <p><strong>Title:</strong> ${selectedBooking.apartment?.title}</p>
                         <p><strong>Location:</strong> ${selectedBooking.apartment?.location}</p>
-                                                    <p><strong>Rent:</strong> ৳{selectedBooking.apartment?.rent}/month</p>
-                        <p><strong>Beds:</strong> ${selectedBooking.apartment?.beds}</p>
-                        <p><strong>Baths:</strong> ${selectedBooking.apartment?.baths}</p>
+                        <p><strong>Rent:</strong> ৳${selectedBooking.apartment?.rent}/month</p>
                     </div>
                     
-                    <div className="contact-details">
+                    <div class="contact-details">
                         <h2>Contact Information</h2>
                         <p><strong>Seller:</strong> ${selectedBooking.seller?.name} (${selectedBooking.seller?.email})</p>
                         <p><strong>Your Contact:</strong> ${selectedBooking.buyer?.name} (${selectedBooking.buyer?.email})</p>
                     </div>
                     
-                    <div className="footer">
+                    <div class="footer">
                         <p>Thank you for using FlatFinder!</p>
                         <p>Generated on ${new Date().toLocaleString()}</p>
                     </div>
@@ -128,63 +188,120 @@ export default function BuyerDashboard() {
     if (loading) return <div className="container"><p>Loading…</p></div>;
 
     return (
-        <div className="container">
-            <Notification
-                visible={notification.visible}
-                message={notification.message}
-                type={notification.type}
-                onClose={() => setNotification({ ...notification, visible: false })}
-            />
-            <h1>My Dashboard</h1>
+        <div className="buyer-dashboard container">
+            <Notification {...notification} />
 
-            <h2 style={{ marginTop: '1rem' }}>My Favorites</h2>
-            <div className="apartment-list">
-                {favs.map(a => <ApartmentCard key={a._id} apartment={a} />)}
+            <h1>Buyer Dashboard</h1>
+
+            <h2>My Favorites</h2>
+            <div className="favorites-grid">
+                {favs.map(fav => (
+                    <ApartmentCard key={fav._id} apartment={fav} />
+                ))}
                 {favs.length === 0 && <p>No favorites yet.</p>}
             </div>
 
-            <h2 style={{ marginTop: '2rem' }}>My Bookings</h2>
-            <div className="bookings-container">
-                {bookings.map(bk => (
-                    <div key={bk._id} className="booking-card">
-                        <div className="booking-header">
-                            <h3>{bk.apartment?.title || 'Apartment'}</h3>
-                            <span className={`status-badge ${bk.status || 'pending'}`}>
-                                {bk.status || 'pending'}
-                            </span>
-                        </div>
-
-                        <div className="booking-details">
-                            <p><strong>Date:</strong> {bk.startsAt ? new Date(bk.startsAt).toLocaleDateString() : '—'}</p>
-                            <p><strong>Time:</strong> {bk.startsAt ? new Date(bk.startsAt).toLocaleTimeString() : '—'}</p>
-                            <p><strong>Location:</strong> {bk.apartment?.location || '—'}</p>
-                            <p><strong>Rent:</strong> ৳{bk.apartment?.rent || '—'}/month</p>
-                            {bk.note && <p><strong>Note:</strong> {bk.note}</p>}
-                        </div>
-
-                        <div className="booking-actions">
-                            <button
-                                className="btn secondary"
-                                onClick={() => handleViewConfirmation(bk._id)}
-                            >
-                                View Confirmation
-                            </button>
-
-                            {bk.canBeCancelled && (
-                                <button
-                                    className="btn danger"
-                                    onClick={() => handleCancelBooking(bk._id)}
+            <h2>My Viewing Bookings</h2>
+            <div className="bookings-grid">
+                {viewingBookings.map(bk => {
+                    const details = formatBookingDetails(bk);
+                    return (
+                        <div key={bk._id} className="booking-card viewing-booking">
+                            <div className="booking-header">
+                                <h3>{bk.apartment?.title || 'Apartment'}</h3>
+                                <span className="booking-type-badge viewing">Viewing</span>
+                                <span
+                                    className="status-badge"
+                                    style={{ backgroundColor: getStatusColor(bk.status) }}
                                 >
-                                    Cancel Booking
+                                    {bk.status || 'pending'}
+                                </span>
+                            </div>
+
+                            <div className="booking-details">
+                                <p><strong>Date:</strong> {details.date}</p>
+                                <p><strong>Time:</strong> {details.time}</p>
+                                <p><strong>Duration:</strong> {details.duration}</p>
+                                <p><strong>Location:</strong> {bk.apartment?.location || '—'}</p>
+                                <p><strong>Rent:</strong> ৳{bk.apartment?.rent || '—'}/month</p>
+                                {details.note && <p><strong>Note:</strong> {details.note}</p>}
+                            </div>
+
+                            <div className="booking-actions">
+                                <button
+                                    className="btn secondary"
+                                    onClick={() => handleViewConfirmation(bk._id)}
+                                >
+                                    View Confirmation
                                 </button>
-                            )}
+
+                                {['pending', 'approved'].includes(bk.status) && (
+                                    <button
+                                        className="btn danger"
+                                        onClick={() => handleCancelBooking(bk._id, 'viewing')}
+                                    >
+                                        Cancel Booking
+                                    </button>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                ))}
-                {bookings.length === 0 && <p>No bookings yet.</p>}
+                    );
+                })}
+                {viewingBookings.length === 0 && <p>No viewing bookings yet.</p>}
             </div>
 
-            <h2 style={{ marginTop: '2rem' }}>My Reviews</h2>
+            <h2>My Rental Applications</h2>
+            <div className="bookings-grid">
+                {rentalBookings.map(bk => {
+                    const details = formatBookingDetails(bk);
+                    return (
+                        <div key={bk._id} className="booking-card rental-booking">
+                            <div className="booking-header">
+                                <h3>{bk.apartment?.title || 'Apartment'}</h3>
+                                <span className="booking-type-badge rental">Rental</span>
+                                <span
+                                    className="status-badge"
+                                    style={{ backgroundColor: getStatusColor(bk.status) }}
+                                >
+                                    {bk.status || 'pending'}
+                                </span>
+                            </div>
+
+                            <div className="booking-details">
+                                <p><strong>Move-in Date:</strong> {details.date}</p>
+                                <p><strong>Lease Duration:</strong> {details.duration}</p>
+                                <p><strong>Unit Number:</strong> {bk.unitNumber || 'Any available'}</p>
+                                <p><strong>Location:</strong> {bk.apartment?.location || '—'}</p>
+                                <p><strong>Rent:</strong> ৳{bk.apartment?.rent || '—'}/month</p>
+                                {bk.monthlyRent && <p><strong>Your Offer:</strong> ৳{bk.monthlyRent}/month</p>}
+                                {bk.depositAmount && <p><strong>Deposit:</strong> ৳{bk.depositAmount}</p>}
+                                {details.note && <p><strong>Note:</strong> {details.note}</p>}
+                            </div>
+
+                            <div className="booking-actions">
+                                <button
+                                    className="btn secondary"
+                                    onClick={() => handleViewConfirmation(bk._id)}
+                                >
+                                    View Application
+                                </button>
+
+                                {['pending', 'approved'].includes(bk.status) && (
+                                    <button
+                                        className="btn danger"
+                                        onClick={() => handleCancelBooking(bk._id, 'rental')}
+                                    >
+                                        Cancel Application
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    );
+                })}
+                {rentalBookings.length === 0 && <p>No rental applications yet.</p>}
+            </div>
+
+            <h2>My Reviews</h2>
             <ul className="review-list">
                 {reviews.map(rv => (
                     <li key={rv._id} className="review-card">
@@ -218,7 +335,7 @@ export default function BuyerDashboard() {
                         <div className="confirmation-details">
                             <div className="confirmation-section">
                                 <h3>Booking Reference</h3>
-                                <p className="reference">{selectedBooking.bookingReference}</p>
+                                <p className="reference">{selectedBooking._id}</p>
                             </div>
 
                             <div className="confirmation-section">
@@ -230,10 +347,25 @@ export default function BuyerDashboard() {
 
                             <div className="confirmation-section">
                                 <h3>Booking Details</h3>
-                                <p><strong>Date:</strong> {new Date(selectedBooking.startsAt).toLocaleDateString()}</p>
-                                <p><strong>Time:</strong> {new Date(selectedBooking.startsAt).toLocaleTimeString()}</p>
-                                <p><strong>Status:</strong> <span className={`status ${selectedBooking.status}`}>{selectedBooking.status}</span></p>
-                                {selectedBooking.note && <p><strong>Note:</strong> {selectedBooking.note}</p>}
+                                <p><strong>Type:</strong> <span className="booking-type-badge {selectedBooking.bookingType}">{selectedBooking.bookingType}</span></p>
+                                <p><strong>Status:</strong> <span className="status" style={{ backgroundColor: getStatusColor(selectedBooking.status) }}>{selectedBooking.status}</span></p>
+                                {selectedBooking.bookingType === 'viewing' ? (
+                                    <>
+                                        <p><strong>Viewing Date:</strong> {selectedBooking.viewingDate ? new Date(selectedBooking.viewingDate).toLocaleDateString() : '—'}</p>
+                                        <p><strong>Viewing Time:</strong> {selectedBooking.viewingDate ? new Date(selectedBooking.viewingDate).toLocaleTimeString() : '—'}</p>
+                                        <p><strong>Duration:</strong> {selectedBooking.viewingDuration} hour(s)</p>
+                                        {selectedBooking.viewingNote && <p><strong>Note:</strong> {selectedBooking.viewingNote}</p>}
+                                    </>
+                                ) : (
+                                    <>
+                                        <p><strong>Move-in Date:</strong> {selectedBooking.moveInDate ? new Date(selectedBooking.moveInDate).toLocaleDateString() : '—'}</p>
+                                        <p><strong>Lease Duration:</strong> {selectedBooking.leaseDuration} months</p>
+                                        {selectedBooking.unitNumber && <p><strong>Unit Number:</strong> {selectedBooking.unitNumber}</p>}
+                                        {selectedBooking.monthlyRent && <p><strong>Monthly Rent:</strong> ৳{selectedBooking.monthlyRent}</p>}
+                                        {selectedBooking.depositAmount && <p><strong>Deposit:</strong> ৳{selectedBooking.depositAmount}</p>}
+                                        {selectedBooking.rentalNote && <p><strong>Note:</strong> {selectedBooking.rentalNote}</p>}
+                                    </>
+                                )}
                             </div>
 
                             <div className="confirmation-section">

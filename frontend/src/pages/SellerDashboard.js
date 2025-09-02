@@ -1,6 +1,6 @@
 // frontend/src/pages/SellerDashboard.js
 import React, { useEffect, useState } from 'react';
-import { getMyApartments, getMyApartmentStats, getIncomingBookings, setBookingStatus, updateStockAvailability } from '../services/api';
+import { getMyApartments, getMyApartmentStats, getIncomingViewingRequests, getIncomingRentalApplications, setBookingStatus, updateStockAvailability } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
 import Notification from '../components/Notification';
 import './SellerDashboard.css';
@@ -10,7 +10,8 @@ export default function SellerDashboard() {
     const [mine, setMine] = useState([]);
     const [stats, setStats] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [incoming, setIncoming] = useState([]);
+    const [viewingRequests, setViewingRequests] = useState([]);
+    const [rentalApplications, setRentalApplications] = useState([]);
     const [busyId, setBusyId] = useState(null);
     const [stockBusyId, setStockBusyId] = useState(null);
     const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
@@ -25,21 +26,20 @@ export default function SellerDashboard() {
     useEffect(() => {
         (async () => {
             try {
-                const [a, s, inc] = await Promise.all([
+                const [a, s, v, r] = await Promise.all([
                     getMyApartments(),
                     getMyApartmentStats(),
-                    getIncomingBookings(),
+                    getIncomingViewingRequests(),
+                    getIncomingRentalApplications()
                 ]);
                 setMine(a.data);
                 setStats(s.data); // [{_id,title,views,favorites,reviews}]
-                setIncoming(inc.data || []);
+                setViewingRequests(v.data || []);
+                setRentalApplications(r.data || []);
 
                 // Debug logging for incoming bookings
-                console.log('Incoming bookings data:', inc.data);
-                if (inc.data && inc.data.length > 0) {
-                    console.log('First booking apartment data:', inc.data[0].apartment);
-                    console.log('Apartment fields available:', Object.keys(inc.data[0].apartment || {}));
-                }
+                console.log('Incoming viewing requests:', v.data);
+                console.log('Incoming rental applications:', r.data);
 
                 // Show notification for pending apartments
                 const pendingCount = a.data.filter(apt => apt.status === 'pending').length;
@@ -60,33 +60,62 @@ export default function SellerDashboard() {
 
     const byId = Object.fromEntries(stats.map(s => [s._id || s.id, s]));
 
-    const handleUpdateStock = async (apartmentId, newStock) => {
+    const handleUpdateRentalUnits = async (apartmentId, newUnits) => {
         setStockBusyId(apartmentId);
         try {
-            await updateStockAvailability(apartmentId, newStock);
+            await updateStockAvailability(apartmentId, { availableRentalUnits: newUnits });
             // Update local state
             setMine(prev => prev.map(apt =>
                 apt._id === apartmentId
-                    ? { ...apt, unitsAvailable: newStock }
+                    ? { ...apt, availableRentalUnits: newUnits }
                     : apt
             ));
-            showNotification('Stock availability updated successfully!', 'success');
+            showNotification('Rental units updated successfully!', 'success');
         } catch (error) {
-            showNotification(error.response?.data?.message || 'Error updating stock availability', 'error');
+            showNotification(error.response?.data?.message || 'Error updating rental units', 'error');
         } finally {
             setStockBusyId(null);
         }
     };
 
-    const handleBookingStatusChange = async (bookingId, newStatus) => {
+    const handleUpdateViewingSlots = async (apartmentId, newSlots) => {
+        setStockBusyId(apartmentId);
+        try {
+            await updateStockAvailability(apartmentId, { viewingSlots: newSlots });
+            // Update local state
+            setMine(prev => prev.map(apt =>
+                apt._id === apartmentId
+                    ? { ...apt, viewingSlots: newSlots }
+                    : apt
+            ));
+            showNotification('Viewing slots updated successfully!', 'success');
+        } catch (error) {
+            showNotification(error.response?.data?.message || 'Error updating viewing slots', 'error');
+        } finally {
+            setStockBusyId(null);
+        }
+    };
+
+    const handleBookingStatusChange = async (bookingId, newStatus, bookingType) => {
         setBusyId(bookingId);
         try {
             await setBookingStatus(bookingId, newStatus);
-            setIncoming(prev => prev.map(b =>
-                b._id === bookingId
-                    ? { ...b, status: newStatus }
-                    : b
-            ));
+
+            // Update the appropriate state based on booking type
+            if (bookingType === 'viewing') {
+                setViewingRequests(prev => prev.map(b =>
+                    b._id === bookingId
+                        ? { ...b, status: newStatus }
+                        : b
+                ));
+            } else {
+                setRentalApplications(prev => prev.map(b =>
+                    b._id === bookingId
+                        ? { ...b, status: newStatus }
+                        : b
+                ));
+            }
+
             showNotification(`Booking ${newStatus} successfully!`, 'success');
         } catch (error) {
             showNotification(error.response?.data?.message || `Error ${newStatus} booking`, 'error');
@@ -95,188 +124,283 @@ export default function SellerDashboard() {
         }
     };
 
+    const formatBookingDate = (booking) => {
+        if (booking.bookingType === 'viewing') {
+            return booking.viewingDate ? new Date(booking.viewingDate).toLocaleDateString() : '—';
+        } else {
+            return booking.moveInDate ? new Date(booking.moveInDate).toLocaleDateString() : '—';
+        }
+    };
+
+    const formatBookingTime = (booking) => {
+        if (booking.bookingType === 'viewing') {
+            return booking.viewingDate ? new Date(booking.viewingDate).toLocaleTimeString() : '—';
+        } else {
+            return '—';
+        }
+    };
+
+    const formatBookingDetails = (booking) => {
+        if (booking.bookingType === 'viewing') {
+            return {
+                date: formatBookingDate(booking),
+                time: formatBookingTime(booking),
+                duration: booking.viewingDuration ? `${booking.viewingDuration} hour(s)` : '—',
+                note: booking.viewingNote
+            };
+        } else {
+            return {
+                date: formatBookingDate(booking),
+                time: '—',
+                duration: booking.leaseDuration ? `${booking.leaseDuration} months` : '—',
+                note: booking.rentalNote
+            };
+        }
+    };
+
+    const getStatusColor = (status) => {
+        const colors = {
+            'pending': 'var(--warning)',
+            'approved': 'var(--success)',
+            'declined': 'var(--error)',
+            'canceled': 'var(--ink-400)'
+        };
+        return colors[status] || colors.pending;
+    };
+
     if (loading) return <div className="container"><p>Loading…</p></div>;
 
     return (
-        <div className="container">
-            <Notification
-                visible={notification.visible}
-                message={notification.message}
-                type={notification.type}
-                onClose={() => setNotification({ ...notification, visible: false })}
-            />
+        <div className="seller-dashboard container">
+            <Notification {...notification} />
+
             <h1>Seller Dashboard</h1>
 
-            {/* Quick Stats */}
-            <div className="seller-stats">
-                <div className="stat-card">
-                    <div className="stat-value">{mine.length}</div>
-                    <div className="stat-label">Total Listings</div>
-                </div>
-                <div className="stat-card">
-                    <div className="stat-value">{mine.filter(apt => apt.status === 'approved').length}</div>
-                    <div className="stat-label">Approved</div>
-                </div>
-                <div className="stat-card">
-                    <div className="stat-value">{mine.filter(apt => apt.status === 'pending').length}</div>
-                    <div className="stat-label">Pending</div>
-                </div>
-                <div className="stat-card">
-                    <div className="stat-value">{incoming.length}</div>
-                    <div className="stat-label">Viewing Requests</div>
-                </div>
-            </div>
-
-            <div className="seller-toolbar">
-                <Link to="/add-apartment" className="btn primary">Add New Apartment</Link>
-                <Link to="/messages" className="btn" style={{ marginLeft: 8 }}>Messages</Link>
-            </div>
-
-            <h2 style={{ marginTop: '1.25rem' }}>My Listings</h2>
-            <div className="seller-apartment-list">
-                {mine.map((a) => {
-                    const s = byId[a._id] || {};
-                    return (
-                        <div key={a._id} className="seller-row">
-                            <div className="seller-card-container">
-                                <ApartmentCard apartment={a} forceReveal={true} />
+            <h2>My Apartments</h2>
+            <div className="apartments-grid">
+                {mine.map(apt => (
+                    <div key={apt._id} className="apartment-card">
+                        <ApartmentCard apartment={apt} />
+                        <div className="apartment-actions">
+                            <Link to={`/add-apartment?edit=${apt._id}`} className="btn secondary">
+                                Edit
+                            </Link>
+                            <div className="stock-controls">
+                                <div className="stock-row">
+                                    <label>Rental Units:</label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        value={apt.availableRentalUnits || 0}
+                                        onChange={(e) => handleUpdateRentalUnits(apt._id, parseInt(e.target.value))}
+                                        disabled={stockBusyId === apt._id}
+                                        className="stock-input"
+                                    />
+                                </div>
+                                <div className="stock-row">
+                                    <label>Viewing Slots:</label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        value={apt.viewingSlots || 0}
+                                        onChange={(e) => handleUpdateViewingSlots(apt._id, parseInt(e.target.value))}
+                                        disabled={stockBusyId === apt._id}
+                                        className="stock-input"
+                                    />
+                                </div>
+                                {stockBusyId === apt._id && <span className="loading">Updating...</span>}
                             </div>
-                            <div className="seller-side">
-                                <div className="seller-controls-header">
-                                    <h4>Apartment Controls</h4>
-                                </div>
-                                <div className="mini-stats">
-                                    <div><b>Views:</b> {s.views ?? a.views ?? 0}</div>
-                                    <div><b>Favorites:</b> {s.favorites ?? 0}</div>
-                                    <div><b>Reviews:</b> {s.reviews ?? a.ratingsCount ?? 0}</div>
-                                    <div><b>Stock:</b> {a.unitsAvailable ?? 1} units</div>
-                                    <div><b>Status:</b> {a.status || 'pending'}</div>
-                                </div>
+                        </div>
+                        <div className="apartment-stats">
+                            <span>👁️ {byId[apt._id]?.views || 0} views</span>
+                            <span>❤️ {byId[apt._id]?.favorites || 0} favorites</span>
+                            <span>⭐ {byId[apt._id]?.reviews || 0} reviews</span>
+                        </div>
+                    </div>
+                ))}
+                {mine.length === 0 && <p>No apartments yet. <Link to="/add-apartment">Add your first apartment</Link></p>}
+            </div>
 
-                                {/* Stock Management */}
-                                <div className="stock-management">
-                                    <label>Update Stock:</label>
-                                    <div className="stock-controls">
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            value={a.unitsAvailable ?? 1}
-                                            onChange={(e) => {
-                                                const newValue = parseInt(e.target.value) || 0;
-                                                setMine(prev => prev.map(apt =>
-                                                    apt._id === a._id
-                                                        ? { ...apt, unitsAvailable: newValue }
-                                                        : apt
-                                                ));
-                                            }}
-                                            disabled={stockBusyId === a._id}
-                                            style={{ width: '60px', marginRight: '8px' }}
-                                        />
+            <h2>Incoming Viewing Requests</h2>
+            <div className="bookings-grid">
+                {viewingRequests.map(bk => {
+                    const details = formatBookingDetails(bk);
+                    return (
+                        <div key={bk._id} className="booking-card viewing-request">
+                            <div className="booking-header">
+                                <h3>{bk.apartment?.title || 'Apartment'}</h3>
+                                <span className="booking-type-badge viewing">Viewing Request</span>
+                                <span
+                                    className="status-badge"
+                                    style={{ backgroundColor: getStatusColor(bk.status) }}
+                                >
+                                    {bk.status || 'pending'}
+                                </span>
+                            </div>
+
+                            <div className="booking-details">
+                                <p><strong>From:</strong> {bk.buyer?.name || 'Unknown'} ({bk.buyer?.email || 'No email'})</p>
+                                <p><strong>Requested Date:</strong> {details.date}</p>
+                                <p><strong>Requested Time:</strong> {details.time}</p>
+                                <p><strong>Duration:</strong> {details.duration}</p>
+                                <p><strong>Location:</strong> {bk.apartment?.location || '—'}</p>
+                                {details.note && <p><strong>Note:</strong> {details.note}</p>}
+                            </div>
+
+                            <div className="booking-actions">
+                                {bk.status === 'pending' && (
+                                    <>
                                         <button
-                                            className="btn small"
-                                            onClick={() => handleUpdateStock(a._id, a.unitsAvailable)}
-                                            disabled={stockBusyId === a._id}
+                                            className="btn success"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'approved', 'viewing')}
+                                            disabled={busyId === bk._id}
                                         >
-                                            {stockBusyId === a._id ? 'Updating...' : 'Update'}
+                                            {busyId === bk._id ? 'Approving...' : 'Approve'}
                                         </button>
-                                    </div>
-                                </div>
-
-                                {/* Action Buttons */}
-                                <div className="seller-actions">
-                                    <Link className="btn ghost" to={`/apartments/${a._id}`}>Open</Link>
-                                </div>
+                                        <button
+                                            className="btn danger"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'declined', 'viewing')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            {busyId === bk._id ? 'Declining...' : 'Decline'}
+                                        </button>
+                                    </>
+                                )}
+                                {bk.status === 'approved' && (
+                                    <>
+                                        <span className="status-message">Viewing approved and scheduled</span>
+                                        <button
+                                            className="btn secondary"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'pending', 'viewing')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Mark Pending
+                                        </button>
+                                        <button
+                                            className="btn danger"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'declined', 'viewing')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Decline
+                                        </button>
+                                    </>
+                                )}
+                                {bk.status === 'declined' && (
+                                    <>
+                                        <span className="status-message">Viewing declined</span>
+                                        <button
+                                            className="btn secondary"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'pending', 'viewing')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Mark Pending
+                                        </button>
+                                        <button
+                                            className="btn success"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'approved', 'viewing')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Approve
+                                        </button>
+                                    </>
+                                )}
                             </div>
                         </div>
                     );
                 })}
-                {mine.length === 0 && <p>You haven't added any listings yet.</p>}
+                {viewingRequests.length === 0 && <p>No viewing requests yet.</p>}
             </div>
 
-            <h2 style={{ marginTop: '2rem' }}>Viewing Requests</h2>
-            <div className="bookings-container">
-                {incoming.map((bk) => (
-                    <div key={bk._id} className="booking-card">
-                        <div className="booking-header">
-                            <h3>{bk.apartment?.title || 'Apartment'}</h3>
-                            <span className={`status-badge ${bk.status || 'pending'}`}>
-                                {bk.status || 'pending'}
-                            </span>
+            <h2>Incoming Rental Applications</h2>
+            <div className="bookings-grid">
+                {rentalApplications.map(bk => {
+                    const details = formatBookingDetails(bk);
+                    return (
+                        <div key={bk._id} className="booking-card rental-application">
+                            <div className="booking-header">
+                                <h3>{bk.apartment?.title || 'Apartment'}</h3>
+                                <span className="booking-type-badge rental">Rental Application</span>
+                                <span
+                                    className="status-badge"
+                                    style={{ backgroundColor: getStatusColor(bk.status) }}
+                                >
+                                    {bk.status || 'pending'}
+                                </span>
+                            </div>
+
+                            <div className="booking-details">
+                                <p><strong>From:</strong> {bk.buyer?.name || 'Unknown'} ({bk.buyer?.email || 'No email'})</p>
+                                <p><strong>Move-in Date:</strong> {details.date}</p>
+                                <p><strong>Lease Duration:</strong> {details.duration}</p>
+                                <p><strong>Unit Number:</strong> {bk.unitNumber || 'Any available'}</p>
+                                <p><strong>Location:</strong> {bk.apartment?.location || '—'}</p>
+                                {bk.monthlyRent && <p><strong>Monthly Rent Offer:</strong> ৳{bk.monthlyRent}/month</p>}
+                                {bk.depositAmount && <p><strong>Security Deposit:</strong> ৳{bk.depositAmount}</p>}
+                                {details.note && <p><strong>Note:</strong> {details.note}</p>}
+                            </div>
+
+                            <div className="booking-actions">
+                                {bk.status === 'pending' && (
+                                    <>
+                                        <button
+                                            className="btn success"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'approved', 'rental')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            {busyId === bk._id ? 'Approving...' : 'Approve'}
+                                        </button>
+                                        <button
+                                            className="btn danger"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'declined', 'rental')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            {busyId === bk._id ? 'Declining...' : 'Decline'}
+                                        </button>
+                                    </>
+                                )}
+                                {bk.status === 'approved' && (
+                                    <>
+                                        <span className="status-message">Rental application approved</span>
+                                        <button
+                                            className="btn secondary"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'pending', 'rental')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Mark Pending
+                                        </button>
+                                        <button
+                                            className="btn danger"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'declined', 'rental')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Decline
+                                        </button>
+                                    </>
+                                )}
+                                {bk.status === 'declined' && (
+                                    <>
+                                        <span className="status-message">Rental application declined</span>
+                                        <button
+                                            className="btn secondary"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'pending', 'rental')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Mark Pending
+                                        </button>
+                                        <button
+                                            className="btn success"
+                                            onClick={() => handleBookingStatusChange(bk._id, 'approved', 'rental')}
+                                            disabled={busyId === bk._id}
+                                        >
+                                            Approve
+                                        </button>
+                                    </>
+                                )}
+                            </div>
                         </div>
-
-                        <div className="booking-details">
-                            <p><strong>Requested by:</strong> {bk.buyer?.name || bk.buyer?.email || 'Unknown'}</p>
-                            <p><strong>Date:</strong> {bk.startsAt ? new Date(bk.startsAt).toLocaleDateString() : '—'}</p>
-                            <p><strong>Time:</strong> {bk.startsAt ? new Date(bk.startsAt).toLocaleTimeString() : '—'}</p>
-                            <p><strong>Location:</strong> {bk.apartment?.location || '—'}</p>
-                            <p><strong>Rent:</strong> ৳{bk.apartment?.rent || '—'}/month</p>
-                            {bk.note && <p><strong>Note:</strong> {bk.note}</p>}
-                        </div>
-
-                        <div className="booking-actions">
-                            {/* Enhanced booking management - allow status changes */}
-                            {bk.status === 'pending' && (
-                                <>
-                                    <button
-                                        className="btn success"
-                                        disabled={busyId === bk._id}
-                                        onClick={() => handleBookingStatusChange(bk._id, 'approved')}
-                                    >
-                                        Approve
-                                    </button>
-                                    <button
-                                        className="btn danger"
-                                        disabled={busyId === bk._id}
-                                        onClick={() => handleBookingStatusChange(bk._id, 'declined')}
-                                    >
-                                        Decline
-                                    </button>
-                                </>
-                            )}
-
-                            {bk.status === 'approved' && (
-                                <>
-                                    <span className="status-message success">✓ Approved</span>
-                                    <button
-                                        className="btn secondary"
-                                        disabled={busyId === bk._id}
-                                        onClick={() => handleBookingStatusChange(bk._id, 'pending')}
-                                    >
-                                        Mark Pending
-                                    </button>
-                                    <button
-                                        className="btn danger"
-                                        disabled={busyId === bk._id}
-                                        onClick={() => handleBookingStatusChange(bk._id, 'declined')}
-                                    >
-                                        Decline
-                                    </button>
-                                </>
-                            )}
-
-                            {bk.status === 'declined' && (
-                                <>
-                                    <span className="status-message danger">✗ Declined</span>
-                                    <button
-                                        className="btn secondary"
-                                        disabled={busyId === bk._id}
-                                        onClick={() => handleBookingStatusChange(bk._id, 'pending')}
-                                    >
-                                        Mark Pending
-                                    </button>
-                                    <button
-                                        className="btn success"
-                                        disabled={busyId === bk._id}
-                                        onClick={() => handleBookingStatusChange(bk._id, 'approved')}
-                                    >
-                                        Approve
-                                    </button>
-                                </>
-                            )}
-                        </div>
-                    </div>
-                ))}
-                {incoming.length === 0 && <p>No viewing requests yet.</p>}
+                    );
+                })}
+                {rentalApplications.length === 0 && <p>No rental applications yet.</p>}
             </div>
         </div>
     );

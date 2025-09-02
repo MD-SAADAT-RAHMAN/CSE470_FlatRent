@@ -26,7 +26,11 @@ router.get('/threads', authMiddleware, async (req, res) => {
             };
         }
 
-        const rows = await Thread.find(q)
+        const rows = await Thread.find({
+            ...q,
+            // Exclude threads deleted by this user
+            'deletedBy.user': { $ne: req.user.userId }
+        })
             .populate('apartment', 'title image location rent')
             .populate('buyer', 'name email')
             .populate('seller', 'name email')
@@ -212,6 +216,18 @@ router.post('/threads/:threadId/messages', authMiddleware, async (req, res) => {
     } catch (error) {
         console.error('Error sending message:', error);
         res.status(500).json({ message: 'Error sending message', error: error.message });
+    }
+});
+
+/** DELETE thread (soft delete for user) */
+router.delete('/threads/:threadId', authMiddleware, async (req, res) => {
+    try {
+        const MessageService = require('../services/messageService');
+        const result = await MessageService.deleteThread(req.params.threadId, req.user.userId);
+        res.json(result);
+    } catch (error) {
+        console.error('Error deleting thread:', error);
+        res.status(500).json({ message: 'Error deleting thread', error: error.message });
     }
 });
 

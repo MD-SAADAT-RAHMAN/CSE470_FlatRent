@@ -9,6 +9,12 @@ const messageThreadSchema = new mongoose.Schema({
   type: { type: String, enum: ['apartment', 'admin'], default: 'apartment' }, // Type of conversation
   lastMsgAt: { type: Date, index: true },
   lastMsg: { type: String }, // for fast listing
+
+  // Per-user soft delete tracking
+  deletedBy: [{
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    deletedAt: { type: Date, default: Date.now }
+  }]
 }, { timestamps: true });
 
 // Only create the apartment thread unique index - only for apartment threads

@@ -4,6 +4,42 @@
   background: var(--paper);
 }
 
+/* Booking Type Selector */
+.booking-type-selector {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.booking-type-btn {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border);
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.booking-type-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.booking-type-btn.active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: rgb(0, 0, 0);
+}
+
+.rental-btn {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+
 /* ======= HERO SECTION ======= */
 .details-hero {
   position: relative;
@@ -633,4 +669,101 @@
   .stat:last-child {
     border-bottom: none;
   }
+}
+
+/* Availability Badges */
+.availability-badges {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.availability-badge {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.badge-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-600);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: white;
+    min-width: 100px;
+    text-align: center;
+}
+
+.badge.available {
+    background: var(--success);
+}
+
+.badge.limited {
+    background: var(--warning);
+}
+
+.badge.out-of-stock {
+    background: var(--error);
+}
+
+/* Stock Information */
+.stock-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.stock-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--ring);
+}
+
+.stock-row:last-child {
+    border-bottom: none;
+}
+
+.stock-label {
+    font-weight: 600;
+    color: var(--ink-700);
+}
+
+.stock-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: white;
+}
+
+.stock-status.available {
+    background: var(--success);
+}
+
+.stock-status.limited {
+    background: var(--warning);
+}
+
+.stock-status.out-of-stock {
+    background: var(--error);
+}
+
+.stock-status.info {
+    background: var(--primary);
 }

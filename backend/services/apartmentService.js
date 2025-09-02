@@ -265,9 +265,30 @@ class ApartmentService {
                 throw new Error('Not authorized to update this apartment');
             }
 
+            // Map legacy unitsAvailable to new availableRentalUnits
+            const updateData = { ...stockData };
+            if (stockData.unitsAvailable !== undefined) {
+                updateData.availableRentalUnits = stockData.unitsAvailable;
+                // Also update totalRentalUnits if not set
+                if (apartment.totalRentalUnits === undefined || apartment.totalRentalUnits === 1) {
+                    updateData.totalRentalUnits = Math.max(stockData.unitsAvailable, 1);
+                }
+            }
+
+            // Handle direct new field updates
+            if (stockData.availableRentalUnits !== undefined) {
+                updateData.availableRentalUnits = stockData.availableRentalUnits;
+            }
+            if (stockData.totalRentalUnits !== undefined) {
+                updateData.totalRentalUnits = stockData.totalRentalUnits;
+            }
+            if (stockData.viewingSlots !== undefined) {
+                updateData.viewingSlots = stockData.viewingSlots;
+            }
+
             const updatedApartment = await Apartment.findByIdAndUpdate(
                 apartmentId,
-                stockData,
+                updateData,
                 { new: true, runValidators: true }
             ).populate('owner', 'name email role');
 

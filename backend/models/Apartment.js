@@ -11,8 +11,21 @@ const apartmentSchema = new mongoose.Schema({
   size: { type: String, required: true },
   image: { type: String },
 
-  // NEW: Stock Availability System
-  unitsAvailable: { type: Number, default: 1, min: 0 },
+  // NEW: Viewing System
+  viewingSlots: { type: Number, default: 5, min: 0 }, // Max viewings per day
+  viewingHours: { type: String, default: "9:00-17:00" }, // When viewings are allowed
+
+  // NEW: Rental Units System
+  totalRentalUnits: { type: Number, default: 1, min: 0 }, // Total units for rent
+  availableRentalUnits: { type: Number, default: 1, min: 0 }, // Currently available
+  unitDetails: [{
+    unitNumber: { type: String, required: true },
+    status: { type: String, enum: ['available', 'rented', 'reserved'], default: 'available' },
+    rentedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    rentedAt: { type: Date }
+  }],
+
+  // Legacy fields (keeping for backward compatibility)
   isFurnished: { type: Boolean, default: false },
   maxOccupants: { type: Number, default: 2 },
 
@@ -42,18 +55,31 @@ const apartmentSchema = new mongoose.Schema({
 // helpful indexes
 apartmentSchema.index({ owner: 1, createdAt: -1 });
 apartmentSchema.index({ isFeatured: 1, updatedAt: -1 });
-apartmentSchema.index({ unitsAvailable: 1 }); // For stock availability queries
+apartmentSchema.index({ availableRentalUnits: 1 }); // For rental availability queries
+apartmentSchema.index({ viewingSlots: 1 }); // For viewing availability queries
 
-// Virtual for availability status
-apartmentSchema.virtual('availabilityStatus').get(function () {
-  if (this.unitsAvailable <= 0) return 'out-of-stock';
-  if (this.unitsAvailable <= 2) return 'limited';
+// Virtual for rental availability status
+apartmentSchema.virtual('rentalAvailabilityStatus').get(function () {
+  if (this.availableRentalUnits <= 0) return 'out-of-stock';
+  if (this.availableRentalUnits <= 2) return 'limited';
   return 'available';
 });
 
-// Virtual for out-of-stock check
-apartmentSchema.virtual('isOutOfStock').get(function () {
-  return this.unitsAvailable <= 0;
+// Virtual for viewing availability status
+apartmentSchema.virtual('viewingAvailabilityStatus').get(function () {
+  if (this.viewingSlots <= 0) return 'no-viewings';
+  if (this.viewingSlots <= 2) return 'limited-viewings';
+  return 'viewings-available';
+});
+
+// Virtual for rental out-of-stock check
+apartmentSchema.virtual('isRentalOutOfStock').get(function () {
+  return this.availableRentalUnits <= 0;
+});
+
+// Virtual for viewing availability check
+apartmentSchema.virtual('hasViewingSlots').get(function () {
+  return this.viewingSlots > 0;
 });
 
 // Optional virtual score (not persisted)
