@@ -161,7 +161,8 @@ class BookingService {
         try {
             return await Booking.find({
                 buyer: userId,
-                bookingType: 'viewing'
+                bookingType: 'viewing',
+                status: { $ne: 'canceled' }
             })
                 .populate('apartment', 'title location rent image')
                 .populate('seller', 'name email')
@@ -176,7 +177,8 @@ class BookingService {
         try {
             return await Booking.find({
                 buyer: userId,
-                bookingType: 'rental'
+                bookingType: 'rental',
+                status: { $ne: 'canceled' }
             })
                 .populate('apartment', 'title location rent image')
                 .populate('seller', 'name email')
