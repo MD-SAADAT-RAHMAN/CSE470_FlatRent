@@ -58,9 +58,9 @@ class ApartmentService {
         try {
             const actualLimit = Math.max(1, Math.min(50, Number(limit)));
 
-            // Get all approved and visible apartments
+            // Get all approved and visible apartments that have stock available
             const allApartments = await Apartment.find({
-                unitsAvailable: { $gt: 0 },
+                availableRentalUnits: { $gt: 0 },
                 status: 'approved',
                 visible: true
             }).populate('owner', 'name email role');
@@ -92,10 +92,17 @@ class ApartmentService {
                             owner: apartment.owner,
                             status: apartment.status,
                             visible: apartment.visible,
-                            unitsAvailable: apartment.unitsAvailable,
+                            // Use the new stock fields expected by the frontend
+                            availableRentalUnits: apartment.availableRentalUnits,
+                            totalRentalUnits: apartment.totalRentalUnits,
                             isFeatured: apartment.isFeatured,
                             createdAt: apartment.createdAt,
                             updatedAt: apartment.updatedAt,
+                            // Flatten rating stats for the card component
+                            avgRating: Math.round(avgRating * 10) / 10,
+                            ratingsCount: reviewsCount,
+                            reviewsCount,
+                            // Keep detailed stats if needed elsewhere
                             stats: {
                                 favoritesCount,
                                 reviewsCount,

@@ -1,6 +1,6 @@
 // src/pages/ApartmentList.js
 import React, { useState, useEffect } from 'react';
-import api from '../services/api';
+import api, { getTrendingApartments } from '../services/api';
 import ApartmentCard from '../components/ApartmentCard';
 import FilterBar from "../components/FilterBar";
 
@@ -17,17 +17,31 @@ function ApartmentList() {
   });
   const [loading, setLoading] = useState(true); // Track loading state
   const [error, setError] = useState(null); // Store error message
+  const [trendingIds, setTrendingIds] = useState(new Set());
 
   // Fetch apartments from the API
   useEffect(() => {
-    api.get('/apartments')
-      .then((response) => {
-        setApartments(response.data); // Set apartments data
-        setLoading(false); // Set loading to false when data is fetched
-      })
-      .catch((error) => {
-        setError("Error fetching apartments!"); // Set error message
+    Promise.all([
+      api.get('/apartments'),
+      getTrendingApartments(50)
+    ])
+      .then(([allRes, trendingRes]) => {
+        setApartments(allRes.data);
+        const ids = new Set((trendingRes.data || []).map(a => a._id));
+        setTrendingIds(ids);
         setLoading(false);
+      })
+      .catch(() => {
+        // Fallback: still show apartments even if trending call fails
+        api.get('/apartments')
+          .then((response) => {
+            setApartments(response.data);
+            setLoading(false);
+          })
+          .catch(() => {
+            setError("Error fetching apartments!");
+            setLoading(false);
+          });
       });
   }, []);
 
@@ -72,9 +86,13 @@ function ApartmentList() {
         <p>No apartments available</p>
       ) : (
         <div className="apartment-list">
-          {filteredApartments.map(apartment => (
-            <ApartmentCard key={apartment._id} apartment={apartment} />
-          ))}
+          {filteredApartments.map(apartment => {
+            const isTrending = trendingIds.has(apartment._id);
+            const withTag = isTrending ? { ...apartment, tag: 'TRENDING' } : apartment;
+            return (
+              <ApartmentCard key={apartment._id} apartment={withTag} />
+            );
+          })}
         </div>
       )}
     </div>

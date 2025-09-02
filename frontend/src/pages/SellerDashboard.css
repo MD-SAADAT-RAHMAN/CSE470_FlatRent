@@ -535,7 +535,7 @@
     background: var(--paper);
     border: 1px solid var(--ring);
     border-radius: 16px;
-    padding: 1.5rem;
+    /* padding: 1.5rem; */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     transition: all 0.3s ease;
 }

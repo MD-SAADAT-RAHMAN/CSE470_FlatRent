@@ -29,12 +29,14 @@ export default function ApartmentCard({ apartment, forceReveal = false }) {
         <Link to={`/apartments/${apartment._id}`} className={`apartment-card ${getAvailabilityClass()}`}>
             <div className="card-image">
                 <img src={apartment.image || '/placeholder.jpg'} alt={apartment.title} />
-                {getAvailabilityBadge()}
-                {apartment.isFeatured && <span className="featured-badge">Featured</span>}
-                {apartment.tag && <span className="tag-badge">{apartment.tag}</span>}
-                {forceReveal && apartment.status && (
-                    <span className={`status-badge ${apartment.status}`}>{apartment.status}</span>
-                )}
+                <div className="badge-stack">
+                    {/* {apartment.tag && <span className="tag-badge">{apartment.tag}</span>} */}
+                    {apartment.isFeatured && <span className="featured-badge">Featured</span>}
+                    {getAvailabilityBadge()}
+                    {forceReveal && apartment.status && (
+                        <span className={`status-badge ${apartment.status}`}>{apartment.status}</span>
+                    )}
+                </div>
             </div>
 
             <div className="card-content">

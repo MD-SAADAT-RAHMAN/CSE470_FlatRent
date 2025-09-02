@@ -47,17 +47,24 @@
   transform: none;
 }
 
-.availability-badge {
-  /* position: absolute; */
-  top: 12px;
+.badge-stack {
+  position: absolute;
+  top: 10px;
   right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  z-index: 2;
+}
+
+.availability-badge {
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  z-index: 2;
 }
 
 .availability-badge.available {
@@ -76,9 +83,6 @@
 }
 
 .featured-badge {
-  position: absolute;
-  top: 40px;
-  right: 12px;
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 12px;
@@ -87,13 +91,9 @@
   color: white;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  z-index: 2;
 }
 
 .tag-badge {
-  position: absolute;
-  top: 40px;
-  right: 12px;
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 12px;
@@ -102,20 +102,15 @@
   color: white;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  z-index: 2;
 }
 
 .status-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  z-index: 2;
 }
 
 .status-badge.pending {
