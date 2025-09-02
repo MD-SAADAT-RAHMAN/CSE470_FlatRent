@@ -249,6 +249,10 @@
 .alert-content strong{ display:block; font-size:16px; font-weight:700; margin-bottom:8px; }
 .alert-content p{ margin:0; font-size:14px; line-height:1.5; }
 
+.owner-name{
+  font-size:24px; font-weight:700; color:var(--ink-700); padding-left:12px;
+}
+
 /* ===================== Animations ===================== */
 @keyframes slideInUp{ from{opacity:0; transform:translateY(30px);} to{opacity:1; transform:translateY(0);} }
 @keyframes pulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }

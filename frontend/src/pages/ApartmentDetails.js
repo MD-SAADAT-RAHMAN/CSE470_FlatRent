@@ -205,7 +205,7 @@ export default function ApartmentDetails() {
 
             <div className="hero-actions">
               <FavoriteButton apartmentId={apartment._id} />
-              {isAuthed && user?._id === apartment?.owner?._id && (
+              {isAuthed && (user?._id === apartment?.owner?._id || user?.role === 'admin') && (
                 <button className="action-btn delete-btn" onClick={handleDeleteApartment}>
                   <span className="btn-icon">🗑️</span>
                   <span className="btn-text">Delete Apartment</span>
