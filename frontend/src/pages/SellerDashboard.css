@@ -535,7 +535,7 @@
     background: var(--paper);
     border: 1px solid var(--ring);
     border-radius: 16px;
-    /* padding: 1.5rem; */
+    /* padding: 2px; */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     transition: all 0.3s ease;
 }
@@ -547,12 +547,14 @@
 }
 
 .apartment-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    display: flex
+;
     margin-top: 1rem;
     padding-top: 1rem;
     border-top: 1px solid var(--ring);
+    align-items: center;
+    justify-content: space-evenly;
+
 }
 
 .stock-controls {
@@ -857,9 +859,6 @@
         padding: 1rem;
     }
     
-    .apartment-card {
-        padding: 1rem;
-    }
 }
 
 /* Stock Controls Styling */

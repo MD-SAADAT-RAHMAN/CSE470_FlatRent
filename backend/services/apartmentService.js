@@ -79,6 +79,14 @@ class ApartmentService {
 
                         // Count 5-star reviews
                         const fiveStarReviews = reviews.filter(r => r.rating === 5).length;
+                        const fiveStarUniqueUsers = new Set(
+                            reviews.filter(r => r.rating === 5 && r.user).map(r => String(r.user))
+                        ).size;
+
+                        // Enforce: at least two 5-star ratings from different users
+                        if (fiveStarUniqueUsers < 2) {
+                            return null; // exclude from trending
+                        }
 
                         return {
                             _id: apartment._id,
@@ -117,14 +125,17 @@ class ApartmentService {
                 })
             );
 
+            // Remove apartments that didn't meet the 5-star unique user requirement
+            const filtered = apartmentsWithStats.filter(Boolean);
+
             // Sort by trending score (favorites + reviews + 5-star reviews)
-            apartmentsWithStats.sort((a, b) => {
+            filtered.sort((a, b) => {
                 const scoreA = (a.stats.favoritesCount * 2) + a.stats.reviewsCount + (a.stats.fiveStarReviews * 3);
                 const scoreB = (b.stats.favoritesCount * 2) + b.stats.reviewsCount + (b.stats.fiveStarReviews * 3);
                 return scoreB - scoreA;
             });
 
-            return apartmentsWithStats.slice(0, actualLimit);
+            return filtered.slice(0, actualLimit);
         } catch (error) {
             throw error;
         }

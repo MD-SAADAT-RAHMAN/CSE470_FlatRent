@@ -30,7 +30,9 @@ export default function ApartmentCard({ apartment, forceReveal = false }) {
             <div className="card-image">
                 <img src={apartment.image || '/placeholder.jpg'} alt={apartment.title} />
                 <div className="badge-stack">
-                    {/* {apartment.tag && <span className="tag-badge">{apartment.tag}</span>} */}
+                    {apartment.tag && apartment.tag !== 'FEATURED' && (
+                        <span className="tag-badge">{apartment.tag}</span>
+                    )}
                     {apartment.isFeatured && <span className="featured-badge">Featured</span>}
                     {getAvailabilityBadge()}
                     {forceReveal && apartment.status && (

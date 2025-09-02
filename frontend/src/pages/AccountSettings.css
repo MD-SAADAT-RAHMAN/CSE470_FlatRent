@@ -273,6 +273,8 @@
     background: var(--paper);
     color: var(--ink-700);
     border: 1px solid var(--ring);
+    padding: 10px 20px;
+    margin: 10px 5px;
 }
 
 .btn.secondary:hover {
