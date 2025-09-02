@@ -55,7 +55,10 @@
 .stat:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,.1); }
 .stat-value{
   font-size:2rem; font-weight:800; margin-bottom:8px; color:var(--ink-900);
-  background:linear-gradient(135deg, var(--brand-600), color-mix(in oklab, var(--brand-600) 85%, black));
+  /* background:linear-gradient(135deg, var(--brand-600), color-mix(in oklab, var(--brand-600) 85%, black)); */
+  
+  background: linear-gradient(135deg, #50662e,
+  color-mix(in oklab, #0d1600ad 85%, #000000));
   -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
 }
 .stat-label{ font-size:.875rem; font-weight:600; color:var(--ink-400); text-transform:uppercase; letter-spacing:.5px; }

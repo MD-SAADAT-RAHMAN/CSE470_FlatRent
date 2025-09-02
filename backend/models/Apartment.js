@@ -39,7 +39,7 @@ const apartmentSchema = new mongoose.Schema({
   viewsUpdatedAt: { type: Date }, // last time we updated the decayed counter
 
   // NEW: soft delete
-  visible: { type: Boolean, default: true, index: true }, // <— NEW
+  visible: { type: Boolean, default: true, index: true }, // true if the apartment is visible to the public
 
   // NEW: approval workflow
   status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending', index: true },
@@ -50,7 +50,7 @@ const apartmentSchema = new mongoose.Schema({
     ref: 'User',
     required: true,
   },
-}, { timestamps: true });
+}, { timestamps: true }); // timestamps: true adds createdAt and updatedAt fields to the schema
 
 // helpful indexes
 apartmentSchema.index({ owner: 1, createdAt: -1 });

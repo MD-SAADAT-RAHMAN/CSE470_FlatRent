@@ -85,7 +85,7 @@ bookingSchema.pre('save', function (next) {
     }
   }
 
-  // Set cancellation deadline based on policy
+  // Set cancellation deadline based on policy, 24h, 48h, no-refund
   const relevantDate = this.bookingType === 'viewing' ? this.viewingDate : this.moveInDate;
   if (relevantDate && this.cancellationPolicy) {
     const hours = this.cancellationPolicy === '24h' ? 24 :
@@ -96,7 +96,7 @@ bookingSchema.pre('save', function (next) {
   next();
 });
 
-// Virtual for checking if booking can be cancelled
+// Virtual for checking if booking can be cancelled, pending, approved, declined, canceled
 bookingSchema.virtual('canBeCancelled').get(function () {
   if (!this.canCancel) return false;
   if (this.status === 'canceled' || this.status === 'declined') return false;

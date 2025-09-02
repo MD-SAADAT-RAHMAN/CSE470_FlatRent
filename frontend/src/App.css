@@ -36,7 +36,7 @@ html, body, #root { height: 100%; }
 }
 
 .stats-bar { display:flex; gap:1rem; flex-wrap:nowrap; justify-content: space-evenly;}
-.stat { background:#1113; border:1px solid #ffffff22; padding:1rem; border-radius:12px; min-width:120px; text-align:center; }
+.stat { background:#3b4b0a33; border:1px solid #ffffff22; padding:1rem; border-radius:12px; min-width:120px; text-align:center; }
 .stat-value { font-size:1.35rem; font-weight:700; }
 .stat-label { font-size:.8rem; opacity:.8; }
 
@@ -134,6 +134,8 @@ html, body, #root { height: 100%; }
   .stat-label {
     font-size: 0.7rem;
   }
+
+  
   
   .admin-actions, .seller-side {
     flex-direction: column;
