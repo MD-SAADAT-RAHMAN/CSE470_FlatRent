@@ -1,6 +1,6 @@
 // frontend/src/pages/Messages.js
 import React, { useEffect, useState } from "react";
-import { getMyThreads, getThreadMessages, sendThreadMessage } from "../services/api";
+import { getMyThreads, getThreadMessages, sendThreadMessage, deleteThread } from "../services/api";
 import Notification from "../components/Notification";
 import './Messages.css';
 import { useSearchParams } from "react-router-dom";
@@ -87,8 +87,8 @@ export default function Messages() {
             setShowActions(false);
             setShowDeleteConfirm(false);
 
-            // TODO: Add API call to delete conversation on backend
-            // await deleteThread(active._id);
+            // Persist per-user soft delete
+            await deleteThread(active._id);
 
         } catch (error) {
             console.error('Error deleting conversation:', error);

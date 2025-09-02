@@ -11,6 +11,8 @@ export default function AccountSettings() {
     const [loading, setLoading] = useState(false);
     const [notification, setNotification] = useState({ visible: false, message: '', type: 'info' });
     const [showEditPopup, setShowEditPopup] = useState(false);
+    const [showDelete, setShowDelete] = useState(false);
+    const [deletePassword, setDeletePassword] = useState('');
     const [editForm, setEditForm] = useState({
         name: '',
         email: '',
@@ -35,13 +37,6 @@ export default function AccountSettings() {
         confirmPassword: ''
     });
 
-    // Preferences state
-    const [preferences, setPreferences] = useState({
-        emailNotifications: true,
-        smsNotifications: false,
-        marketingEmails: false,
-        profileVisibility: 'public'
-    });
 
     const showNotification = (message, type = 'info') => {
         setNotification({ visible: true, message, type });
@@ -82,10 +77,7 @@ export default function AccountSettings() {
         }
     };
 
-    const handlePreferenceChange = (key, value) => {
-        setPreferences(prev => ({ ...prev, [key]: value }));
-        showNotification('Preference updated!', 'success');
-    };
+    // Preferences tab removed (UI-only previously)
 
     const openEditPopup = () => {
         setEditForm({
@@ -114,6 +106,36 @@ export default function AccountSettings() {
             showNotification(error.response?.data?.message || 'Error updating profile. Please try again.', 'error');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleDeleteAccount = async (e) => {
+        e.preventDefault();
+        if (!deletePassword) return;
+        setLoading(true);
+        try {
+            await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5001/api'}/users/me`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+                },
+                body: JSON.stringify({ currentPassword: deletePassword }),
+            }).then(async (r) => {
+                if (!r.ok) {
+                    const data = await r.json().catch(() => ({}));
+                    throw new Error(data.message || 'Failed to delete account');
+                }
+            });
+            showNotification('Account deleted. Redirecting to home...', 'success');
+            localStorage.removeItem('token');
+            window.location.href = '/';
+        } catch (err) {
+            showNotification(err.message || 'Error deleting account', 'error');
+        } finally {
+            setLoading(false);
+            setDeletePassword('');
+            setShowDelete(false);
         }
     };
 
@@ -200,133 +222,10 @@ export default function AccountSettings() {
                     {loading ? 'Changing...' : 'Change Password'}
                 </button>
             </form>
-
-            <div className="security-options">
-                <h4>Additional Security</h4>
-                <div className="security-item">
-                    <div className="security-info">
-                        <h5>Two-Factor Authentication</h5>
-                        <p>Add an extra layer of security to your account</p>
-                    </div>
-                    <button className="btn secondary">Enable 2FA</button>
-                </div>
-
-                <div className="security-item">
-                    <div className="security-info">
-                        <h5>Login History</h5>
-                        <p>View recent login attempts and locations</p>
-                    </div>
-                    <button className="btn secondary">View History</button>
-                </div>
-            </div>
         </div>
     );
 
-    const renderPreferencesTab = () => (
-        <div className="settings-section">
-            <h3>Preferences & Notifications</h3>
-
-            <div className="preferences-group">
-                <h4>Email Notifications</h4>
-                <div className="preference-item">
-                    <div className="preference-info">
-                        <h5>Account Updates</h5>
-                        <p>Receive emails about important account changes</p>
-                    </div>
-                    <label className="toggle">
-                        <input
-                            type="checkbox"
-                            checked={preferences.emailNotifications}
-                            onChange={(e) => handlePreferenceChange('emailNotifications', e.target.checked)}
-                        />
-                        <span className="slider"></span>
-                    </label>
-                </div>
-
-                <div className="preference-item">
-                    <div className="preference-info">
-                        <h5>Marketing Emails</h5>
-                        <p>Receive promotional offers and updates</p>
-                    </div>
-                    <label className="toggle">
-                        <input
-                            type="checkbox"
-                            checked={preferences.marketingEmails}
-                            onChange={(e) => handlePreferenceChange('marketingEmails', e.target.checked)}
-                        />
-                        <span className="slider"></span>
-                    </label>
-                </div>
-            </div>
-
-            <div className="preferences-group">
-                <h4>Profile Visibility</h4>
-                <div className="form-group">
-                    <label htmlFor="profileVisibility">Who can see your profile</label>
-                    <select
-                        id="profileVisibility"
-                        value={preferences.profileVisibility}
-                        onChange={(e) => handlePreferenceChange('profileVisibility', e.target.value)}
-                    >
-                        <option value="public">Public - Everyone can see</option>
-                        <option value="friends">Friends only</option>
-                        <option value="private">Private - Only you can see</option>
-                    </select>
-                </div>
-            </div>
-
-            {user?.role === 'seller' && (
-                <div className="preferences-group">
-                    <h4>Seller Preferences</h4>
-                    <div className="preference-item">
-                        <div className="preference-info">
-                            <h5>Auto-Reply to Messages</h5>
-                            <p>Automatically respond to new messages</p>
-                        </div>
-                        <label className="toggle">
-                            <input type="checkbox" />
-                            <span className="slider"></span>
-                        </label>
-                    </div>
-
-                    <div className="preference-item">
-                        <div className="preference-info">
-                            <h5>Business Hours</h5>
-                            <p>Set your availability for viewings</p>
-                        </div>
-                        <button className="btn secondary">Configure Hours</button>
-                    </div>
-                </div>
-            )}
-
-            {user?.role === 'admin' && (
-                <div className="preferences-group">
-                    <h4>Admin Preferences</h4>
-                    <div className="preference-item">
-                        <div className="preference-info">
-                            <h5>Moderation Alerts</h5>
-                            <p>Get notified about flagged content</p>
-                        </div>
-                        <label className="toggle">
-                            <input type="checkbox" defaultChecked />
-                            <span className="slider"></span>
-                        </label>
-                    </div>
-
-                    <div className="preference-item">
-                        <div className="preference-info">
-                            <h5>System Reports</h5>
-                            <p>Receive daily system health reports</p>
-                        </div>
-                        <label className="toggle">
-                            <input type="checkbox" />
-                            <span className="slider"></span>
-                        </label>
-                    </div>
-                </div>
-            )}
-        </div>
-    );
+    // Preferences tab removed
 
     const renderDataTab = () => (
         <div className="settings-section">
@@ -335,18 +234,10 @@ export default function AccountSettings() {
             <div className="data-actions">
                 <div className="data-item">
                     <div className="data-info">
-                        <h4>Download Your Data</h4>
-                        <p>Get a copy of all your data in a portable format</p>
-                    </div>
-                    <button className="btn secondary">Download Data</button>
-                </div>
-
-                <div className="data-item">
-                    <div className="data-info">
                         <h4>Delete Account</h4>
                         <p>Permanently delete your account and all associated data</p>
                     </div>
-                    <button className="btn danger">Delete Account</button>
+                    <button className="btn danger" onClick={() => setShowDelete(true)}>Delete Account</button>
                 </div>
             </div>
 
@@ -361,7 +252,6 @@ export default function AccountSettings() {
     const tabs = [
         { id: 'profile', label: 'Profile', icon: 'profile' },
         { id: 'security', label: 'Security', icon: 'lock' },
-        { id: 'preferences', label: 'Preferences', icon: 'gear' },
         { id: 'data', label: 'Data & Privacy', icon: 'shield' }
     ];
 
@@ -401,7 +291,7 @@ export default function AccountSettings() {
                     <div className="settings-content">
                         {activeTab === 'profile' && renderProfileTab()}
                         {activeTab === 'security' && renderSecurityTab()}
-                        {activeTab === 'preferences' && renderPreferencesTab()}
+                        {/* Preferences tab removed */}
                         {activeTab === 'data' && renderDataTab()}
                     </div>
                 </div>
@@ -491,6 +381,35 @@ export default function AccountSettings() {
                                 <button type="submit" className="btn primary" disabled={loading}>
                                     {loading ? 'Updating...' : 'Update Profile'}
                                 </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Delete Account Modal */}
+            {showDelete && (
+                <div className="modal-overlay profile-edit-overlay">
+                    <div className="modal-content profile-edit-modal">
+                        <div className="modal-header">
+                            <h3>Confirm Account Deletion</h3>
+                            <button className="close-btn" onClick={() => setShowDelete(false)}>×</button>
+                        </div>
+                        <form onSubmit={handleDeleteAccount} className="settings-form">
+                            <div className="form-group">
+                                <label htmlFor="delete-current">Enter Current Password</label>
+                                <input
+                                    type="password"
+                                    id="delete-current"
+                                    value={deletePassword}
+                                    onChange={(e) => setDeletePassword(e.target.value)}
+                                    placeholder="Current password"
+                                    required
+                                />
+                            </div>
+                            <div className="modal-actions">
+                                <button type="button" className="btn secondary" onClick={() => setShowDelete(false)}>Cancel</button>
+                                <button type="submit" className="btn danger" disabled={loading}>{loading ? 'Deleting...' : 'Delete Account'}</button>
                             </div>
                         </form>
                     </div>

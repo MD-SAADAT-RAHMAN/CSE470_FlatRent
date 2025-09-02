@@ -94,3 +94,28 @@ router.put('/password', authMiddleware, async (req, res) => {
 });
 
 module.exports = router;
+/** DELETE delete my account (requires current password) */
+router.delete('/me', authMiddleware, async (req, res) => {
+    try {
+        const { currentPassword } = req.body || {};
+        if (!currentPassword) {
+            return res.status(400).json({ message: 'Current password is required' });
+        }
+
+        const user = await User.findById(req.user.userId);
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        const isValid = await user.comparePassword(currentPassword);
+        if (!isValid) {
+            return res.status(400).json({ message: 'Current password is incorrect' });
+        }
+
+        await User.findByIdAndDelete(user._id);
+        res.json({ message: 'Account deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting account:', error);
+        res.status(500).json({ message: 'Error deleting account', error: error.message });
+    }
+});

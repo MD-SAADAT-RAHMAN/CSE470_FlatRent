@@ -77,6 +77,7 @@ export const startThread = (apartmentId) => api.post('/messages/threads', { apar
 export const startAdminThread = (userId) => api.post('/messages/threads', { userId });
 export const getThreadMessages = (threadId) => api.get(`/messages/threads/${threadId}/messages`);
 export const sendThreadMessage = (threadId, payload) => api.post(`/messages/threads/${threadId}/messages`, payload);
+export const deleteThread = (threadId) => api.delete(`/messages/threads/${threadId}`);
 
 // bookings - new viewing/rental system
 export const createViewingBooking = (apartmentId, viewingDate, viewingDuration, viewingNote) =>

@@ -48,7 +48,7 @@
 }
 
 .availability-badge {
-  position: absolute;
+  /* position: absolute; */
   top: 12px;
   right: 12px;
   padding: 4px 8px;
