@@ -228,7 +228,7 @@ export default function BuyerDashboard() {
                                 <span className="booking-type-badge viewing">Viewing</span>
                                 <span
                                     className="status-badge"
-                                    // style={{ backgroundColor: getStatusColor(bk.status) }}
+                                // style={{ backgroundColor: getStatusColor(bk.status) }}
                                 >
                                     {bk.status || 'pending'}
                                 </span>
@@ -277,7 +277,7 @@ export default function BuyerDashboard() {
                                 <span className="booking-type-badge rental">Rental</span>
                                 <span
                                     className="status-badge"
-                                    // style={{ backgroundColor: getStatusColor(bk.status) }}
+                                // style={{ backgroundColor: getStatusColor(bk.status) }}
                                 >
                                     {bk.status || 'pending'}
                                 </span>

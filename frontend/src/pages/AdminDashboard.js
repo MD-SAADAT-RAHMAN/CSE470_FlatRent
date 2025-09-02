@@ -7,7 +7,6 @@ import {
     getPendingApartments,
     featureApartment,
     unfeatureApartment,
-    getFlags,
     setApartmentVisibility,
     setUserActive,
     setApartmentStatus,
@@ -23,7 +22,7 @@ export default function AdminDashboard() {
     const [recent, setRecent] = useState([]);
     const [pending, setPending] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [flags, setFlags] = useState([]);
+    // Flags removed
     const [users, setUsers] = useState([]);
     const [reviews, setReviews] = useState([]);
     const [actBusy, setActBusy] = useState(null); // apartment id while toggling
@@ -32,18 +31,16 @@ export default function AdminDashboard() {
     useEffect(() => {
         (async () => {
             try {
-                const [m, r, p, f, u, rev] = await Promise.all([
+                const [m, r, p, u, rev] = await Promise.all([
                     getAdminMetrics(),
                     getAdminRecentApartments(),
                     getPendingApartments(),
-                    getFlags().catch(() => ({ data: [] })),
                     api.get('/admin/users').catch(() => ({ data: [] })),
                     api.get('/admin/reviews/recent').catch(() => ({ data: [] })),
                 ]);
                 setMetrics(m.data);
                 setRecent(r.data);
                 setPending(p.data);
-                setFlags(f.data || []);
                 setUsers(u.data || []);
                 setReviews(rev.data || []);
             } finally {
@@ -205,37 +202,7 @@ export default function AdminDashboard() {
                 {reviews.length === 0 && <p>No reviews found.</p>}
             </div>
 
-            <h2 style={{ marginTop: '2rem' }}>Flags</h2>
-            <p style={{ color: '#6b7280', marginBottom: '1rem' }}>
-                Flags are reports from users about inappropriate content, spam, or violations.
-                Review and take action on flagged items to maintain platform quality.
-            </p>
-            <ul className="flags-list">
-                {flags.map((fl) => (
-                    <li key={fl._id} className="flag-row">
-                        <div className="flag-main">
-                            <b>{fl.kind}</b> — {fl.reason || 'No reason'}
-                            <small style={{ marginLeft: 8 }}>{fl.createdAt ? new Date(fl.createdAt).toLocaleString() : ''}</small>
-                        </div>
-                        <div className="flag-actions">
-                            {fl.kind === 'apartment' && (
-                                <button className="btn" onClick={async () => {
-                                    await setApartmentVisibility(fl.refId, false);
-                                }}>Hide listing</button>
-                            )}
-                            <button className="btn ghost" onClick={async () => {
-                                // basic: deactivate reporter; adjust if you store target user
-                                if (fl.reporter) await setUserActive(fl.reporter, false);
-                            }}>Deactivate user</button>
-                            <button className="btn" onClick={async () => {
-                                await api.post(`/admin/flags/${fl._id}/close`);
-                                setFlags(list => list.filter(x => x._id !== fl._id));
-                            }}>Close flag</button>
-                        </div>
-                    </li>
-                ))}
-                {flags.length === 0 && <p>No open flags.</p>}
-            </ul>
+            {/* Flags removed */}
 
             {/* Delete Confirmation Modal */}
             {deleteConfirm.visible && (

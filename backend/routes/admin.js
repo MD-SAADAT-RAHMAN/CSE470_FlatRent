@@ -8,14 +8,6 @@ const Favorite = require('../models/Favorite');
 const Message = require('../models/Message');
 const MessageThread = require('../models/MessageThread');
 
-// If you created a Flag model, keep this require;
-// otherwise you can comment out Flag-related routes.
-let Flag;
-try {
-    Flag = require('../models/Flag');
-} catch (_) {
-    Flag = null;
-}
 
 router.use(authMiddleware, allowRoles('admin'));
 
@@ -229,29 +221,7 @@ router.post('/conversations/:userId/message', async (req, res) => {
     }
 });
 
-/* ----------------------------- FLAGS (optional) ----------------------- */
-if (Flag) {
-    // Open flags queue
-    router.get('/flags', async (_req, res) => {
-        try {
-            const rows = await Flag.find({ status: 'open' }).sort({ createdAt: -1 }).limit(100);
-            res.json(rows);
-        } catch (e) {
-            res.status(500).json({ message: 'Error fetching flags', error: e });
-        }
-    });
-
-    // Close a flag
-    router.post('/flags/:id/close', async (req, res) => {
-        try {
-            const doc = await Flag.findByIdAndUpdate(req.params.id, { status: 'closed' }, { new: true });
-            if (!doc) return res.status(404).json({ message: 'Flag not found' });
-            res.json(doc);
-        } catch (e) {
-            res.status(500).json({ message: 'Error closing flag', error: e });
-        }
-    });
-}
+// Flags feature removed
 
 /* --------------------------- HARD BAN (optional) ---------------------- */
 // You had /users/:id/ban — here’s a symmetrical unban:
