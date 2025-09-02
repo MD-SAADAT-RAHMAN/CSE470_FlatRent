@@ -287,36 +287,53 @@ class BookingService {
                 throw new Error('Not authorized to update this booking');
             }
 
-            // Validate status transition
+            // Validate status transition (allow flexible changes requested by seller UX)
             const validTransitions = {
-                'pending': ['approved', 'declined'],
-                'approved': ['canceled'],
-                'declined': [],
-                'canceled': []
+                pending: ['approved', 'declined', 'canceled'],
+                approved: ['pending', 'declined', 'canceled'],
+                declined: ['pending', 'approved', 'canceled'],
+                canceled: [],
             };
 
-            if (!validTransitions[booking.status].includes(status)) {
+            if (!validTransitions[booking.status]?.includes(status)) {
                 throw new Error(`Invalid status transition from ${booking.status} to ${status}`);
             }
 
-            // If approving a rental booking, update apartment unit status
-            if (status === 'approved' && booking.bookingType === 'rental') {
-                await this.updateApartmentUnitStatus(booking.apartment._id, booking.unitNumber, 'rented', booking.buyer);
-            }
+            // Transition-aware inventory adjustments
+            const fromStatus = booking.status;
+            const toStatus = status;
 
-            // If declining/canceling a rental booking, free up the unit
-            if ((status === 'declined' || status === 'canceled') && booking.bookingType === 'rental') {
-                await this.updateApartmentUnitStatus(booking.apartment._id, booking.unitNumber, 'available', null);
-            }
+            // Helper booleans
+            const wasApproved = fromStatus === 'approved';
+            const becomesApproved = toStatus === 'approved';
 
-            // If approving a viewing booking, decrease viewing slots
-            if (status === 'approved' && booking.bookingType === 'viewing') {
-                await this.updateViewingSlots(booking.apartment._id, -1);
-            }
-
-            // If declining/canceling a viewing booking, increase viewing slots
-            if ((status === 'declined' || status === 'canceled') && booking.bookingType === 'viewing') {
-                await this.updateViewingSlots(booking.apartment._id, 1);
+            if (booking.bookingType === 'rental') {
+                // If it was approved and is moving away from approved → free the unit
+                if (wasApproved && !becomesApproved) {
+                    await this.updateApartmentUnitStatus(
+                        booking.apartment._id,
+                        booking.unitNumber,
+                        'available',
+                        null
+                    );
+                }
+                // If it was not approved and becomes approved → reserve/rent the unit
+                if (!wasApproved && becomesApproved) {
+                    await this.updateApartmentUnitStatus(
+                        booking.apartment._id,
+                        booking.unitNumber,
+                        'rented',
+                        booking.buyer
+                    );
+                }
+            } else if (booking.bookingType === 'viewing') {
+                // Viewing slots: leaving approved returns a slot; entering approved consumes a slot
+                if (wasApproved && !becomesApproved) {
+                    await this.updateViewingSlots(booking.apartment._id, 1);
+                }
+                if (!wasApproved && becomesApproved) {
+                    await this.updateViewingSlots(booking.apartment._id, -1);
+                }
             }
 
             const updatedBooking = await Booking.findByIdAndUpdate(

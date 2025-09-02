@@ -24,7 +24,13 @@ export default function BuyerDashboard() {
                     getMyViewingBookings(),
                     getMyRentalBookings()
                 ]);
-                setFavs(f.data || []);
+                // Filter out fully out-of-stock apartments from favorites view
+                const normalizedFavs = (f.data || []).filter(apt => {
+                    const rentalUnits = typeof apt.availableRentalUnits === 'number' ? apt.availableRentalUnits : (apt.unitsAvailable ?? 0);
+                    const hasViewing = (apt.viewingSlots ?? 0) > 0;
+                    return rentalUnits > 0 || hasViewing; // show if rentable or viewable
+                });
+                setFavs(normalizedFavs);
                 setReviews(r.data || []);
                 setViewingBookings(v.data || []);
                 setRentalBookings(rent.data || []);

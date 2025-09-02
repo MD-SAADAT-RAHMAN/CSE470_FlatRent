@@ -47,7 +47,7 @@ router.delete('/:apartmentId', authMiddleware, async (req, res) => {
 router.get('/', authMiddleware, async (req, res) => {
     try {
         const rows = await Favorite.find({ user: req.user.userId })
-            .populate('apartment', 'title location rent beds baths size image owner status visible')
+            .populate('apartment', 'title location rent beds baths size image owner status visible availableRentalUnits viewingSlots')
             .sort({ createdAt: -1 });
 
         // Return only apartments (filter out nulls if any deleted)

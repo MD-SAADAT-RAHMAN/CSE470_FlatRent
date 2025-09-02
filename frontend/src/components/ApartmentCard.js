@@ -4,19 +4,24 @@ import { Link } from 'react-router-dom';
 import './ApartmentCard.css';
 
 export default function ApartmentCard({ apartment, forceReveal = false }) {
+    const rentalUnits =
+        typeof apartment.availableRentalUnits === 'number'
+            ? apartment.availableRentalUnits
+            : (typeof apartment.unitsAvailable === 'number' ? apartment.unitsAvailable : 0);
+
     const getAvailabilityBadge = () => {
-        if (apartment.unitsAvailable <= 0) {
+        if (rentalUnits <= 0) {
             return <span className="availability-badge out-of-stock">Out of Stock</span>;
-        } else if (apartment.unitsAvailable <= 2) {
-            return <span className="availability-badge limited">Limited ({apartment.unitsAvailable} left)</span>;
+        } else if (rentalUnits <= 2) {
+            return <span className="availability-badge limited">Limited ({rentalUnits} left)</span>;
         } else {
             return <span className="availability-badge available">Available</span>;
         }
     };
 
     const getAvailabilityClass = () => {
-        if (apartment.unitsAvailable <= 0) return 'out-of-stock';
-        if (apartment.unitsAvailable <= 2) return 'limited';
+        if (rentalUnits <= 0) return 'out-of-stock';
+        if (rentalUnits <= 2) return 'limited';
         return 'available';
     };
 
@@ -50,10 +55,10 @@ export default function ApartmentCard({ apartment, forceReveal = false }) {
                     </div>
                 )}
 
-                {apartment.unitsAvailable !== undefined && (
+                {typeof rentalUnits === 'number' && (
                     <div className="stock-info">
                         <span className="stock-count">
-                            {apartment.unitsAvailable > 0 ? `${apartment.unitsAvailable} unit${apartment.unitsAvailable !== 1 ? 's' : ''} available` : 'No units available'}
+                            {rentalUnits > 0 ? `${rentalUnits} unit${rentalUnits !== 1 ? 's' : ''} available` : 'No units available'}
                         </span>
                     </div>
                 )}

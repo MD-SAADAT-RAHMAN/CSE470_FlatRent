@@ -45,7 +45,16 @@ export default function ApartmentDetails() {
     const fetchApartmentDetails = async () => {
       try {
         const { data } = await api.get(`/apartments/${id}`);
-        setApartment(data.apartment);
+        // Hide details if rental units are out of stock and no viewing slots
+        const apt = data.apartment;
+        const rentalUnits = typeof apt?.availableRentalUnits === 'number' ? apt.availableRentalUnits : (apt?.unitsAvailable ?? 0);
+        const hasViewing = (apt?.viewingSlots ?? 0) > 0;
+        if (rentalUnits <= 0 && !hasViewing) {
+          setError('This apartment is currently out of stock.');
+          setApartment(null);
+        } else {
+          setApartment(apt);
+        }
         setReviews(data.reviews);
       } catch (err) {
         console.error("Error fetching apartment:", err);
