@@ -22,9 +22,9 @@
   border-radius: 999px;
   text-align: center;
 }
-.status.pending { background: #fff7ed; color: #9a3412; }
-.status.approved { background: #ecfdf5; color: #065f46; }
-.status.declined { background: #fef2f2; color: #991b1b; }
+.status.pending { background: #ff6b35; color: white; }
+.status.approved { background: #10b981; color: white; }
+.status.declined { background: #ef4444; color: white; }
 .status.canceled { background: #f3f4f6; color: #374151; }
 
 .booking-row .btn { height: 34px; border-radius: 8px; padding: 0 10px; font-weight: 700; }
@@ -406,18 +406,18 @@
 }
 
 .status.pending {
-    background: #fef3c7;
-    color: #92400e;
+    background: #ff6b35;
+    color: white;
 }
 
 .status.approved {
-    background: #d1fae5;
-    color: #065f46;
+    background: #10b981;
+    color: white;
 }
 
 .status.declined {
-    background: #fee2e2;
-    color: #991b1b;
+    background: #ef4444;
+    color: white;
 }
 
 .status.canceled {
@@ -494,18 +494,18 @@
 }
 
 .status-badge.pending {
-    background: linear-gradient(135deg, #fef3c7, #fde68a);
-    color: #92400e;
+    background: #ff6b35;
+    color: white;
 }
 
 .status-badge.approved {
-    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-    color: #065f46;
+    background: #10b981;
+    color: white;
 }
 
 .status-badge.declined {
-    background: linear-gradient(135deg, #fee2e2, #fca5a5);
-    color: #991b1b;
+    background: #ef4444;
+    color: white;
 }
 
 .status-badge.canceled {

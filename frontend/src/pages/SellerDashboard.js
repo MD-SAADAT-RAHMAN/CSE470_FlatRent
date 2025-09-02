@@ -262,9 +262,9 @@ export default function SellerDashboard() {
 
     const getStatusColor = (status) => {
         const colors = {
-            'pending': 'var(--warning)',
-            'approved': 'var(--success)',
-            'declined': 'var(--error)',
+            'pending': '#ff6b35',
+            'approved': '#10b981',
+            'declined': '#ef4444',
             'canceled': 'var(--ink-400)'
         };
         return colors[status] || colors.pending;

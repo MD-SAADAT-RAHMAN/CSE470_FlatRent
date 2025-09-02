@@ -159,19 +159,53 @@ router.get('/conversations/:userId', async (req, res) => {
         const { userId } = req.params;
         let thread = await MessageThread.findOne({
             type: 'admin',
+            admin: req.user.userId,
             $or: [{ buyer: userId }, { seller: userId }]
         });
 
         if (!thread) {
             // Create new admin conversation thread
-            thread = new MessageThread({
+            const User = require('../models/User');
+            const user = await User.findById(userId);
+
+            const threadData = {
                 type: 'admin',
                 admin: req.user.userId,
-                buyer: userId,
                 lastMsg: 'Admin conversation started',
                 lastMsgAt: new Date()
-            });
+            };
+
+            // Set buyer or seller based on user role
+            if (user.role === 'buyer') {
+                threadData.buyer = userId;
+            } else if (user.role === 'seller') {
+                threadData.seller = userId;
+            }
+
+            thread = new MessageThread(threadData);
             await thread.save();
+        } else {
+            // Thread exists - check if it was soft-deleted by this admin
+            const isDeletedByAdmin = thread.deletedBy.some(
+                deleted => deleted.user.toString() === req.user.userId
+            );
+
+            if (isDeletedByAdmin) {
+                // Remove admin from deletedBy array to restore the thread
+                thread.deletedBy = thread.deletedBy.filter(
+                    deleted => deleted.user.toString() !== req.user.userId
+                );
+
+                // Clear all messages in the thread to start fresh
+                const Message = require('../models/Message');
+                await Message.deleteMany({ thread: thread._id });
+
+                // Reset thread metadata
+                thread.lastMsg = 'Admin conversation started';
+                thread.lastMsgAt = new Date();
+
+                await thread.save();
+            }
         }
 
         res.json(thread);
@@ -188,19 +222,47 @@ router.post('/conversations/:userId/message', async (req, res) => {
 
         let thread = await MessageThread.findOne({
             type: 'admin',
+            admin: req.user.userId,
             $or: [{ buyer: userId }, { seller: userId }]
         });
 
         if (!thread) {
-            thread = new MessageThread({
+            const User = require('../models/User');
+            const user = await User.findById(userId);
+
+            const threadData = {
                 type: 'admin',
                 admin: req.user.userId,
-                buyer: userId,
                 lastMsg: body,
                 lastMsgAt: new Date()
-            });
+            };
+
+            // Set buyer or seller based on user role
+            if (user.role === 'buyer') {
+                threadData.buyer = userId;
+            } else if (user.role === 'seller') {
+                threadData.seller = userId;
+            }
+
+            thread = new MessageThread(threadData);
             await thread.save();
         } else {
+            // Thread exists - check if it was soft-deleted by this admin
+            const isDeletedByAdmin = thread.deletedBy.some(
+                deleted => deleted.user.toString() === req.user.userId
+            );
+
+            if (isDeletedByAdmin) {
+                // Remove admin from deletedBy array to restore the thread
+                thread.deletedBy = thread.deletedBy.filter(
+                    deleted => deleted.user.toString() !== req.user.userId
+                );
+
+                // Clear all messages in the thread to start fresh
+                const Message = require('../models/Message');
+                await Message.deleteMany({ thread: thread._id });
+            }
+
             thread.lastMsg = body;
             thread.lastMsgAt = new Date();
             await thread.save();

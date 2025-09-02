@@ -137,9 +137,9 @@ export default function BuyerDashboard() {
 
     const getStatusColor = (status) => {
         const colors = {
-            'pending': 'var(--warning)',
-            'approved': 'var(--success)',
-            'declined': 'var(--error)',
+            'pending': '#ff6b35',
+            'approved': '#10b981',
+            'declined': '#ef4444',
             'canceled': 'var(--ink-400)'
         };
         return colors[status] || colors.pending;
@@ -245,8 +245,7 @@ export default function BuyerDashboard() {
                                 <h3>{bk.apartment?.title || 'Apartment'}</h3>
                                 <span className="booking-type-badge viewing">Viewing</span>
                                 <span
-                                    className="status-badge"
-                                // style={{ backgroundColor: getStatusColor(bk.status) }}
+                                    className={`status-badge ${bk.status || 'pending'}`}
                                 >
                                     {bk.status || 'pending'}
                                 </span>
@@ -294,8 +293,7 @@ export default function BuyerDashboard() {
                                 <h3>{bk.apartment?.title || 'Apartment'}</h3>
                                 <span className="booking-type-badge rental">Rental</span>
                                 <span
-                                    className="status-badge"
-                                // style={{ backgroundColor: getStatusColor(bk.status) }}
+                                    className={`status-badge ${bk.status || 'pending'}`}
                                 >
                                     {bk.status || 'pending'}
                                 </span>

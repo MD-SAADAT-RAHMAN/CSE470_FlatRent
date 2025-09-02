@@ -117,6 +117,27 @@ router.post('/threads', authMiddleware, async (req, res) => {
 
                 thread = new Thread(threadData);
                 await thread.save();
+            } else {
+                // Thread exists - check if it was soft-deleted by this admin
+                const isDeletedByAdmin = thread.deletedBy.some(
+                    deleted => deleted.user.toString() === req.user.userId
+                );
+
+                if (isDeletedByAdmin) {
+                    // Remove admin from deletedBy array to restore the thread
+                    thread.deletedBy = thread.deletedBy.filter(
+                        deleted => deleted.user.toString() !== req.user.userId
+                    );
+
+                    // Clear all messages in the thread to start fresh
+                    await Message.deleteMany({ thread: thread._id });
+
+                    // Reset thread metadata
+                    thread.lastMsg = 'Admin conversation started';
+                    thread.lastMsgAt = new Date();
+
+                    await thread.save();
+                }
             }
 
             res.status(201).json(thread);

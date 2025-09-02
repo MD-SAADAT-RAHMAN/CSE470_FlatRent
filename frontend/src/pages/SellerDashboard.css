@@ -291,18 +291,18 @@
 }
 
 .status-badge.pending {
-    background: linear-gradient(135deg, #fef3c7, #fde68a);
-    color: #92400e;
+    background: #ff6b35;
+    color: white;
 }
 
 .status-badge.approved {
-    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-    color: #065f46;
+    background: #10b981;
+    color: white;
 }
 
-.status-badge.rejected {
-    background: linear-gradient(135deg, #fee2e2, #fca5a5);
-    color: #991b1b;
+.status-badge.declined {
+    background: #ef4444;
+    color: white;
 }
 
 /* Responsive design for seller dashboard */
