@@ -49,9 +49,8 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/settings" element={<PrivateRoute><AccountSettings /></PrivateRoute>} />
-        </Routes>
-        <Routes>
-          {/* existing routes... */}
+
+          {/* Dashboard routes */}
           <Route
             path="/dashboard/admin"
             element={

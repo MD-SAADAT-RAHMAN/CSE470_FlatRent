@@ -60,6 +60,16 @@ export default function SellerDashboard() {
                 console.log('Incoming viewing requests:', v.data);
                 console.log('Incoming rental applications:', r.data);
                 console.log('Apartment stats:', s.data);
+                console.log('Stats by ID mapping:', Object.fromEntries(s.data.map(stat => [String(stat._id), stat])));
+
+                // Debug: Check each apartment's stats
+                s.data.forEach(stat => {
+                    console.log(`Apartment ${stat._id} stats:`, {
+                        title: stat.title,
+                        favorites: stat.favorites,
+                        reviews: stat.reviews
+                    });
+                });
 
                 // Show notification for pending apartments
                 const pendingCount = a.data.filter(apt => apt.status === 'pending').length;
@@ -78,7 +88,7 @@ export default function SellerDashboard() {
         })();
     }, []);
 
-    const byId = Object.fromEntries(stats.map(s => [s._id || s.id, s]));
+    const byId = Object.fromEntries(stats.map(s => [String(s._id || s.id), s]));
 
     const handleEditApartment = (apartment) => {
         setEditingApartment(apartment);
@@ -105,7 +115,7 @@ export default function SellerDashboard() {
         setStockBusyId(editingApartment._id);
         try {
             // Update apartment details using the API service
-            const response = await api.put(`/apartments/${editingApartment._id}`, editForm);
+            await api.put(`/apartments/${editingApartment._id}`, editForm);
 
             // Update local state
             setMine(prev => prev.map(apt =>
@@ -257,7 +267,8 @@ export default function SellerDashboard() {
             <h2>My Apartments</h2>
             <div className="apartments-grid">
                 {mine.map(apt => {
-                    const apartmentStats = byId[apt._id] || {};
+                    const apartmentStats = byId[String(apt._id)] || {};
+                    console.log(`Apartment ${apt._id} stats:`, apartmentStats);
                     return (
                         <div key={apt._id} className="apartment-card">
                             <ApartmentCard apartment={apt} />
@@ -295,7 +306,6 @@ export default function SellerDashboard() {
                                 </div>
                             </div>
                             <div className="apartment-stats">
-                                <span>👁️ {apartmentStats.views || apt.views || 0} views</span>
                                 <span>❤️ {apartmentStats.favorites || apt.favorites || 0} favorites</span>
                                 <span>⭐ {apartmentStats.reviews || apt.ratingsCount || 0} reviews</span>
                             </div>
