@@ -484,7 +484,7 @@ export default function ApartmentDetails() {
                                 }
                               }}
                             >
-                              {bookingBusy ? <span className="loading-spinner"></span> : <>REQUEST VIEWING</>}
+                              REQUEST VIEWING
                             </button>
                           </div>
                         </div>

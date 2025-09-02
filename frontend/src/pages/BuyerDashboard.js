@@ -59,6 +59,7 @@ export default function BuyerDashboard() {
         if (!bookingId) return;
         try {
             await cancelBooking(bookingId);
+            // Optimistically remove from UI
             if (bookingType === 'viewing') {
                 setViewingBookings(prev => prev.filter(b => b._id !== bookingId));
             } else {
@@ -66,7 +67,24 @@ export default function BuyerDashboard() {
             }
             showNotification('Booking cancelled successfully', 'success');
         } catch (error) {
-            showNotification(error.response?.data?.message || 'Error cancelling booking', 'error');
+            const errorMessage = error.response?.data?.message || 'Error cancelling booking';
+            // If the error is about status, it might already be canceled - refresh the data
+            if (errorMessage.includes('status') || errorMessage.includes('cancel')) {
+                // Refresh the bookings to get the current state
+                try {
+                    const [viewingRes, rentalRes] = await Promise.all([
+                        getMyViewingBookings(),
+                        getMyRentalBookings()
+                    ]);
+                    setViewingBookings(viewingRes.data || []);
+                    setRentalBookings(rentalRes.data || []);
+                    showNotification('Booking status updated', 'info');
+                } catch (refreshError) {
+                    showNotification(errorMessage, 'error');
+                }
+            } else {
+                showNotification(errorMessage, 'error');
+            }
         } finally {
             setShowCancelConfirm(false);
             setPendingCancel({ id: null, type: null });

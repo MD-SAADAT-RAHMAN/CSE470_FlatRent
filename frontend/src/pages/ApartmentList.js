@@ -18,6 +18,7 @@ function ApartmentList() {
   const [loading, setLoading] = useState(true); // Track loading state
   const [error, setError] = useState(null); // Store error message
   const [trendingIds, setTrendingIds] = useState(new Set());
+  const [sortBy, setSortBy] = useState('default');
 
   // Fetch apartments from the API
   useEffect(() => {
@@ -73,6 +74,26 @@ function ApartmentList() {
     return locationMatch && rentMatch && sizeMatch && bedsMatch && bathsMatch;
   });
 
+  // Sort apartments based on sortBy criteria
+  const sortedApartments = [...filteredApartments].sort((a, b) => {
+    switch (sortBy) {
+      case 'rent-low':
+        return extractNumber(a.rent) - extractNumber(b.rent);
+      case 'rent-high':
+        return extractNumber(b.rent) - extractNumber(a.rent);
+      case 'size-low':
+        return extractNumber(a.size) - extractNumber(b.size);
+      case 'size-high':
+        return extractNumber(b.size) - extractNumber(a.size);
+      case 'rating':
+        return (b.avgRating || 0) - (a.avgRating || 0);
+      case 'newest':
+        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+      default:
+        return 0;
+    }
+  });
+
   if (loading) return <div>Loading...</div>; // Show loading state
 
   if (error) return <div>{error}</div>; // Show error if there's a problem fetching the apartments
@@ -81,12 +102,12 @@ function ApartmentList() {
   return (
     <div className="apartment-list-page">
       <h2>Available Apartments</h2>
-      <FilterBar filter={filter} setFilter={setFilter} />
-      {filteredApartments.length === 0 ? (
+      <FilterBar filter={filter} setFilter={setFilter} sortBy={sortBy} setSortBy={setSortBy} />
+      {sortedApartments.length === 0 ? (
         <p>No apartments available</p>
       ) : (
         <div className="apartment-list">
-          {filteredApartments.map(apartment => {
+          {sortedApartments.map(apartment => {
             const isTrending = trendingIds.has(apartment._id);
             const withTag = isTrending ? { ...apartment, tag: 'TRENDING' } : apartment;
             return (

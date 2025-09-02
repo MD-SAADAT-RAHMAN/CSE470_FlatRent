@@ -7,7 +7,7 @@ import '../pages/ApartmentList.css'; // in ApartmentList.js
 
 // FilterBar component for filtering apartments based on various criteria
 // It includes inputs for location, beds, baths, rent, and size
-function FilterBar({ filter, setFilter }) {
+function FilterBar({ filter, setFilter, sortBy, setSortBy }) {
     // Default state for all filters
     const defaultFilter = {
         searchLocation: "",
@@ -27,6 +27,12 @@ function FilterBar({ filter, setFilter }) {
     // Reset all filters
     const handleReset = () => {
         setFilter(defaultFilter);
+        setSortBy('default');
+    };
+
+    // Handle sort change
+    const handleSortChange = (e) => {
+        setSortBy(e.target.value);
     };
 
     // Render the filter bar with inputs for each filter criteria
@@ -88,6 +94,22 @@ function FilterBar({ filter, setFilter }) {
                 placeholder="Max Size (sq ft)"
                 min={0}
             />
+            {/* Sort Dropdown */}
+            <select
+                className="sort-select"
+                value={sortBy}
+                onChange={handleSortChange}
+                title="Sort apartments"
+            >
+                <option value="default">Sort by</option>
+                <option value="rent-low">Rent: Low to High</option>
+                <option value="rent-high">Rent: High to Low</option>
+                <option value="size-low">Size: Small to Large</option>
+                <option value="size-high">Size: Large to Small</option>
+                <option value="rating">Rating: High to Low</option>
+                <option value="newest">Newest First</option>
+            </select>
+
             {/* Reset Button */}
             <button
                 className="filter-reset-btn"

@@ -20,6 +20,11 @@ import SellerDashboard from "./pages/SellerDashboard";
 import BuyerDashboard from "./pages/BuyerDashboard";
 import Messages from "./pages/Messages";
 import AccountSettings from "./pages/AccountSettings";
+import AboutProject from "./pages/AboutProject";
+import ConstructionProgress from "./pages/ConstructionProgress";
+import Documentation from "./pages/Documentation";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Terms from "./pages/Terms";
 
 import "./App.css";
 
@@ -49,6 +54,13 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/settings" element={<PrivateRoute><AccountSettings /></PrivateRoute>} />
+
+          {/* Footer pages */}
+          <Route path="/about" element={<AboutProject />} />
+          <Route path="/progress" element={<ConstructionProgress />} />
+          <Route path="/docs" element={<Documentation />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<Terms />} />
 
           {/* Dashboard routes */}
           <Route

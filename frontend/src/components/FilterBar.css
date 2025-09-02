@@ -35,7 +35,7 @@
   padding: .58rem .9rem;
   border-radius: 10px;
 
-  background: color-mix(in oklab, #ffffff 85%, #E9F5DB);
+  background: color-mix(in oklab, #E9F5DB 85%, #E9F5DB);
   border: 1px solid color-mix(in oklab, var(--ring, #cfd8cc) 65%, transparent);
   color: var(--ink-900, #2f3b30);
   font-size: .95rem;
@@ -62,6 +62,35 @@
 }
 .filter-bar input:focus,
 .filter-bar select:focus{
+  border-color: var(--brand-500, #97A97C);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-500, #97A97C) 28%, transparent),
+              0 4px 14px 0 #97A97C33;
+  background: #E9F5DB;
+}
+
+/* Sort dropdown — same style as inputs */
+.sort-select {
+  width: clamp(160px, 12vw, 190px);
+  min-width: 160px;
+  padding: .58rem .9rem;
+  border-radius: 10px;
+  background: color-mix(in oklab, #ffffff 85%, #E9F5DB);
+  border: 1px solid color-mix(in oklab, var(--ring, #cfd8cc) 65%, transparent);
+  color: var(--ink-900, #2f3b30);
+  font-size: .95rem;
+  box-shadow: 0 2px 8px rgba(85,100,78,.08);
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  cursor: pointer;
+}
+
+.sort-select:hover {
+  border-color: var(--brand-600, #718355);
+  background: #f7fff2;
+  box-shadow: 0 3px 12px #97A97C22;
+}
+
+.sort-select:focus {
   border-color: var(--brand-500, #97A97C);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-500, #97A97C) 28%, transparent),
               0 4px 14px 0 #97A97C33;

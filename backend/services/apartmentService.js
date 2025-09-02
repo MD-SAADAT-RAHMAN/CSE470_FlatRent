@@ -33,7 +33,36 @@ class ApartmentService {
                 query.visible = true;
             }
 
-            return await Apartment.find(query).sort({ createdAt: -1 });
+            const apartments = await Apartment.find(query).sort({ createdAt: -1 });
+
+            // Add rating information to each apartment
+            const apartmentsWithRatings = await Promise.all(
+                apartments.map(async (apartment) => {
+                    try {
+                        // Get reviews count and average rating
+                        const reviews = await Review.find({ apartment: apartment._id });
+                        const reviewsCount = reviews.length;
+                        const avgRating = reviewsCount > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviewsCount : 0;
+
+                        return {
+                            ...apartment.toObject(),
+                            avgRating: Math.round(avgRating * 10) / 10, // Round to 1 decimal place
+                            ratingsCount: reviewsCount,
+                            reviewsCount: reviewsCount // Alias for compatibility
+                        };
+                    } catch (error) {
+                        console.error(`Error calculating ratings for apartment ${apartment._id}:`, error);
+                        return {
+                            ...apartment.toObject(),
+                            avgRating: 0,
+                            ratingsCount: 0,
+                            reviewsCount: 0
+                        };
+                    }
+                })
+            );
+
+            return apartmentsWithRatings;
         } catch (error) {
             throw error;
         }
@@ -42,13 +71,42 @@ class ApartmentService {
     static async getFeaturedApartments(limit = 8) {
         try {
             const actualLimit = Math.max(1, Math.min(50, Number(limit)));
-            return await Apartment.find({
+            const apartments = await Apartment.find({
                 isFeatured: true,
                 status: 'approved',
                 visible: true
             })
                 .sort({ updatedAt: -1 })
                 .limit(actualLimit);
+
+            // Add rating information to each apartment
+            const apartmentsWithRatings = await Promise.all(
+                apartments.map(async (apartment) => {
+                    try {
+                        // Get reviews count and average rating
+                        const reviews = await Review.find({ apartment: apartment._id });
+                        const reviewsCount = reviews.length;
+                        const avgRating = reviewsCount > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviewsCount : 0;
+
+                        return {
+                            ...apartment.toObject(),
+                            avgRating: Math.round(avgRating * 10) / 10, // Round to 1 decimal place
+                            ratingsCount: reviewsCount,
+                            reviewsCount: reviewsCount // Alias for compatibility
+                        };
+                    } catch (error) {
+                        console.error(`Error calculating ratings for apartment ${apartment._id}:`, error);
+                        return {
+                            ...apartment.toObject(),
+                            avgRating: 0,
+                            ratingsCount: 0,
+                            reviewsCount: 0
+                        };
+                    }
+                })
+            );
+
+            return apartmentsWithRatings;
         } catch (error) {
             throw error;
         }
