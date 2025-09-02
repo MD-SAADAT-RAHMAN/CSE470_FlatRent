@@ -32,7 +32,8 @@ export default function SellerDashboard() {
         totalRentalUnits: '',
         viewingSlots: '',
         viewingHours: '',
-        amenities: []
+        amenities: [],
+        image: ''
     });
 
     const showNotification = (message, type = 'info') => {
@@ -104,9 +105,14 @@ export default function SellerDashboard() {
             totalRentalUnits: apartment.totalRentalUnits || 1,
             viewingSlots: apartment.viewingSlots || 5,
             viewingHours: apartment.viewingHours || '9 AM - 6 PM',
-            amenities: apartment.amenities || []
+            amenities: apartment.amenities || [],
+            image: apartment.image || ''
         });
         setShowEditModal(true);
+    };
+
+    const handleImageChange = (e) => {
+        setEditForm(prev => ({ ...prev, image: e.target.value }));
     };
 
     const handleSaveEdit = async () => {
@@ -202,6 +208,14 @@ export default function SellerDashboard() {
                         ? { ...b, status: newStatus }
                         : b
                 ));
+            }
+
+            // Refresh apartment data to update stock after booking status change
+            try {
+                const updatedApartments = await getMyApartments();
+                setMine(updatedApartments.data);
+            } catch (refreshError) {
+                console.error('Error refreshing apartments after booking update:', refreshError);
             }
 
             showNotification(`Booking ${newStatus} successfully!`, 'success');
@@ -402,6 +416,15 @@ export default function SellerDashboard() {
                                                 try {
                                                     await hardDeleteBooking(bk._id);
                                                     setViewingRequests(prev => prev.filter(b => b._id !== bk._id));
+
+                                                    // Refresh apartment data to update stock after hard delete
+                                                    try {
+                                                        const updatedApartments = await getMyApartments();
+                                                        setMine(updatedApartments.data);
+                                                    } catch (refreshError) {
+                                                        console.error('Error refreshing apartments after hard delete:', refreshError);
+                                                    }
+
                                                     showNotification('Request removed', 'success');
                                                 } catch (e) {
                                                     showNotification(e.response?.data?.message || 'Error removing request', 'error');
@@ -509,6 +532,15 @@ export default function SellerDashboard() {
                                                 try {
                                                     await hardDeleteBooking(bk._id);
                                                     setRentalApplications(prev => prev.filter(b => b._id !== bk._id));
+
+                                                    // Refresh apartment data to update stock after hard delete
+                                                    try {
+                                                        const updatedApartments = await getMyApartments();
+                                                        setMine(updatedApartments.data);
+                                                    } catch (refreshError) {
+                                                        console.error('Error refreshing apartments after hard delete:', refreshError);
+                                                    }
+
                                                     showNotification('Application removed', 'success');
                                                 } catch (e) {
                                                     showNotification(e.response?.data?.message || 'Error removing application', 'error');
@@ -542,6 +574,24 @@ export default function SellerDashboard() {
                         </div>
 
                         <div className="modal-body">
+                            <div className="form-group">
+                                <label>Apartment Image URL</label>
+                                <div className="image-input-section">
+                                    {editForm.image && (
+                                        <div className="image-preview">
+                                            <img src={editForm.image} alt="Apartment preview" />
+                                        </div>
+                                    )}
+                                    <input
+                                        type="url"
+                                        value={editForm.image}
+                                        onChange={handleImageChange}
+                                        className="form-input"
+                                        placeholder="Enter image URL (e.g., https://example.com/image.jpg)"
+                                    />
+                                </div>
+                            </div>
+
                             <div className="form-group">
                                 <label>Title</label>
                                 <input
