@@ -134,7 +134,7 @@ A comprehensive full-stack web application for apartment rentals, built with Rea
    ```
 
 6. **Access the application**
-   - Frontend: http://localhost:3000
+   - Frontend: http://localhost:3000, https://cse-470-flat-rent.vercel.app/
    - Backend API: http://localhost:5001
    - API Health Check: http://localhost:5001/health
 
@@ -355,13 +355,6 @@ npm run eject      # Eject from Create React App
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Authors
-
-- **Your Name** - _Initial work_ - [YourGitHub](https://github.com/yourusername)
 
 ## Acknowledgments
 
@@ -372,7 +365,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Support
 
-For support, email your-email@example.com or create an issue in the GitHub repository.
+For support, email md.saadat.rahman@g.bracu.ac.bd or create an issue in the GitHub repository.
 
 ---
 
